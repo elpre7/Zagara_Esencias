@@ -143,7 +143,7 @@ if($('.product')){
   const j=products[i].opts.findIndex(v=>clean(v)===clean(chosen[1]))
   if(j>=0)$('#variant').value=String(j)
  }
- if($('#variant'))$('#variant').onchange=()=>{if(i===1||i===2)viewPhoto(option());update?.()}
+ if($('#variant'))$('#variant').onchange=()=>{if(i===1||i===2||i===9)viewPhoto(option());update?.()}
  if($('#add')){
  const picks=()=>[...document.querySelectorAll('.waxpick')].slice(0,scentCount(i,option()))
  const wax=()=>picks().map(e=>e.value).join(' + ')
