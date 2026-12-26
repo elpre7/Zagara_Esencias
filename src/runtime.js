@@ -9,8 +9,8 @@ function updateCount(){
 function restore(){
  try{
   const v=JSON.parse(localStorage.getItem('zagara4'))
-  if(Array.isArray(v?.b)&&v.b.length<=entries.length&&v.b.every(x=>Number.isInteger(x)&&x>=0&&x<=99)){
-   basket=entries.map((_,k)=>v.b[k]||0)
+  if(Array.isArray(v?.b)&&v.b.length===entries.length&&v.b.every(x=>Number.isInteger(x)&&x>=0&&x<=99)){
+   basket=v.b
    gift=String(v.g||"")
    note=String(v.n||'').slice(0,200)
   }
@@ -22,18 +22,8 @@ function save(){
  try{localStorage.setItem('zagara4',JSON.stringify({b:basket,n:note,g:gift}))}catch{}
 }
 restore()
-function track(event){
- try{let m=JSON.parse(sessionStorage.getItem('zg-preview')||'{}');m[event]=(m[event]||0)+1;sessionStorage.setItem('zg-preview',JSON.stringify(m))}catch{}
-}
 function show(html){panel.innerHTML=html;if(!dialog.open)dialog.showModal();dialog.scrollTop=0;$('.close').focus({preventScroll:true})}
 dialog.onclick=e=>{if(e.clientX<dialog.getBoundingClientRect().left&&e.clientX>0)dialog.close()}
-function metrics(){
- let m={};try{m=JSON.parse(sessionStorage.getItem('zg-preview')||'{}')}catch{}
- show('<h2>Pruebas de esta pestaña</h2><p>Solo se cuentan acciones en esta sesión. No se envían datos a terceros.</p>'+Object.entries({visitas:'Páginas vistas',fichas:'Fichas vistas',buscar:'Búsquedas abiertas',anadir:'Acciones de añadir',cesta:'Aperturas de cesta',resumen:'Solicitudes de resumen',consulta:'Clics de consulta'}).map(([k,t])=>'<p>'+t+' · '+(m[k]||0)+'</p>').join('')+'<button class="under" onclick="sessionStorage.removeItem(\'zg-preview\');metrics()">Reiniciar contadores</button>')
-}
-track('visitas')
-if(location.hash==='#metricas')metrics()
-window.addEventListener('hashchange',()=>{if(location.hash==='#metricas')metrics()})
 function clean(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
 function results(query){
  const q=clean(query).trim().replace(/sin (olor|fragancia|perfume|aroma)s?/g,'sinperfume')
@@ -45,14 +35,14 @@ function results(query){
   const terms=clean(p.terms).replace('sin perfume','sinperfume')
   if(!words.every(w=>terms.includes(w)))return
   const notes=words.filter(w=>scents.some(s=>clean(s[1]).split(/[, ]+/).includes(w)))
-  const matches=(exact?[exact]:scents).filter(s=>s[4].includes(i)&&notes.every(w=>clean(s[1]).includes(w)))
-  if(notes.length&&[5,6,7].includes(i)&&!matches.length)return
+  const matches=(exact?[exact]:scents).filter(s=>p.opts.includes(s[1])&&notes.every(w=>clean(s[1]).includes(w)))
+  if(notes.length&&p.opts.includes(scents[0][1])&&!matches.length)return
   const suffix=notes.length&&matches.length===1?'?aroma='+matches[0][0]:''
   html+='<a href="'+p.url+suffix+'" class="line"><img src="'+p.image+'" alt="">'+p.name+' · '+p.label+'</a>'
  })
  $('#results').innerHTML=html||'<p>Sin coincidencias. Prueba «rosas», «sin aroma» o «lavanda».</p><a class="under" href="/ayuda/">Consultar al taller</a>'
 }
-function searchShop(){track('buscar');show('<h2>Buscar en la colección</h2><input aria-label="Buscar por nombre" type="search" placeholder="Nombre o descripción" oninput="results(this.value)"><div id="results"></div>');results('');$('input').focus()}
+function searchShop(){show('<h2>Buscar en la colección</h2><input aria-label="Buscar por nombre" type="search" placeholder="Nombre o descripción" oninput="results(this.value)"><div id="results"></div>');results('');$('input').focus()}
 if($('.hero')){
  const slides=[['Un jardín','de cera','Descubrir las rosas',0],['Pliegues','de seda','Ver Remolino de Seda',1],['Luz al','atardecer','Descubrir Love',3]]
  let current=0,x0
@@ -79,9 +69,8 @@ function viewPhoto(j){
 }
 let update
 if($('.product')){
- track('fichas');$('[data-contact]').onclick=()=>track('consulta')
  let i=Number($('.product').dataset.id),qty=1,key
- const chosen=scents.find(s=>s[0]===new URLSearchParams(location.search).get('aroma')&&s[4].includes(i))
+ const chosen=scents.find(s=>s[0]===new URLSearchParams(location.search).get('aroma'))
  if(chosen){
   const j=products[i].opts.findIndex(v=>clean(v)===clean(chosen[1]))
   if(j>=0)$('#variant').value=String(j)
@@ -89,7 +78,7 @@ if($('.product')){
  if($('#variant'))$('#variant').onchange=()=>{let j=Number($('#variant').value);if(i===4)viewPhoto(j);else update?.()}
  if($('#add')){
  update=()=>{key=entries.findIndex(e=>e.i===i&&e.j===Number($('#variant')?.value||0));qty=Math.min(99-basket[key],Math.max(1,qty));$('#price').textContent=money(entries[key].price);$('#amount').textContent=qty;$('#add').textContent=qty?'Añadir a la cesta · '+money(qty*entries[key].price-(i===7?savings(amberCount()+qty)-savings(amberCount()):0)):'Máximo en la cesta';$('#add').disabled=!qty}
- $('#less').onclick=()=>{qty--;update()};$('#more').onclick=()=>{qty++;update()};$('#add').onclick=()=>{basket[key]+=qty;track('anadir');save();track('cesta');cart()};update()
+ $('#less').onclick=()=>{qty--;update()};$('#more').onclick=()=>{qty++;update()};$('#add').onclick=()=>{basket[key]+=qty;save();cart()};update()
  dialog.addEventListener('close',update)
  }
 }

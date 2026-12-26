@@ -72,7 +72,6 @@ body:has(dialog[open]){overflow:hidden}
 input,textarea{width:100%;padding:12px;border:1px solid #aaa;background:transparent;color:inherit;margin:10px 0}
 textarea{resize:vertical}
 .sum{display:flex;justify-content:space-between;margin:26px 0}
-.line b{font-weight:400}
 .line strong{margin-left:auto;white-space:nowrap}
 @keyframes breathe{from{transform:scale(1.055);opacity:.65}
 to{transform:none;opacity:1}

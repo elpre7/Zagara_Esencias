@@ -1,11 +1,11 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs')
-let local={},session={}
+let local={}
 const storage=a=>({setItem:(k,v)=>a[k]=v,getItem:k=>a[k]})
 function open(id,code,search=''){
  const els={},sel=s=>els[s]??={children:[],dataset:{id:String(id)},value:'0',showModal(){this.open=true},focus(){},addEventListener(){},setAttribute(){},removeAttribute(){}}
  sel('.thumbs').children=[0,1,2].map(n=>({dataset:{src:n},setAttribute(){},getAttribute(){return 'photo'}}))
  let querySelector=s=>s==='.hero'?null:sel(s)
- vm.runInNewContext(fs.readFileSync('dist/shop.js','utf8')+'\n'+code,{assert,URLSearchParams,localStorage:storage(local),sessionStorage:storage(session),document:{querySelector},window:{addEventListener(){}},location:{hash:'',search},fs,console})
+ vm.runInNewContext(fs.readFileSync('dist/shop.js','utf8')+'\n'+code,{assert,URLSearchParams,localStorage:storage(local),document:{querySelector},window:{addEventListener(){}},location:{search},fs,console})
 }
 open(0,`assert.equal(products.length,25);for(let p of products)assert(fs.existsSync('dist'+p.image)); for(let e of entries)assert(fs.existsSync('dist'+e.img));$('#more').onclick();$('#add').onclick();assert(panel.innerHTML.includes('27,80'));results('ambar');assert($('#results').innerHTML.includes('>Ámbar'));results('brownie');assert($('#results').innerHTML.includes('Wax melts'))`)
 open(4,`$('#variant').value='1';$('#variant').onchange();$('#add').onclick();assert(panel.innerHTML.includes('Verde agua'));assert(panel.innerHTML.includes('33,70'))`)
@@ -35,7 +35,7 @@ for(const q of ['flores','regalos','bodas','velas','cera aromática','azahar','v
 assert.equal(products.filter(p=>!p.price).length,2)
 `)
 const data=JSON.parse(fs.readFileSync('dist/shop.js','utf8').split(',scents=')[1].split(';\n')[0])
-for(const [slug,name,,,ids] of data)for(const id of ids){
+for(const [slug,name] of data)for(const id of [5,6,7]){
  local={}
  open(id,`$('#add').onclick();assert(panel.innerHTML.toLowerCase().includes('${name.toLowerCase()}'));results('${name}');assert($('#results').innerHTML.includes(products[${id}].url+'?aroma=${slug}'))`,'?aroma='+slug)
 }

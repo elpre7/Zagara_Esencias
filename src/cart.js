@@ -7,7 +7,7 @@ function addPack(form){
   if(k<0||++next[k]>99){form.querySelector('[role=status]').textContent='Revisa las cantidades de tu cesta. Máximo de 99 por variante.';return}
  }
  form.querySelector('[role=status]').textContent=''
- basket=next;save();track('anadir');track('cesta');cart()
+ basket=next;save();cart()
 }
 function adjust(i,n){
  const y=dialog.scrollTop
@@ -37,6 +37,6 @@ function cart(){
  if(!total)return
  $('#gift').value=gift;$('#gift').onchange=e=>{gift=e.target.value;save()}
  $('textarea').value=note;$('textarea').oninput=e=>{note=e.target.value;save()}
- $('#copy').onclick=async()=>{track('resumen');let s=['Zagara · Simulación',...basket.map((n,i)=>n?n+' × '+entries[i].name+' · '+money(n*entries[i].price):'').filter(Boolean),discount,'Subtotal sin envío · '+money(total),shipping(total),gift,note].filter(Boolean).join('\n')
+ $('#copy').onclick=async()=>{let s=['Zagara · Simulación',...basket.map((n,i)=>n?n+' × '+entries[i].name+' · '+money(n*entries[i].price):'').filter(Boolean),discount,'Subtotal sin envío · '+money(total),shipping(total),gift,note].filter(Boolean).join('\n')
  try{await navigator.clipboard.writeText(s);$('#status').textContent='Resumen copiado. No se ha enviado ningún pedido.';$('#status').innerHTML+='<p><a class="under" href="https://www.instagram.com/zagara_esencias/">Abrir Instagram para pegar el resumen</a></p>'}catch{let t=document.createElement('textarea');t.value=s;t.readOnly=true;$('#status').replaceChildren(t);t.select()}}
 }

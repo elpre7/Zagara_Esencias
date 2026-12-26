@@ -23,12 +23,12 @@ cats=[
 ('regalos','Velas artesanales para regalar','Si desconoces sus aromas favoritos, escoge una vela sin perfume. Si conoces sus gustos, combina un recipiente con una fragancia y añade una dedicatoria en la cesta.',[6,0,4,7,11,3,5]),
 ('navidad','Velas de Navidad para la mesa','Alterna árboles ondulados y abetos plisados o combina el marfil de las perlas con una pieza verde. Para la cena, descubre también la selección sin aroma.',[10,2,8,4]),
 ('bodas-y-eventos','Velas para bodas y celebraciones','¿Un detalle por invitado o una composición por mesa? Para consultar una propuesta indica la fecha, la cantidad, el destino y el color. Confirma los plazos antes de reservar.',[4,0,5,8])]
-scents=[('bruma-de-vainilla','Bruma de vainilla','Floral','La suavidad floral de la fresia se une a la calidez de la vainilla, con el toque elegante de Alpine Glam.',[5,7,6]),
-('rocio-silvestre','Rocío silvestre','Verde','La frescura del lino blanco se combina con el aroma natural de la hierba recién cortada. Como tender las sábanas al sol en el campo.',[5,7,6]),
-('lavanda-y-vainilla','Lavanda y vainilla','Suave','La lavanda aporta la nota herbal y la vainilla redondea el conjunto. Una combinación para quienes prefieren una flor con fondo dulce.',[5,7,6]),
-('canela-naranja-vainilla','Canela, naranja y vainilla','Especiado','La piel de naranja recién cortada se mezcla con la canela. La vainilla deja un fondo dulce, como el de una cocina en invierno.',[5,7,6]),
-('lavanda-especiada','Lavanda especiada','Herbal','La delicadeza de la lavanda se une a la calidez de las especias, con un sutil toque de naranja. Compárala con la versión de vainilla si dudas entre las dos.',[5,7,6]),
-('cabana-en-el-bosque','Cabaña en el bosque','Amaderado','Suave y delicada. Las naranjas y las especias se combinan con cedarwood, jazmín y sándalo.',[5,7,6])]
+scents=[('bruma-de-vainilla','Bruma de vainilla','Floral','La suavidad floral de la fresia se une a la calidez de la vainilla, con el toque elegante de Alpine Glam.'),
+('rocio-silvestre','Rocío silvestre','Verde','La frescura del lino blanco se combina con el aroma natural de la hierba recién cortada. Como tender las sábanas al sol en el campo.'),
+('lavanda-y-vainilla','Lavanda y vainilla','Suave','La lavanda aporta la nota herbal y la vainilla redondea el conjunto. Una combinación para quienes prefieren una flor con fondo dulce.'),
+('canela-naranja-vainilla','Canela, naranja y vainilla','Especiado','La piel de naranja recién cortada se mezcla con la canela. La vainilla deja un fondo dulce, como el de una cocina en invierno.'),
+('lavanda-especiada','Lavanda especiada','Herbal','La delicadeza de la lavanda se une a la calidez de las especias, con un sutil toque de naranja. Compárala con la versión de vainilla si dudas entre las dos.'),
+('cabana-en-el-bosque','Cabaña en el bosque','Amaderado','Suave y delicada. Las naranjas y las especias se combinan con cedarwood, jazmín y sándalo.')]
 # Single fragrances for wax melts. The six above are available too.
 wax_scents=[('Florales',['Lavanda','Fresia','Orquídea','Flor de tiaré','Talco floral','Jazmín y sándalo']),
 ('Frutales',['Frutos del bosque','Black Cherry','Fresa ácida','Sandía','Melon Fresh','Higo y sándalo']),
@@ -36,7 +36,8 @@ wax_scents=[('Florales',['Lavanda','Fresia','Orquídea','Flor de tiaré','Talco 
 ('Frescas y limpias',['Eucalipto','Hierba cortada','White Lino','Sea Breeze','Alpine Glam']),
 ('Amaderadas y especiadas',['Cedarwood','Orange Cinnamon','Orange & Spices','Hoguera de otoño','Winter Essence'])]
 # Every jar candle comes in the six fragrances.
-for i in (5,6,7):variants[i]=[s[1] for s in scents]
+jars=[5,7,6]
+for i in jars:variants[i]=[s[1] for s in scents]
 # title, slug, cover, related products, introduction and two sections
 posts=[
 ('Qué son los wax melts y cómo se usan','como-usar-wax-melts','E5B61CDB',[11,7],'Un wax melt es una pieza de cera perfumada sin mecha. El calor de un quemador compatible funde la cera y libera la fragancia. La forma de corazón o de aro es decorativa.','Antes de elegir una pieza','Comprueba qué tipo de cera admite tu quemador y la capacidad del recipiente. Sigue las instrucciones del fabricante. No pongas la pieza directamente sobre una llama ni añadas agua. Mantén las figuras fuera del alcance de niños y mascotas.','Bolsita o caja','Una bolsita de 22 g permite probar este formato. Si vas a regalar una caja, comprueba primero si quien la recibe tiene quemador. En caso de duda, una vela en vaso es más sencilla de regalar.'),
