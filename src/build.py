@@ -18,7 +18,7 @@ def img(k,size='(max-width:800px) 45vw, 22vw',eager=False,id=''):
 def path(i):return ('/wax-melts/' if i in (11,12) else '/quemadores/' if i>=13 else '/velas/')+items[i][1]+'/'
 def cat(i):return '/'+cats[i][0]+'/'
 def euro(p):return ('%.2f €'%(p/100)).replace('.',',')
-def cost(i):return ('Desde ' if i==11 else '')+euro(items[i][4]) if items[i][4] else 'Consultar precio'
+def cost(i):return ('Desde ' if i in option_prices else '')+euro(items[i][4]) if items[i][4] else 'Consultar precio'
 def a(url,title):return f'<a href="{url}">{title}</a>'
 def pc(i):return items[i][3].split()[0]
 def cards(ids,suffix=""):
@@ -66,8 +66,8 @@ for i,(name,slug,title,files,p,spec,d,q,answer) in enumerate(items):
  if len(keys)>1:
   gallery+='<div class="thumbs">'+''.join(f'''<button onclick="viewPhoto({j})" aria-label="{images[k][1]}" aria-pressed="{str(j==0).lower()}" data-src="{src(k)}-{images[k][4][-1]}.webp"><img alt="" width="62" height="65" src="{src(k)}-440.webp"></button>''' for j,k in enumerate(keys))+'</div>'
  opts=variants.get(i,(['Verde','Marfil'] if i==2 else []))
- typ='Formato' if i==11 else 'Color' if i in [2,4] else 'Fragancia'
- select=(f'<label>{typ}<select id="variant">'+''.join(f'<option value="{j}">{v}'+(' · '+euro([200,1000][j]) if i==11 else '')+'</option>' for j,v in enumerate(opts))+'</select></label>') if opts else ''
+ typ='Formato' if i==11 else 'Tamaño' if i==10 else 'Color' if i in [2,4] else 'Fragancia'
+ select=(f'<label>{typ}<select id="variant">'+''.join(f'<option value="{j}">{v}'+(' · '+euro(option_prices[i][j]) if i in option_prices else '')+'</option>' for j,v in enumerate(opts))+'</select></label>') if opts else ''
  action='<div class="qty"><button aria-label="Restar unidad" id="less">−</button><span id="amount">1</span><button aria-label="Sumar unidad" id="more">+</button></div><button id="add" class="cta">Añadir a la cesta</button>' if p else ''
  related=''.join(a(ar(j),s[1]) for j,s in enumerate(scents) if i in s[4])
  guide=[3,9,10,6,3,2,2,2,9,11,10,0][i] if i<12 else 0
@@ -102,7 +102,7 @@ page('/ayuda/','Ayuda, envíos y contacto','Cómo consultar disponibilidad, prep
 page('/tre-essenze/','Tre Essenze · Trío de velas ámbar','Combina tres velas ámbar de 100 ml con las fragancias que elijas y simula el descuento del 15 % en la cesta.',intro('Tre Essenze','Tres velas ámbar de 100 ml. Elige un aroma distinto para cada una o repite el que más te guste.')+'<section class="split">'+img(pc(7),'(max-width:800px) 90vw, 45vw',True)+pack('De 20,70 € a 17,60 €','Ahorras 3,10 € por cada tres ámbar. El 15 % se aplica automáticamente en la cesta, con el total de cada trío redondeado al céntimo. Las unidades sueltas mantienen su precio. Simulación sin cobros, no acumulable con el vale de Scopri.',[7]*3)+'</section>'+rec([7,12],'Para probar primero'),pc(7),[(cat(1),cats[1][1]),('/tre-essenze/','Tre Essenze')])
 (D/'robots.txt').write_text('User-agent: *\nDisallow: /\n')
 (D/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('<url><loc>'+base+u+'</loc></url>\n' for u in pages)+'</urlset>')
-jsdata=[dict(name=t[0],url=path(i),price=t[4],image=src(pc(i))+'-440.webp',label=cost(i),opts=variants.get(i,[]),terms=' '.join([keywords(i),t[0],t[2],t[5],*variants.get(i,[])])) for i,t in enumerate(items)]
+jsdata=[dict(name=t[0],url=path(i),price=t[4],image=src(pc(i))+'-440.webp',label=cost(i),opts=variants.get(i,[]),prices=option_prices.get(i,[]),terms=' '.join([keywords(i),t[0],t[2],t[5],*variants.get(i,[])])) for i,t in enumerate(items)]
 cart=(S/'cart.js').read_text()
 (D/'shop.js').write_text('const products='+dumps(jsdata)+',scents='+dumps(scents)+';\n'+(S/'runtime.js').read_text()+'\n'+cart)
 (D/'style.css').write_bytes((S/'style.css').read_bytes())

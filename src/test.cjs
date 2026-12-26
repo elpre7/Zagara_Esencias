@@ -12,6 +12,11 @@ open(4,`$('#variant').value='1';$('#variant').onchange();$('#add').onclick();ass
 open(11,`$('#variant').value='1';$('#variant').onchange();$('#add').onclick();assert(panel.innerHTML.includes('31,70'));adjust(0,-2);assert(panel.innerHTML.includes('15,90'))`)
 open(7,`$('#variant').value='2';$('#variant').onchange();$('#add').onclick();assert(panel.innerHTML.includes('22,80'));assert(panel.innerHTML.includes('Lavanda y vainilla'));console.log('Totals, options, storage, search OK')`)
 local={}
+for(const [id,v,total] of [[1,0,'4,90'],[8,0,'2,90'],[9,0,'7,90'],[10,0,'4,90'],[10,1,'7,90'],[11,1,'10,00']]){
+ local={}
+ open(id,`if(${v}){$('#variant').value='${v}';$('#variant').onchange()}$('#add').onclick();assert(panel.innerHTML.includes('Subtotal sin envío <b>${total}'))`)
+}
+local={}
 open(7,`
 const fields=[0,1,2].map(value=>({dataset:{item:7},value}))
 const form={querySelectorAll:()=>fields,querySelector:()=>({})}
@@ -27,7 +32,7 @@ for(const q of ['sin olor','sin aroma','sin perfume','sin fragancia']){
 for(const q of ['flores','regalos','bodas','velas','cera aromática','azahar','verde','blanca','navidad','quemadores']){
  results(q);assert(!$('#results').innerHTML.includes('Sin coincidencias'),q)
 }
-assert.equal(products.filter(p=>!p.price).length,6)
+assert.equal(products.filter(p=>!p.price).length,2)
 `)
 const data=JSON.parse(fs.readFileSync('dist/shop.js','utf8').split(',scents=')[1].split(';\n')[0])
 for(const [slug,name,,,ids] of data)for(const id of ids){

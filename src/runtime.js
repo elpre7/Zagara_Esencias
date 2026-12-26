@@ -1,14 +1,14 @@
 const $=s=>document.querySelector(s),dialog=$('dialog'),panel=$('#panel')
 const money=n=>(n/100).toLocaleString('es-ES',{style:'currency',currency:'EUR'})
 const hint='<p class="hint">Precios orientativos · Tienda de prueba sin cobros</p>'
-const entries=products.flatMap((p,i)=>!p.price?[]:(p.opts.length?p.opts:['']).map((opt,j)=>({name:p.name+(opt?' · '+opt:''),price:i===11&&j===1?1000:p.price,img:i===4&&j===1?'/img/vela-nudo-menta-440.webp':p.image,i,j})))
+const entries=products.flatMap((p,i)=>!p.price?[]:(p.opts.length?p.opts:['']).map((opt,j)=>({name:p.name+(opt?' · '+opt:''),price:p.prices[j]??p.price,img:i===4&&j===1?'/img/vela-nudo-menta-440.webp':p.image,i,j})))
 let basket=entries.map(()=>0),note='',gift=''
 function updateCount(){
  $('#count').textContent=basket.reduce((a,b)=>a+b,0)
 }
 function restore(){
  try{
-  const v=JSON.parse(localStorage.getItem('zagara2'))
+  const v=JSON.parse(localStorage.getItem('zagara3'))
   if(Array.isArray(v?.b)&&v.b.length<=entries.length&&v.b.every(x=>Number.isInteger(x)&&x>=0&&x<=99)){
    basket=entries.map((_,k)=>v.b[k]||0)
    gift=String(v.g||"")
@@ -19,7 +19,7 @@ function restore(){
 }
 function save(){
  updateCount()
- try{localStorage.setItem('zagara2',JSON.stringify({b:basket,n:note,g:gift}))}catch{}
+ try{localStorage.setItem('zagara3',JSON.stringify({b:basket,n:note,g:gift}))}catch{}
 }
 restore()
 function track(event){
