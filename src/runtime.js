@@ -1,15 +1,30 @@
 const $=s=>document.querySelector(s),dialog=$('dialog'),panel=$('#panel')
 const money=n=>(n/100).toLocaleString('es-ES',{style:'currency',currency:'EUR'})
 const hint='<p class="hint">Precios orientativos · Tienda de prueba sin cobros</p>'
-const entries=products.flatMap((p,i)=>!p.price?[]:(p.opts.length?p.opts:['']).map((opt,j)=>({name:p.name+(opt?' · '+opt:''),price:p.prices[j]??p.price,img:i===4&&j===1?'/img/vela-nudo-menta-440.webp':p.image,i,j})))
-let basket=entries.map(()=>0),note='',gift=''
+const FREE=5000
+// Basket line: i product, j option, s wax melt scents, n units.
+let basket=[],note='',gift='',added=null
+const price=l=>products[l.i].prices[l.j]??products[l.i].price
+const label=l=>[products[l.i].name,products[l.i].opts[l.j],l.s].filter(Boolean).join(' · ')
+const thumb=l=>l.i===4&&l.j===1?'/img/vela-nudo-menta-440.webp':products[l.i].image
+const scentCount=(i,j)=>i===11?(j===1?4:1):0
+function put(lines,i,j,s,n){
+ const found=lines.find(l=>l.i===i&&l.j===j&&l.s===s)
+ if((found?.n||0)+n>99)return false
+ if(found)found.n+=n;else lines.push({i,j,s,n})
+ return true
+}
+function valid(l){
+ const p=products[l?.i],s=l?.s?String(l.s).split(' + '):[]
+ return p?.price&&(p.opts.length?p.opts[l.j]:l.j===0)&&Number.isInteger(l.n)&&l.n>0&&l.n<=99&&s.length===scentCount(l.i,l.j)&&s.every(x=>waxScents.includes(x))
+}
 function updateCount(){
- $('#count').textContent=basket.reduce((a,b)=>a+b,0)
+ $('#count').textContent=basket.reduce((a,l)=>a+l.n,0)
 }
 function restore(){
  try{
-  const v=JSON.parse(localStorage.getItem('zagara4'))
-  if(Array.isArray(v?.b)&&v.b.length===entries.length&&v.b.every(x=>Number.isInteger(x)&&x>=0&&x<=99)){
+  const v=JSON.parse(localStorage.getItem('zagara5'))
+  if(Array.isArray(v?.b)&&v.b.every(valid)){
    basket=v.b
    gift=String(v.g||"")
    note=String(v.n||'').slice(0,200)
@@ -19,13 +34,48 @@ function restore(){
 }
 function save(){
  updateCount()
- try{localStorage.setItem('zagara4',JSON.stringify({b:basket,n:note,g:gift}))}catch{}
+ try{localStorage.setItem('zagara5',JSON.stringify({b:basket,n:note,g:gift}))}catch{}
 }
 restore()
-function show(html){panel.innerHTML=html;if(!dialog.open)dialog.showModal();dialog.scrollTop=0;$('.close').focus({preventScroll:true})}
+function show(html){panel.innerHTML=html;dialog.setAttribute('aria-label',$('#panel h2').textContent);if(!dialog.open)dialog.showModal();dialog.scrollTop=0;$('.close').focus({preventScroll:true})}
+const calm=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches
+const fade=(el,ms)=>calm()?null:el.animate({opacity:[0,1]},{duration:ms,easing:'ease-out'})
+dialog.addEventListener('close',()=>{if(added){added=null;if(!calm())$('#count').animate({transform:['scale(1)','scale(1.7)','scale(1)']},450)}})
+window.addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>70),{passive:true})
 dialog.onclick=e=>{if(e.clientX<dialog.getBoundingClientRect().left&&e.clientX>0)dialog.close()}
 function clean(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+// Typing slips: same word with one or two letters changed, missing or swapped.
+function slips(a,b){
+ let old,prev=[...Array(b.length+1).keys()]
+ for(let i=1;i<=a.length;i++){
+  const row=[i]
+  for(let j=1;j<=b.length;j++){
+   const same=a[i-1]===b[j-1]
+   row[j]=Math.min(prev[j]+1,row[j-1]+1,prev[j-1]+(same?0:1))
+   if(!same&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])row[j]=Math.min(row[j],old[j-2]+1)
+  }
+  old=prev;prev=row
+ }
+ return prev[b.length]
+}
+const vocabulary=[...new Set(clean(products.map(p=>p.terms).join(' ')+' '+scents.map(s=>s[1]).join(' ')).split(/[^a-z]+/).filter(w=>w.length>3))]
+function correct(query){
+ return clean(query).split(/\s+/).map(w=>{
+  if(w.length<4||vocabulary.some(v=>v.includes(w)))return w
+  const limit=w.length<7?1:2
+  const [best,d]=vocabulary.map(v=>[v,slips(w,v)]).sort((a,b)=>a[1]-b[1])[0]
+  return d<=limit?best:w
+ }).join(' ')
+}
 function results(query){
+ let html=matches(query)
+ if(!html){
+  const fixed=correct(query)
+  if(fixed!==clean(query)&&(html=matches(fixed)))html='<p>Resultados para «'+fixed+'»</p>'+html
+ }
+ $('#results').innerHTML=html||'<p>Sin coincidencias. Prueba «rosas», «sin aroma» o «lavanda».</p><a class="under" href="/ayuda/">Consultar al taller</a>'
+}
+function matches(query){
  const q=clean(query).trim().replace(/sin (olor|fragancia|perfume|aroma)s?/g,'sinperfume')
  const exact=scents.find(s=>clean(s[1]).replaceAll(',', '')===q.replaceAll(',', ''))
  const words=q.replaceAll(',', '').split(/\s+/).filter(w=>!['de','para','con','y','en','un','una'].includes(w))
@@ -35,50 +85,79 @@ function results(query){
   const terms=clean(p.terms).replace('sin perfume','sinperfume')
   if(!words.every(w=>terms.includes(w)))return
   const notes=words.filter(w=>scents.some(s=>clean(s[1]).split(/[, ]+/).includes(w)))
-  const matches=(exact?[exact]:scents).filter(s=>p.opts.includes(s[1])&&notes.every(w=>clean(s[1]).includes(w)))
-  if(notes.length&&p.opts.includes(scents[0][1])&&!matches.length)return
-  const suffix=notes.length&&matches.length===1?'?aroma='+matches[0][0]:''
+  const found=(exact?[exact]:scents).filter(s=>p.opts.includes(s[1])&&notes.every(w=>clean(s[1]).includes(w)))
+  if(notes.length&&p.opts.includes(scents[0][1])&&!found.length)return
+  const suffix=notes.length&&found.length===1?'?aroma='+found[0][0]:''
   html+='<a href="'+p.url+suffix+'" class="line"><img src="'+p.image+'" alt="">'+p.name+' · '+p.label+'</a>'
  })
- $('#results').innerHTML=html||'<p>Sin coincidencias. Prueba «rosas», «sin aroma» o «lavanda».</p><a class="under" href="/ayuda/">Consultar al taller</a>'
+ return html
 }
 function searchShop(){show('<h2>Buscar en la colección</h2><input aria-label="Buscar por nombre" type="search" placeholder="Nombre o descripción" oninput="results(this.value)"><div id="results"></div>');results('');$('input').focus()}
 if($('.hero')){
  const slides=[['Un jardín','de cera','Descubrir las rosas',0],['Pliegues','de seda','Ver Remolino de Seda',1],['Luz al','atardecer','Descubrir Love',3]]
- let current=0,x0
+ let current=0,x0,timer
+ const dots=()=>[...$('#dots').children]
  function hero(n){
- current=n;let [a,b,l,i]=slides[n],p=products[i],photo=$('#cover img')
- photo.removeAttribute('srcset');photo.src=p.image.replace('440.webp','820.webp');photo.alt=p.name
- $('.headline').innerHTML=a+' <br><i>'+b+'</i>';$('#discover').textContent=l;$('#discover').href=p.url
- ;[...$('#dots').children].forEach((el,j)=>el.setAttribute('aria-pressed',j===n))
+  current=n
+  const [a,b,l,i]=slides[n],p=products[i],old=$('#cover img:last-of-type'),photo=old.cloneNode()
+  const at=w=>p.image.replace('440.webp',w+'.webp')
+  photo.srcset=at(820)+' 820w, '+at(1152)+' 1152w';photo.src=at(820);photo.alt=p.name
+  photo.decode().catch(()=>{}).then(()=>{
+   if(current!==n)return
+   $('#cover').append(photo)
+   const gone=()=>{while($('#cover img')!==photo&&$('#cover').contains(photo))$('#cover img').remove()}
+   const shown=fade(photo,1100);if(shown)shown.onfinish=gone;else gone()
+   $('.headline').innerHTML=a+' <br><i>'+b+'</i>';$('#discover').textContent=l;$('#discover').href=p.url
+   fade($('.headline'),900)
+   dots().forEach((el,j)=>el.setAttribute('aria-pressed',j===n))
+  })
+ }
+ function play(on){
+  clearInterval(timer);$('.hero').classList.toggle('still',!on)
+  if(on)timer=setInterval(()=>{if(!document.hidden&&!dialog.open&&!$('.hero').matches(':hover,:focus-within'))hero((current+1)%3)},6500)
+  $('#pause').textContent=on?'Pausar':'Reanudar'
  }
  $('#dots').innerHTML=slides.map((s,i)=>`<button aria-pressed="${!i}" aria-label="Mostrar ${products[s[3]].name}"></button>`).join('')
- ;[...$('#dots').children].forEach((b,j)=>b.onclick=()=>hero(j))
+ dots().forEach((b,j)=>b.onclick=()=>{play(false);hero(j)})
+ $('#pause').onclick=()=>play($('.hero').classList.contains('still'))
+ play(!calm())
  $('.hero').ontouchstart=e=>x0=e.touches[0].clientX
- $('.hero').ontouchend=e=>{let dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>75)hero((current+(dx<0?1:2))%3)}
+ $('.hero').ontouchend=e=>{let dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>75){play(false);hero((current+(dx<0?1:2))%3)}}
  function scent(i){[...$('#notes').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));let [slug,n,,d]=scents[i];$('#description').innerHTML=`<a class="under" href="/fragancias/${slug}/">${n}</a><br>${d}`}
  $('#notes').innerHTML=scents.map(s=>'<button>'+s[2]+'</button>').join('');[...$('#notes').children].forEach((b,i)=>b.onclick=()=>scent(i));scent(0)
  let video=$('video')
- if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window)new IntersectionObserver(([e])=>{if(e.isIntersecting)video.play().catch(()=>{});else video.pause()},{threshold:.35}).observe(video)
+ if(!calm()&&'IntersectionObserver' in window)new IntersectionObserver(([e])=>{if(e.isIntersecting)video.play().catch(()=>{});else video.pause()},{threshold:.35}).observe(video)
 }
 function viewPhoto(j){
  let buttons=[...$('.thumbs').children],photo=$('#photo')
- photo.removeAttribute('srcset');photo.src=buttons[j].dataset.src;photo.alt=buttons[j].getAttribute('aria-label')
+ photo.removeAttribute('srcset');photo.src=buttons[j].dataset.src;fade(photo,450);photo.alt=buttons[j].getAttribute('aria-label')
  buttons.forEach((b,k)=>b.setAttribute('aria-pressed',j===k))
  if($('.product').dataset.id==='4'&&j<2){$('#variant').value=String(j);update()}
 }
 let update
 if($('.product')){
- let i=Number($('.product').dataset.id),qty=1,key
+ let i=Number($('.product').dataset.id),qty=1
+ const option=()=>Number($('#variant')?.value||0)
  const chosen=scents.find(s=>s[0]===new URLSearchParams(location.search).get('aroma'))
  if(chosen){
   const j=products[i].opts.findIndex(v=>clean(v)===clean(chosen[1]))
   if(j>=0)$('#variant').value=String(j)
  }
- if($('#variant'))$('#variant').onchange=()=>{let j=Number($('#variant').value);if(i===4)viewPhoto(j);else update?.()}
+ if($('#variant'))$('#variant').onchange=()=>{if(i===4)viewPhoto(option());else update?.()}
  if($('#add')){
- update=()=>{key=entries.findIndex(e=>e.i===i&&e.j===Number($('#variant')?.value||0));qty=Math.min(99-basket[key],Math.max(1,qty));$('#price').textContent=money(entries[key].price);$('#amount').textContent=qty;$('#add').textContent=qty?'Añadir a la cesta · '+money(qty*entries[key].price-(i===7?savings(amberCount()+qty)-savings(amberCount()):0)):'Máximo en la cesta';$('#add').disabled=!qty}
- $('#less').onclick=()=>{qty--;update()};$('#more').onclick=()=>{qty++;update()};$('#add').onclick=()=>{basket[key]+=qty;save();cart()};update()
+ const picks=()=>[...document.querySelectorAll('.waxpick')].slice(0,scentCount(i,option()))
+ const wax=()=>picks().map(e=>e.value).join(' + ')
+ update=()=>{
+  const line={i,j:option()},have=basket.find(l=>l.i===i&&l.j===line.j&&l.s===wax())?.n||0
+  document.querySelectorAll('.waxpick').forEach((e,k)=>e.parentNode.hidden=k>=scentCount(i,line.j))
+  qty=Math.min(99-have,Math.max(1,qty))
+  $('#price').textContent=money(price(line));$('#amount').textContent=qty
+  $('#add').textContent=qty?'Añadir a la cesta · '+money(qty*price(line)-(i===7?savings(amberCount()+qty)-savings(amberCount()):0)):'Máximo en la cesta'
+  $('#add').disabled=!qty
+ }
+ document.querySelectorAll('.waxpick').forEach(e=>e.onchange=update)
+ $('#less').onclick=()=>{qty--;update()};$('#more').onclick=()=>{qty++;update()}
+ $('#add').onclick=()=>{put(basket,i,option(),wax(),qty);added=[i,option(),wax()].join();save();cart()};update()
  dialog.addEventListener('close',update)
  }
 }

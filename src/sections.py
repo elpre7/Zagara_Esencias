@@ -25,7 +25,7 @@ def pack(name,desc,ids):
 promos="""<div class="offers">
 <a href="/wax-melts/scopri-zagara/"><small>Scopri Zagara</small><h3>Seis aromas en casa</h3>Prueba seis muestras de cera para quemador por 6,90 €.</a>
 <a href="/tre-essenze/"><small>Tre Essenze</small><h3>Tres ámbar a tu gusto</h3>Elige tres fragancias por 17,60 €. Puedes repetir tu favorita.</a></div>"""
-waxlist='<section class="collection"><h2>Todas las fragancias para wax melts</h2><p>También puedes pedirlos con las seis fragancias de las velas. Indica tus favoritas al consultar.</p><div class="scentlist">'+''.join(f'<div><h3>{g}</h3><p>{" · ".join(names).replace("&","&amp;")}</p></div>' for g,names in wax_scents)+'</div></section>'
+waxlist='<section class="collection"><h2>Todas las fragancias para wax melts</h2><p>También puedes pedirlos con las seis fragancias de las velas. Elige la tuya en la ficha de <a class="under" href="/wax-melts/ceras-aromaticas/">Wax melts</a>.</p><div class="scentlist">'+''.join(f'<div><h3>{g}</h3><p>{" · ".join(names).replace("&","&amp;")}</p></div>' for g,names in wax_scents)+'</div></section>'
 giftsection='<section class="collection"><h2>Un regalo para cada ocasión</h2><p>Elige las piezas y añade tu dedicatoria en la cesta. Los importes corresponden a las velas. Presentación y envío por confirmar.</p><div class="offers">'+''.join(pack(*g) for g in gifts)+'</div></section>'
 helptext="""<article class="reading"><h1>Ayuda y contacto</h1>
 <p>Estás en la tienda de prueba de Zagara. Puedes preparar una cesta y copiar el resumen. No se envían pedidos ni se realizan cobros.</p>

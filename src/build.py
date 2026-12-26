@@ -21,8 +21,11 @@ def euro(p):return ('%.2f €'%(p/100)).replace('.',',')
 def cost(i):return ('Desde ' if i in option_prices else '')+euro(items[i][4]) if items[i][4] else 'Consultar precio'
 def a(url,title):return f'<a href="{url}">{title}</a>'
 def pc(i):return items[i][3].split()[0]
+def second(i):
+ keys=items[i][3].split()
+ return f'<img class="second" src="{src(keys[1])}-440.webp" width="{images[keys[1]][2]}" height="{images[keys[1]][3]}" alt="" loading="lazy">' if len(keys)>1 else ''
 def cards(ids,suffix=""):
- return '<div class="grid">'+''.join(f'<a href="{path(i)}{suffix}" class="tile"><div class="frame">{img(pc(i))}<span aria-hidden="true">+</span></div><h3>{items[i][0]}</h3><div class="spec">{items[i][5]}</div>{cost(i)}</a>' for i in ids)+'</div>'
+ return '<div class="grid">'+''.join(f'<a href="{path(i)}{suffix}" class="tile"><div class="frame">{img(pc(i))}{second(i)}<span aria-hidden="true">→</span></div><h3>{items[i][0]}</h3><div class="spec">{items[i][5]}</div>{cost(i)}</a>' for i in ids)+'</div>'
 def rec(ids,title='También te puede gustar',suffix=''):return f'<section class="collection"><h2>{title}</h2>{cards(ids,suffix)}</section>'
 def taglinks(ids):return '<div class="tags">'+''.join(a(cat(i),cats[i][1]) for i in ids)+'</div>'
 ig='https://www.instagram.com/zagara_esencias/'
@@ -30,7 +33,7 @@ brand={'@type':'Organization','@id':base+'/#marca','name':'Zagara Esencias del M
 pages=[]
 def page(u,t,d,body,k='rose',trail=[],schema=None):
  assert u not in pages
- pages.append(u)
+ if u!='/404.html':pages.append(u)
  title=t+' | Zagara'
  d={'/regalos/':'Encuentra velas para regalar, desde nudos sin perfume hasta tarros aromáticos. Elige un formato y prepara una dedicatoria personal.','/bodas-y-eventos/':'Descubre velas para bodas y eventos. Compara detalles para invitados, colores y diseños y consulta plazos y cantidades con Zagara.'}.get(u,d)
  stuff=[brand,{'@type':'WebSite','url':base+'/','name':'Zagara Esencias','inLanguage':'es-ES','publisher':{'@id':brand['@id']}}]
@@ -42,14 +45,20 @@ def page(u,t,d,body,k='rose',trail=[],schema=None):
  kind='article' if schema and schema['@type']=='BlogPosting' else 'website'
  content=f'''<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow">
 <title>{esc(title)}</title><meta name="description" content="{esc(d)}"><link rel="canonical" href="{base+u}"><meta property="og:url" content="{base+u}"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(d)}"><meta property="og:type" content="{kind}"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Zagara"><meta property="og:image" content="{jpg(k)}"><meta property="og:image:alt" content="{esc(images[k][1])}"><meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="/serif.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/style.css"><script type="application/ld+json">{dumps({'@context':'https://schema.org','@graph':stuff})}</script><script defer src="/shop.js"></script></head>{layout.format(body=body,ig=ig)}'''
- f=D/u.strip('/')/'index.html';f.parent.mkdir(exist_ok=True,parents=True);f.write_text(content)
+<link rel="preload" href="/serif.woff2" as="font" type="font/woff2" crossorigin><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"><script type="application/ld+json">{dumps({'@context':'https://schema.org','@graph':stuff})}</script><script defer src="/shop.js"></script></head>{layout.format(body=body,ig=ig)}'''
+ f=D/'404.html' if u=='/404.html' else D/u.strip('/')/'index.html';f.parent.mkdir(exist_ok=True,parents=True);f.write_text(content)
 def intro(t,d):return f'<div class="intro"><h1>{t}</h1><p>{d}</p></div>'
 def storycards(indices):
  return '<div class="stories">'+''.join(f'<a href="/diario/{posts[j][1]}/">{img(posts[j][2],"(max-width:800px) 90vw, 29vw")}<h3>{posts[j][0]}</h3></a>' for j in indices)+'</div>'
+# The pouch uses the first picker and the box uses the four.
+def waxpick(n):
+ groups=[('Las fragancias de nuestras velas',[s[1] for s in scents])]+wax_scents
+ start=wax_scents[n][1][0]
+ return f'<label>Fragancia{" "+str(n+1) if n else ""}<select class="waxpick">'+''.join(f'<optgroup label="{g}">'+''.join(f'<option{" selected" if x==start else ""}>{esc(x,False)}</option>' for x in names)+'</optgroup>' for g,names in groups)+'</select></label>'
+waxpicks=''.join(map(waxpick,range(4)))
 def ar(i):return '/fragancias/'+scents[i][0]+'/'
 origin=(S/'origin.html').read_text()
-hero=f'''<section class="hero"><div id="cover">{img('rose','(max-width:800px) 100vw, 68vw',True)}</div><div class="copy"><h1>Velas artesanales inspiradas en el Mediterráneo</h1><div class="headline">Un jardín <br><i>de cera</i></div><a id="discover" class="cta" href="{path(0)}">Descubrir las rosas</a></div><div id="dots"></div></section>'''
+hero=f'''<section class="hero"><div id="cover">{img('rose','(max-width:800px) 100vw, 68vw',True)}</div><div class="copy"><h1>Velas artesanales inspiradas en el Mediterráneo</h1><div class="headline">Un jardín <br><i>de cera</i></div><a id="discover" class="cta" href="{path(0)}">Descubrir las rosas</a></div><div id="dots"></div><button id="pause"></button></section>'''
 listing=f'''<section class="collection" id="velas"><div class="row"><h2>La colección</h2><button class="under" onclick="searchShop()">Buscar en la colección</button></div><div class="tags">{''.join(a(cat(i),l) for i,l in enumerate(['Escultóricas','En recipiente','Wax melts','Sin aroma','Regalos','Navidad','Bodas','Quemadores']))}</div><div class="grid paths">{''.join(f'<a href="{cat(j)}">{img(pc(i))}<h3>{l}</h3></a>' for j,i,l in [(0,1,'Decorativas'),(1,6,'Aromáticas'),(2,11,'Wax melts'),(7,13,'Quemadores')])}</div>{promos}<h2>Selección del taller</h2>{cards([0,7,4,5])}<div class="tags">{a(cat(4),'Preparar un regalo')}{a(cat(6),'Detalles para eventos')}{a('/ayuda/','Cómo pedir')}</div><p class="hint">Precios orientativos · Tienda de prueba sin cobros</p></section>'''
 aromas=f'''<section class="split" id="aromas">{img('field','(max-width:800px) 100vw, 50vw')}<div><small>Guía de fragancias</small><h2>¿A qué huele<br><i>tu casa ideal?</i></h2><div id="notes"></div><p id="description" aria-live="polite">{scents[0][3]}</p><a class="under" href="/fragancias/">Comparar las fragancias</a></div></section>'''
 offer='Tre Essenze · −15 % en tres ámbar <b>—</b> 🚚 Envío gratis en pedidos de más de 50 €'
@@ -68,6 +77,7 @@ for i,(name,slug,title,files,p,spec,d,q,answer) in enumerate(items):
  opts=variants.get(i,(['Verde','Marfil'] if i==2 else []))
  typ='Formato' if i==11 else 'Tamaño' if i==10 else 'Color' if i in [2,4] else 'Fragancia'
  select=(f'<label>{typ}<select id="variant">'+''.join(f'<option value="{j}">{v}'+(' · '+euro(option_prices[i][j]) if i in option_prices else '')+'</option>' for j,v in enumerate(opts))+'</select></label>') if opts else ''
+ if i==11:select+=waxpicks
  action='<div class="qty"><button aria-label="Restar unidad" id="less">−</button><span id="amount">1</span><button aria-label="Sumar unidad" id="more">+</button></div><button id="add" class="cta">Añadir a la cesta</button>' if p else ''
  related=''.join(a(ar(j),s[1]) for j,s in enumerate(scents) if i in jars)
  guide=[3,9,10,6,3,2,2,2,9,11,10,0][i] if i<12 else 0
@@ -100,10 +110,11 @@ for j,(title,slug,k,ids,d,h,b,h2,b2) in enumerate(posts):
  page(u,title,summaries[j],body,k,[('/diario/','Diario'),(u,title)],{'@type':'BlogPosting','headline':title,'image':jpg(k),'url':base+u,'inLanguage':'es-ES','author':{'@id':brand['@id']},'publisher':{'@id':brand['@id']}})
 page('/ayuda/','Ayuda, envíos y contacto','Cómo consultar disponibilidad, preparación, entregas y opciones de regalo. Cuidados de las velas y privacidad de la tienda de prueba.',helptext,'field',[('/ayuda/','Ayuda')])
 page('/tre-essenze/','Tre Essenze · Trío de velas ámbar','Combina tres velas ámbar de 100 ml con las fragancias que elijas y simula el descuento del 15 % en la cesta.',intro('Tre Essenze','Tres velas ámbar de 100 ml. Elige un aroma distinto para cada una o repite el que más te guste.')+'<section class="split">'+img(pc(7),'(max-width:800px) 90vw, 45vw',True)+pack('De 20,70 € a 17,60 €','Ahorras 3,10 € por cada tres ámbar. El 15 % se aplica automáticamente en la cesta, con el total de cada trío redondeado al céntimo. Las unidades sueltas mantienen su precio. Simulación sin cobros, no acumulable con el vale de Scopri.',[7]*3)+'</section>'+rec([7,12],'Para probar primero'),pc(7),[(cat(1),cats[1][1]),('/tre-essenze/','Tre Essenze')])
+page('/404.html','Página no encontrada','Esta página ya no existe. Vuelve a la colección de Zagara.',intro('Esta vela se ha apagado','No encontramos la página que buscas. Puedes volver al inicio o mirar la selección del taller.')+rec([0,7,4,5],'Selección del taller'))
 (D/'robots.txt').write_text('User-agent: *\nDisallow: /\n')
 (D/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('<url><loc>'+base+u+'</loc></url>\n' for u in pages)+'</urlset>')
 jsdata=[dict(name=t[0],url=path(i),price=t[4],image=src(pc(i))+'-440.webp',label=cost(i),opts=variants.get(i,[]),prices=option_prices.get(i,[]),terms=' '.join([keywords(i),t[0],t[2],t[5],*variants.get(i,[])])) for i,t in enumerate(items)]
 cart=(S/'cart.js').read_text()
-(D/'shop.js').write_text('const products='+dumps(jsdata)+',scents='+dumps(scents)+';\n'+(S/'runtime.js').read_text()+'\n'+cart)
+(D/'shop.js').write_text('const products='+dumps(jsdata)+',scents='+dumps(scents)+',waxScents='+dumps([s[1] for s in scents]+[n for _,names in wax_scents for n in names])+';\n'+(S/'runtime.js').read_text()+'\n'+cart)
 (D/'style.css').write_bytes((S/'style.css').read_bytes())
 print(len(pages),'pages')
