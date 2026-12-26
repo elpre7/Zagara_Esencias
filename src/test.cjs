@@ -7,12 +7,12 @@ function open(id,code,search=''){
  let querySelector=s=>s==='.hero'?null:sel(s)
  vm.runInNewContext(fs.readFileSync('dist/shop.js','utf8')+'\n'+code,{assert,URLSearchParams,localStorage:storage(local),sessionStorage:storage(session),document:{querySelector},window:{addEventListener(){}},location:{hash:'',search},fs,console})
 }
-open(0,`assert.equal(products.length,25);for(let p of products)assert(fs.existsSync('dist'+p.image)); for(let e of entries)assert(fs.existsSync('dist'+e.img));$('#more').onclick();$('#add').onclick();assert(panel.innerHTML.includes('15,80'));results('ambar');assert($('#results').innerHTML.includes('ámbar'))`)
-open(4,`$('#variant').value='1';$('#variant').onchange();$('#add').onclick();assert(panel.innerHTML.includes('Verde menta'));assert(panel.innerHTML.includes('21,70'))`)
-open(11,`$('#variant').value='1';$('#variant').onchange();$('#add').onclick();assert(panel.innerHTML.includes('31,70'));adjust(0,-2);assert(panel.innerHTML.includes('15,90'))`)
-open(7,`$('#variant').value='2';$('#variant').onchange();$('#add').onclick();assert(panel.innerHTML.includes('22,80'));assert(panel.innerHTML.includes('Lavanda y vainilla'));console.log('Totals, options, storage, search OK')`)
+open(0,`assert.equal(products.length,25);for(let p of products)assert(fs.existsSync('dist'+p.image)); for(let e of entries)assert(fs.existsSync('dist'+e.img));$('#more').onclick();$('#add').onclick();assert(panel.innerHTML.includes('27,80'));results('ambar');assert($('#results').innerHTML.includes('>Ámbar'));results('brownie');assert($('#results').innerHTML.includes('Wax melts'))`)
+open(4,`$('#variant').value='1';$('#variant').onchange();$('#add').onclick();assert(panel.innerHTML.includes('Verde agua'));assert(panel.innerHTML.includes('33,70'))`)
+open(11,`$('#variant').value='1';$('#variant').onchange();$('#add').onclick();assert(panel.innerHTML.includes('43,60'));adjust(0,-2);assert(panel.innerHTML.includes('15,80'))`)
+open(7,`$('#variant').value='2';$('#variant').onchange();$('#add').onclick();assert(panel.innerHTML.includes('22,70'));assert(panel.innerHTML.includes('Lavanda y vainilla'));console.log('Totals, options, storage, search OK')`)
 local={}
-for(const [id,v,total] of [[1,0,'4,90'],[8,0,'2,90'],[9,0,'7,90'],[10,0,'4,90'],[10,1,'7,90'],[11,1,'10,00']]){
+for(const [id,v,total] of [[1,0,'4,90'],[8,0,'2,90'],[9,0,'7,90'],[10,0,'4,90'],[10,1,'7,90'],[11,1,'9,90']]){
  local={}
  open(id,`if(${v}){$('#variant').value='${v}';$('#variant').onchange()}$('#add').onclick();assert(panel.innerHTML.includes('Subtotal sin envío <b>${total}'))`)
 }
@@ -27,7 +27,7 @@ adjust(k,1);assert(panel.innerHTML.includes('24,50'))
 adjust(k,2);assert(panel.innerHTML.includes('35,20'))
 adjust(k,-4);assert(panel.innerHTML.includes('13,80'));assert(!panel.innerHTML.includes('−15 %'))
 for(const q of ['sin olor','sin aroma','sin perfume','sin fragancia']){
- results(q);assert($('#results').innerHTML.includes('Nudos'));assert(!$('#results').innerHTML.includes('Vela ámbar'))
+ results(q);assert($('#results').innerHTML.includes('Nudo Eterno'));assert(!$('#results').innerHTML.includes('Ámbar'))
 }
 for(const q of ['flores','regalos','bodas','velas','cera aromática','azahar','verde','blanca','navidad','quemadores']){
  results(q);assert(!$('#results').innerHTML.includes('Sin coincidencias'),q)

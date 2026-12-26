@@ -157,6 +157,7 @@ summary{cursor:pointer}
 .scentlist{margin:3vw 5%;grid-template-columns:repeat(2,1fr)}
 .scentlist>a{border-top:1px solid #acae9a;padding-top:22px}
 .collection .scentlist{margin:0}
+.scentlist div h3{text-decoration:none}
 .scentlist h3{margin:8px 0 18px}
 .grid a,.stories a{display:block}
 .grid .tile h3,.stories h3{letter-spacing:-.02em}

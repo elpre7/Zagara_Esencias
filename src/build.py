@@ -26,7 +26,7 @@ def cards(ids,suffix=""):
 def rec(ids,title='También te puede gustar',suffix=''):return f'<section class="collection"><h2>{title}</h2>{cards(ids,suffix)}</section>'
 def taglinks(ids):return '<div class="tags">'+''.join(a(cat(i),cats[i][1]) for i in ids)+'</div>'
 ig='https://www.instagram.com/zagara_esencias/'
-brand={'@type':'Organization','@id':base+'/#marca','name':'Zagara Esencias del Mediterráneo','alternateName':'Zagara','url':base+'/','logo':base+'/logo.png','sameAs':[ig]}
+brand={'@type':'Organization','@id':base+'/#marca','name':'Zagara Esencias del Mediterráneo','alternateName':'Zagara','url':base+'/','logo':base+'/logo.png','telephone':'+34628077488','sameAs':[ig]}
 pages=[]
 def page(u,t,d,body,k='rose',trail=[],schema=None):
  assert u not in pages
@@ -77,12 +77,12 @@ for i,(name,slug,title,files,p,spec,d,q,answer) in enumerate(items):
  if i in [11,12]:info+=a(cat(7),'Elegir un quemador')
  if g==7:info+=a(cat(2),'Elegir wax melts')
  picks={0:[4,9,1,8],4:[0,8,5,1],11:[20,13,12,16],12:[13,20,11,7]}.get(i,[11,12,13,20,24] if g==7 else [7,5,6,12,4] if g==1 else [0,4,1,8,9])
- body=f'''<article class="product" data-id="{i}"><div>{gallery}</div><div><small>{spec}</small><h1>{name}</h1><p class="subtitle">{title}</p><p>{d}</p><strong id="price">{cost(i)}</strong>{info}{select}{action}<p class="hint">Tienda de prueba sin cobros. Disponibilidad, preparación y envío según destino por confirmar.</p><a href="{ig}" class="under" data-contact>Consultar en Instagram</a><div class="tags">{a('/ayuda/','Envíos, cuidados y devoluciones')}</div><details open><summary>{q}</summary><p>{answer}</p></details><details><summary>¿Puedo pedirlo para regalar?</summary><p>Indica la fecha, el número de piezas y la presentación que te gustaría. Consulta las opciones de caja, dedicatoria y envío según destino.</p></details><div class="tags">{related}{a('/diario/'+posts[guide][1]+'/',posts[guide][0])}</div></div></article>'''+rec([n for n in picks if n!=i][:4])
+ body=f'''<article class="product" data-id="{i}"><div>{gallery}</div><div><small>{spec}</small><h1>{name}</h1><p class="subtitle">{title}</p><p>{d}</p><strong id="price">{cost(i)}</strong>{info}{select}{action}<p class="hint">Tienda de prueba sin cobros. Disponibilidad, preparación y envío según destino por confirmar.</p><a href="{ig}" class="under" data-contact>Consultar en Instagram</a><div class="tags">{a('/ayuda/','Envíos, cuidados y devoluciones')}</div><details open><summary>{q}</summary><p>{answer}</p></details><details><summary>¿Puedo pedirlo para regalar?</summary><p>Indica la fecha, el número de piezas y la presentación que te gustaría. Consulta las opciones de caja, dedicatoria y envío según destino.</p></details><div class="tags">{related}{a('/diario/'+posts[guide][1]+'/',posts[guide][0])}</div></div></article>'''+(waxlist if i==11 else '')+rec([n for n in picks if n!=i][:4])
  data={'@type':'Product','name':name+' · '+title,'url':base+u,'description':d,'category':cats[g][1],'image':[jpg(k) for k in keys],'brand':{'@type':'Brand','name':'Zagara'}}
  if typ=='Color':data['color']=opts
  page(u,title+' · '+name if g!=7 and len(title)+len(name)<57 else title,d,body,keys[0],[(cat(g),cats[g][1]),(u,name)],data)
 def aromaList(ids):return '<div class="scentlist">'+''.join(f'<a href="{ar(i)}"><small>{scents[i][2]}</small><h3>{scents[i][1]}</h3><p>{scents[i][3]}</p></a>' for i in ids)+'</div>'
-page('/fragancias/','Guía de fragancias para velas y wax melts','Compara seis fragancias de Zagara. Descubre qué distingue a la lavanda especiada de la lavanda con vainilla y qué formatos se han elaborado con cada aroma.',intro('Guía de fragancias','Elige la nota que más te apetece hoy. En cada aroma encontrarás los formatos que hemos preparado con él, sujetos a disponibilidad.')+aromaList(range(6))+taglinks([1,2,3]),'field',[('/fragancias/','Fragancias')])
+page('/fragancias/','Guía de fragancias para velas y wax melts','Compara seis fragancias de Zagara. Descubre qué distingue a la lavanda especiada de la lavanda con vainilla y qué formatos se han elaborado con cada aroma.',intro('Guía de fragancias','Elige la nota que más te apetece hoy. En cada aroma encontrarás los formatos que hemos preparado con él, sujetos a disponibilidad.')+aromaList(range(6))+waxlist+taglinks([1,2,3]),'field',[('/fragancias/','Fragancias')])
 for j,(slug,name,fam,d,ids) in enumerate(scents):
  u=ar(j)
  body=intro(name,d)+(rec(ids,'Formatos elaborados con este aroma','?aroma='+slug) if ids else '<div class="intro"><p>Consulta la próxima elaboración de esta fragancia y sus formatos.</p>'+a(ig,'Preguntar en Instagram')+'</div>')+promos+f'<section class="collection"><h2>Compara con otros aromas</h2>{aromaList([(j+2)%6,(j+4)%6])}</section>'

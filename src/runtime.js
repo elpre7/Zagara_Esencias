@@ -8,7 +8,7 @@ function updateCount(){
 }
 function restore(){
  try{
-  const v=JSON.parse(localStorage.getItem('zagara3'))
+  const v=JSON.parse(localStorage.getItem('zagara4'))
   if(Array.isArray(v?.b)&&v.b.length<=entries.length&&v.b.every(x=>Number.isInteger(x)&&x>=0&&x<=99)){
    basket=entries.map((_,k)=>v.b[k]||0)
    gift=String(v.g||"")
@@ -19,7 +19,7 @@ function restore(){
 }
 function save(){
  updateCount()
- try{localStorage.setItem('zagara3',JSON.stringify({b:basket,n:note,g:gift}))}catch{}
+ try{localStorage.setItem('zagara4',JSON.stringify({b:basket,n:note,g:gift}))}catch{}
 }
 restore()
 function track(event){
