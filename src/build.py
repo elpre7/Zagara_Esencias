@@ -16,10 +16,10 @@ def img(k,size='(max-width:800px) 45vw, 22vw',eager=False,id=''):
  sets=', '.join(f'{src(k)}-{v}.webp {min(w,v)}w' for v in ww)
  opts='fetchpriority="high"' if eager else 'loading="lazy"'
  return f'<img {id} src="{src(k)}-{ww[min(1,len(ww)-1)]}.webp" srcset="{sets}" sizes="{size}" width="{w}" height="{h}" alt="{esc(alt)}" {opts}>'
-def path(i):return ('/wax-melts/' if i in (11,12) else '/quemadores/' if i>=13 else '/velas/')+items[i][1]+'/'
+def path(i):return ('/wax-melts/' if i in (9,10) else '/quemadores/' if i>=11 else '/velas/')+items[i][1]+'/'
 def cat(i):return '/'+cats[i][0]+'/'
 def euro(p):return ('%.2f €'%(p/100)).replace('.',',')
-def cost(i):return ('Desde ' if i in option_prices else '')+euro(items[i][4]) if items[i][4] else 'Consultar precio'
+def cost(i):return ('Desde ' if i in option_prices else '')+euro(items[i][4]) if items[i][4] else 'Próximamente'
 def a(url,title):return f'<a href="{url}">{title}</a>'
 def pc(i):return items[i][3].split()[0]
 def second(i):
@@ -61,7 +61,7 @@ waxpicks=''.join(map(waxpick,range(4)))
 def ar(i):return '/fragancias/'+scents[i][0]+'/'
 origin=(S/'origin.html').read_text()
 hero=f'''<section class="hero"><div id="cover">{img('rose','(max-width:800px) 100vw, 68vw',True)}</div><div class="copy"><h1>Velas artesanales inspiradas en el Mediterráneo</h1><div class="headline">Un jardín <br><i>de cera</i></div><a id="discover" class="cta" href="{path(0)}">Descubrir las rosas</a></div><div id="dots"></div><button id="pause"></button></section>'''
-listing=f'''<section class="collection" id="velas"><div class="row"><h2>La colección</h2><button class="under" onclick="searchShop()">Buscar en la colección</button></div><div class="tags">{''.join(a(cat(i),l) for i,l in enumerate(['Escultóricas','En recipiente','Wax melts','Sin aroma','Regalos','Navidad','Bodas','Quemadores']))}</div><div class="grid paths">{''.join(f'<a href="{cat(j)}">{img(pc(i))}<h3>{l}</h3></a>' for j,i,l in [(0,1,'Decorativas'),(1,6,'Aromáticas'),(2,11,'Wax melts'),(7,13,'Quemadores')])}</div>{promos}<h2>Selección del taller</h2>{cards([0,7,4,5])}<div class="tags">{a(cat(4),'Preparar un regalo')}{a(cat(6),'Detalles para eventos')}{a('/ayuda/','Cómo pedir')}</div><p class="hint">Sin pago en la web · Confirmamos tu pedido por WhatsApp</p></section>'''
+listing=f'''<section class="collection" id="velas"><div class="row"><h2>La colección</h2><button class="under" onclick="searchShop()">Buscar en la colección</button></div><div class="tags">{''.join(a(cat(i),l) for i,l in enumerate(['Escultóricas','En recipiente','Wax melts','Sin aroma','Regalos','Navidad','Bodas','Quemadores']))}</div><div class="grid paths">{''.join(f'<a href="{cat(j)}">{img(pc(i))}<h3>{l}</h3></a>' for j,i,l in [(0,1,'Decorativas'),(1,4,'Aromáticas'),(2,9,'Wax melts'),(7,11,'Quemadores')])}</div>{promos}<h2>Selección del taller</h2>{cards([0,5,2,3])}<div class="tags">{a(cat(4),'Preparar un regalo')}{a(cat(6),'Detalles para eventos')}{a('/ayuda/','Cómo pedir')}</div><p class="hint">Sin pago en la web · Confirmamos tu pedido por WhatsApp</p></section>'''
 aromas=f'''<section class="split" id="aromas">{img('field','(max-width:800px) 100vw, 50vw')}<div><small>Guía de fragancias</small><h2>¿A qué huele<br><i>tu casa ideal?</i></h2><div id="notes"></div><p id="description" aria-live="polite">{scents[0][3]}</p><a class="under" href="/fragancias/">Comparar las fragancias</a></div></section>'''
 offer='Tre Essenze · −15 % en tres ámbar <b>—</b> 🚚 Envío gratis en pedidos de más de 50 €'
 ribbon=f'<aside class="ribbon" aria-label="Promociones"><span>{offer}</span>'+f'<span aria-hidden="true">{offer}</span>'*9+'</aside>'
@@ -69,27 +69,27 @@ page('/','Velas artesanales, aromáticas y decorativas','Velas artesanales, figu
 for j,(slug,title,d,ids) in enumerate(cats):
  u=cat(j)
  post=[9,2,0,3,6,10,7,0][j]
- body=intro(title,d)+(giftsection if j==4 else promos if j in [1,2] else rec([11,12],"Elige la cera") if j==7 else "")+'<section class="collection block">'+cards(ids)+f'<p class="hint">Sin pago en la web · Confirmamos tu pedido por WhatsApp</p><h2>Para seguir explorando</h2>'+a('/diario/'+posts[post][1]+'/',posts[post][0])+taglinks([i for i in range(8) if i!=j])+'</section>'
+ body=intro(title,d)+(giftsection if j==4 else promos if j in [1,2] else rec([9,10],"Elige la cera") if j==7 else "")+'<section class="collection block">'+cards(ids)+f'<p class="hint">Sin pago en la web · Confirmamos tu pedido por WhatsApp</p><h2>Para seguir explorando</h2>'+a('/diario/'+posts[post][1]+'/',posts[post][0])+taglinks([i for i in range(8) if i!=j])+'</section>'
  page(u,title,d,body,pc(ids[0]),[(u,title)],{'@type':'ItemList','itemListElement':[{'@type':'ListItem','position':n+1,'url':base+path(i),'name':items[i][0]} for n,i in enumerate(ids)]})
 for i,(name,slug,title,files,p,spec,d,q,answer) in enumerate(items):
  g=next(j for j in [0,1,2,7] if i in cats[j][3]);u=path(i);keys=files.split()
  gallery=img(keys[0],'(max-width:800px) 90vw,44vw',True,'id="photo"')
  if len(keys)>1:
   gallery+='<div class="thumbs">'+''.join(f'''<button onclick="viewPhoto({j})" aria-label="{images[k][1]}" aria-pressed="{str(j==0).lower()}" data-src="{src(k)}-{images[k][4][-1]}.webp"><img alt="" width="62" height="65" src="{src(k)}-440.webp"></button>''' for j,k in enumerate(keys))+'</div>'
- opts=variants.get(i,(['Verde','Marfil'] if i==2 else []))
- typ='Formato' if i==11 else 'Tamaño' if i==10 else 'Color' if i in [2,4] else 'Fragancia'
+ opts=variants.get(i,[])
+ typ='Formato' if i==9 else 'Tamaño' if i==8 else 'Color' if i in [1,2] else 'Fragancia'
  select=(f'<label>{typ}<select id="variant">'+''.join(f'<option value="{j}">{v}'+(' · '+euro(option_prices[i][j]) if i in option_prices else '')+'</option>' for j,v in enumerate(opts))+'</select></label>') if opts else ''
- if i==11:select+=waxpicks
+ if i==9:select+=waxpicks
  action='<div class="qty"><button aria-label="Restar unidad" id="less">−</button><span id="amount">1</span><button aria-label="Sumar unidad" id="more">+</button></div><button id="add" class="cta">Añadir a la cesta</button>' if p else ''
  related=''.join(a(ar(j),s[1]) for j,s in enumerate(scents) if i in jars)
- guide=[3,9,10,6,3,2,2,2,9,11,10,0][i] if i<12 else 0
+ guide=[3,9,3,2,2,2,9,11,10,0][i] if i<10 else 0
  info='<p class="spec">Cera blanca sin teñir · '+a('/fragancias/','Comparar aromas')+'</p>' if g==1 else ''
- if i==7:info+='<p>'+a('/tre-essenze/','Combina tres ámbar y ahorra 3,10 €')+'</p>'
- if i==12:info+='<p>Fotografía ilustrativa. El kit en prueba incluye estos seis aromas.</p><div class="tags">'+''.join(a(ar(j),s[1]) for j,s in enumerate(scents))+'</div>'
- if i in [11,12]:info+=a(cat(7),'Elegir un quemador')
+ if i==5:info+='<p>'+a('/tre-essenze/','Combina tres ámbar y ahorra 3,10 €')+'</p>'
+ if i==10:info+='<p>Fotografía ilustrativa. El kit incluirá estos seis aromas.</p><div class="tags">'+''.join(a(ar(j),s[1]) for j,s in enumerate(scents))+'</div>'
+ if i in [9,10]:info+=a(cat(7),'Elegir un quemador')
  if g==7:info+=a(cat(2),'Elegir wax melts')
- picks={0:[4,9,1,8],4:[0,8,5,1],11:[20,13,12,16],12:[13,20,11,7]}.get(i,[11,12,13,20,24] if g==7 else [7,5,6,12,4] if g==1 else [0,4,1,8,9])
- body=f'''<article class="product" data-id="{i}"><div>{gallery}</div><div><small>{spec}</small><h1>{name}</h1><p class="subtitle">{title}</p><p>{d}</p><strong id="price">{cost(i)}</strong>{info}{select}{action}<p class="hint">Sin pago en la web. Confirmamos por WhatsApp la disponibilidad, el plazo y el envío.</p><a href="{wa("Hola, quiero consultar "+name)}" class="under">Consultar por WhatsApp</a><div class="tags">{a('/ayuda/','Envíos, cuidados y devoluciones')}</div><details open><summary>{q}</summary><p>{answer}</p></details><details><summary>¿Puedo pedirlo para regalar?</summary><p>Indica la fecha, el número de piezas y la presentación que te gustaría. Consulta las opciones de caja, dedicatoria y envío según destino.</p></details><div class="tags">{related}{a('/diario/'+posts[guide][1]+'/',posts[guide][0])}</div></div></article>'''+(waxlist if i==11 else '')+rec([n for n in picks if n!=i][:4])
+ picks={0:[2,7,1,6],2:[0,6,3,1],9:[18,11,10,14],10:[11,18,9,5]}.get(i,[9,10,11,18,22] if g==7 else [5,3,4,10,2] if g==1 else [0,2,1,6,7])
+ body=f'''<article class="product" data-id="{i}"><div>{gallery}</div><div><small>{spec}</small><h1>{name}</h1><p class="subtitle">{title}</p><p>{d}</p><strong id="price">{cost(i)}</strong>{info}{select}{action}<p class="hint">Sin pago en la web. Confirmamos por WhatsApp la disponibilidad, el plazo y el envío.</p><a href="{wa("Hola, quiero consultar "+name)}" class="under">Consultar por WhatsApp</a><div class="tags">{a('/ayuda/','Envíos, cuidados y devoluciones')}</div><details open><summary>{q}</summary><p>{answer}</p></details><details><summary>¿Puedo pedirlo para regalar?</summary><p>Indica la fecha, el número de piezas y la presentación que te gustaría. Consulta las opciones de caja, dedicatoria y envío según destino.</p></details><div class="tags">{related}{a('/diario/'+posts[guide][1]+'/',posts[guide][0])}</div></div></article>'''+(waxlist if i==9 else '')+rec([n for n in picks if n!=i][:4])
  data={'@type':'Product','name':name+' · '+title,'url':base+u,'description':d,'category':cats[g][1],'image':[jpg(k) for k in keys],'brand':{'@type':'Brand','name':'Zagara'}}
  if typ=='Color':data['color']=opts
  page(u,title+' · '+name if g!=7 and len(title)+len(name)<57 else title,d,body,keys[0],[(cat(g),cats[g][1]),(u,name)],data)
@@ -111,8 +111,8 @@ for j,(title,slug,k,ids,d,h,b,h2,b2) in enumerate(posts):
  body=f'''<article class="reading"><h1>{title}</h1><p class="lead">{d}</p>{img(k,'(max-width:800px) 90vw,720px',True)}<h2>{h}</h2><p>{b}</p><h2>{h2}</h2><p>{b2}</p>{extra}<p class="under">{a('/diario/'+nxt[1]+'/',nxt[0])}</p></article>'''+rec(ids,'En la colección')
  page(u,title,summaries[j],body,k,[('/diario/','Diario'),(u,title)],{'@type':'BlogPosting','headline':title,'image':jpg(k),'url':base+u,'inLanguage':'es-ES','author':{'@id':brand['@id']},'publisher':{'@id':brand['@id']}})
 page('/ayuda/','Ayuda, envíos y contacto','Cómo consultar disponibilidad, preparación, entregas y opciones de regalo. Cuidados de las velas y privacidad de la tienda de prueba.',helptext,'field',[('/ayuda/','Ayuda')])
-page('/tre-essenze/','Tre Essenze · Trío de velas ámbar','Combina tres velas ámbar de 100 ml con las fragancias que elijas y ahorra un 15 % en la cesta.',intro('Tre Essenze','Tres velas ámbar de 100 ml. Elige un aroma distinto para cada una o repite el que más te guste.')+'<section class="split">'+img(pc(7),'(max-width:800px) 90vw, 45vw',True)+pack('De 20,70 € a 17,60 €','Ahorras 3,10 € por cada tres ámbar. El 15 % se aplica automáticamente en la cesta, con el total de cada trío redondeado al céntimo. Las unidades sueltas mantienen su precio. No acumulable con el vale de Scopri.',[7]*3)+'</section>'+rec([7,12],'Para probar primero'),pc(7),[(cat(1),cats[1][1]),('/tre-essenze/','Tre Essenze')])
-page('/404.html','Página no encontrada','Esta página ya no existe. Vuelve a la colección de Zagara.',intro('Esta vela se ha apagado','No encontramos la página que buscas. Puedes volver al inicio o mirar la selección del taller.')+rec([0,7,4,5],'Selección del taller'))
+page('/tre-essenze/','Tre Essenze · Trío de velas ámbar','Combina tres velas ámbar de 100 ml con las fragancias que elijas y ahorra un 15 % en la cesta.',intro('Tre Essenze','Tres velas ámbar de 100 ml. Elige un aroma distinto para cada una o repite el que más te guste.')+'<section class="split">'+img(pc(5),'(max-width:800px) 90vw, 45vw',True)+pack('De 20,70 € a 17,60 €','Ahorras 3,10 € por cada tres ámbar. El 15 % se aplica automáticamente en la cesta, con el total de cada trío redondeado al céntimo. Las unidades sueltas mantienen su precio.',[5]*3)+'</section>'+rec([5,9],'Para probar primero'),pc(5),[(cat(1),cats[1][1]),('/tre-essenze/','Tre Essenze')])
+page('/404.html','Página no encontrada','Esta página ya no existe. Vuelve a la colección de Zagara.',intro('Esta vela se ha apagado','No encontramos la página que buscas. Puedes volver al inicio o mirar la selección del taller.')+rec([0,5,2,3],'Selección del taller'))
 (D/'robots.txt').write_text('User-agent: *\nDisallow: /\n')
 (D/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('<url><loc>'+base+u+'</loc></url>\n' for u in pages)+'</urlset>')
 jsdata=[dict(name=t[0],url=path(i),price=t[4],image=src(pc(i))+'-440.webp',label=cost(i),opts=variants.get(i,[]),prices=option_prices.get(i,[]),terms=' '.join([keywords(i),t[0],t[2],t[5],*variants.get(i,[])])) for i,t in enumerate(items)]

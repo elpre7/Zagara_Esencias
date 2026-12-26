@@ -5,25 +5,25 @@ function open(id,code,search=''){
  const els={},sel=s=>els[s]??={children:[],dataset:{id:String(id)},value:'0',showModal(){this.open=true},focus(){},addEventListener(){},setAttribute(){},removeAttribute(){}}
  sel('.thumbs').children=[0,1,2].map(n=>({dataset:{src:n},setAttribute(){},getAttribute(){return 'photo'}}))
  sel('#panel').textContent='';let querySelector=s=>s==='.hero'||s==='#pause'?null:sel(s)
- const picks=['Lavanda','Sandía','Vainilla','Eucalipto'].map(value=>({value,parentNode:{}})),querySelectorAll=s=>id===11&&s==='.waxpick'?picks:[]
+ const picks=['Lavanda','Sandía','Vainilla','Eucalipto'].map(value=>({value,parentNode:{}})),querySelectorAll=s=>id===9&&s==='.waxpick'?picks:[]
  vm.runInNewContext(fs.readFileSync('dist/shop.js','utf8')+'\n'+code,{assert,URL,URLSearchParams,localStorage:storage(local),document:{querySelector,querySelectorAll},window:{addEventListener(){},matchMedia:()=>({matches:true})},location:{search},fs,console})
 }
-open(0,`assert.equal(products.length,25);for(let p of products)assert(fs.existsSync('dist'+p.image)); $('#more').onclick();$('#add').onclick();assert(panel.innerHTML.includes('27,80'));results('ambar');assert($('#results').innerHTML.includes('>Ámbar'));results('brownie');assert($('#results').innerHTML.includes('Wax melts'))`)
-open(4,`$('#variant').value='1';$('#variant').onchange();$('#add').onclick();assert(panel.innerHTML.includes('Verde agua'));assert(panel.innerHTML.includes('33,70'))`)
-open(11,`$('#variant').value='1';$('#variant').onchange();$('#add').onclick();assert(panel.innerHTML.includes('43,60'));adjust(0,-2);assert(panel.innerHTML.includes('15,80'))`)
-open(7,`$('#variant').value='2';$('#variant').onchange();$('#add').onclick();assert(panel.innerHTML.includes('22,70'));assert(panel.innerHTML.includes('Lavanda y vainilla'));console.log('Totals, options, storage, search OK')`)
+open(0,`assert.equal(products.length,23);for(let p of products)assert(fs.existsSync('dist'+p.image)); $('#more').onclick();$('#add').onclick();assert(panel.innerHTML.includes('27,80'));results('ambar');assert($('#results').innerHTML.includes('>Ámbar'));results('brownie');assert($('#results').innerHTML.includes('Wax melts'))`)
+open(2,`$('#variant').value='1';$('#variant').onchange();$('#add').onclick();assert(panel.innerHTML.includes('Verde agua'));assert(panel.innerHTML.includes('33,70'))`)
+open(9,`$('#variant').value='1';$('#variant').onchange();$('#add').onclick();assert(panel.innerHTML.includes('43,60'));adjust(0,-2);assert(panel.innerHTML.includes('15,80'))`)
+open(5,`$('#variant').value='2';$('#variant').onchange();$('#add').onclick();assert(panel.innerHTML.includes('22,70'));assert(panel.innerHTML.includes('Lavanda y vainilla'));console.log('Totals, options, storage, search OK')`)
 local={}
-for(const [id,v,total] of [[1,0,'4,90'],[8,0,'2,90'],[9,0,'7,90'],[10,0,'4,90'],[10,1,'7,90'],[11,1,'9,90']]){
+for(const [id,v,total] of [[1,0,'4,90'],[6,0,'2,90'],[7,0,'7,90'],[8,0,'4,90'],[8,1,'7,90'],[9,1,'9,90']]){
  local={}
  open(id,`if(${v}){$('#variant').value='${v}';$('#variant').onchange()}$('#add').onclick();assert(panel.innerHTML.includes('Subtotal sin envío <b>${total}'))`)
 }
 local={}
-open(7,`
-const fields=[0,1,2].map(value=>({dataset:{item:7},value}))
+open(5,`
+const fields=[0,1,2].map(value=>({dataset:{item:5},value}))
 const form={querySelectorAll:()=>fields,querySelector:()=>({})}
 addPack(form)
 assert(panel.innerHTML.includes('17,60'))
-const k=basket.findIndex(l=>l.i===7)
+const k=basket.findIndex(l=>l.i===5)
 adjust(k,1);assert(panel.innerHTML.includes('24,50'))
 adjust(k,2);assert(panel.innerHTML.includes('35,20'))
 adjust(k,-4);assert(panel.innerHTML.includes('13,80'));assert(!panel.innerHTML.includes('−15 %'))
@@ -33,23 +33,24 @@ for(const q of ['sin olor','sin aroma','sin perfume','sin fragancia']){
 for(const q of ['flores','regalos','bodas','velas','cera aromática','azahar','verde','blanca','navidad','quemadores']){
  results(q);assert(!$('#results').innerHTML.includes('Sin coincidencias'),q)
 }
-assert.equal(products.filter(p=>!p.price).length,2)
+assert.deepEqual(products.filter(p=>!p.price).map(p=>p.name).join(),'Scopri Zagara')
+results('love');assert(!$('#results').innerHTML.includes('vela-love'))
 `)
 const data=JSON.parse(fs.readFileSync('dist/shop.js','utf8').split(',scents=')[1].split(',waxScents=')[0])
-for(const [slug,name] of data)for(const id of [5,6,7]){
+for(const [slug,name] of data)for(const id of [3,4,5]){
  local={}
  open(id,`$('#add').onclick();assert(panel.innerHTML.toLowerCase().includes('${name.toLowerCase()}'));results('${name}');assert($('#results').innerHTML.includes(products[${id}].url+'?aroma=${slug}'))`,'?aroma='+slug)
 }
 console.log('Discounts, search and fragrance routes OK')
-open(7,`assert(!shipping(5000).includes('🚚'));assert(shipping(5001).includes('🚚'))`)
+open(5,`assert(!shipping(5000).includes('🚚'));assert(shipping(5001).includes('🚚'))`)
 local={}
-open(11,`$('#add').onclick();assert(panel.innerHTML.includes('Bolsita de 22 g · Lavanda'));$('#variant').value='1';$('#variant').onchange();$('#add').onclick()
+open(9,`$('#add').onclick();assert(panel.innerHTML.includes('Bolsita de 22 g · Lavanda'));$('#variant').value='1';$('#variant').onchange();$('#add').onclick()
 assert(panel.innerHTML.includes('Lavanda + Sandía + Vainilla + Eucalipto'));assert.equal(basket.length,2);assert(panel.innerHTML.includes('11,90'))
 for(const [q,name] of [['vlea','Rosa de Azahar'],['quemadro','Casita Santorini'],['lavnada','Lavanda especiada'],['jardin de rozas','Jardín de Rosas']]){results(q);assert($('#results').innerHTML.includes(name),q)}
 results('zzzzzz');assert($('#results').innerHTML.includes('Sin coincidencias'))`)
-open(11,`assert.equal(basket.length,2);adjust(0,-1);assert.equal(basket.length,1);assert(progress(5000).includes('0,01'));assert(progress(5001).includes('Tienes'))`)
-local={zagara5:JSON.stringify({b:[{i:11,j:0,s:'<img>',n:1}]})}
-open(11,`assert.equal(basket.length,0);console.log('Wax melt scents, typing slips and saved baskets OK')`)
+open(9,`assert.equal(basket.length,2);adjust(0,-1);assert.equal(basket.length,1);assert(progress(5000).includes('0,01'));assert(progress(5001).includes('Tienes'))`)
+local={zagara6:JSON.stringify({b:[{i:9,j:0,s:'<img>',n:1}]})}
+open(9,`assert.equal(basket.length,0);console.log('Wax melt scents, typing slips and saved baskets OK')`)
 local={}
 open(1,`$('#add').onclick();note='Para Ana & Luis';gift='Envoltorio de regalo';cart();$('#order').onclick()
 const url=new URL($('#order').href);assert.equal(url.host+url.pathname,'wa.me/34614432264')

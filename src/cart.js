@@ -1,4 +1,4 @@
-function amberCount(){return basket.reduce((sum,l)=>sum+(l.i===7?l.n:0),0)}
+function amberCount(){return basket.reduce((sum,l)=>sum+(l.i===5?l.n:0),0)}
 function savings(n){return Math.floor(n/3)*310}
 function addPack(form){
  const next=basket.map(l=>({...l}))
@@ -19,10 +19,10 @@ function adjust(k,n){
 }
 function suggestion(){
  const contains=i=>basket.some(l=>l.i===i)
- const burner=basket.some(l=>l.i>=13)
- if(burner&&!contains(11)&&!contains(12))return ['Añadir ceras para el quemador','/wax-melts/']
- if(!burner&&(contains(11)||contains(12)))return ['¿Necesitas un quemador?','/quemadores/']
- if(contains(0)&&!contains(4))return ['Combina las rosas con un nudo · 5,90 €',products[4].url]
+ const burner=basket.some(l=>l.i>=11)
+ if(burner&&!contains(9))return ['Añadir ceras para el quemador','/wax-melts/']
+ if(!burner&&contains(9))return ['¿Necesitas un quemador?','/quemadores/']
+ if(contains(0)&&!contains(2))return ['Combina las rosas con un nudo · 5,90 €',products[2].url]
  return ['Explora los conjuntos de regalo','/regalos/']
 }
 function shipping(total){
@@ -37,7 +37,7 @@ function cart(){
  const count=amberCount(),off=savings(count),missing=3-count%3
  total-=off
  const discount=off?'Tre Essenze · −15 % en '+Math.floor(count/3)*3+' ámbar · −'+money(off):''
- const [hintText,url]=count%3?['Te falta'+(missing===1?' una ámbar':'n dos ámbar')+' para el 15 % en el trío',products[7].url]:suggestion()
+ const [hintText,url]=count%3?['Te falta'+(missing===1?' una ámbar':'n dos ámbar')+' para el 15 % en el trío',products[5].url]:suggestion()
  let rows=basket.map((l,k)=>`<div class="line${added===[l.i,l.j,l.s].join()?' new':''}"><img src="${thumb(l)}" alt=""><div>${label(l)}<div class="qty"><button aria-label="Restar unidad" data-step="${k}-" onclick="adjust(${k},-1)">−</button>${l.n}<button aria-label="Sumar unidad" data-step="${k}+" onclick="adjust(${k},1)">+</button></div><button class="under" onclick="adjust(${k},-99)">Quitar</button></div><strong>${money(price(l)*l.n)}</strong></div>`).join('')
  show('<h2>Tu cesta</h2>'+(total?progress(total)+rows+'<p>'+discount+'</p><a class="under" href="'+url+'">'+hintText+'</a>'+ `<div class="sum">Subtotal sin envío <b>${money(total)}</b></div><p>${shipping(total)}</p><label>Solicitud de regalo<select id="gift"><option value="">Sin solicitud</option><option>Envoltorio de regalo</option><option>Envío al destinatario</option><option>Envoltorio y envío al destinatario</option></select></label><label>Dedicatoria opcional<textarea maxlength="200" rows="2" placeholder="Escribe aquí tu mensaje"></textarea></label><a class="cta" id="order" target="_blank" rel="noopener">Pedir por WhatsApp</a><button class="under" id="copy">Copiar resumen</button><div role="status" id="status"></div>`:'<p>Tu cesta está vacía.</p>')+'<button class="under" onclick="dialog.close();location.href=\'/#velas\'">Ver la colección</button>'+hint)
  if(!total)return

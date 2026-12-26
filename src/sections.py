@@ -2,17 +2,17 @@ from data import *
 
 def keywords(i):
  groups=['decorativa decorativas figuras escultóricas','aromática aromáticas perfumadas tarros recipientes','ceras aromáticas perfumadas wax melts','sin olor sin aroma sin perfume sin fragancia','regalo regalos regalar','navidad navideñas','boda bodas eventos invitados detalles','quemadores difusor']
- tags=['vela velas' if i<11 else '']
+ tags=['vela velas' if i<9 else '']
  tags.extend(groups[j] for j,c in enumerate(cats) if i in c[3])
- if i in [0,1,4,5,6,7,10,20,21,24]:tags.append('blanco blanca blancos blancas marfil')
- if i in [2,4]:tags.append('verde verdes')
- if i in [0,9,15,21]:tags.append('flor flores')
- if i==12:tags.extend(['muestras kit descubrimiento regalo seis olores',*(s[1] for s in scents)])
- if i==11:tags.extend(n for _,names in wax_scents for n in names)
+ if i in [0,1,2,3,4,5,8,18,19,22]:tags.append('blanco blanca blancos blancas marfil')
+ if i in [1,2]:tags.append('verde verdes')
+ if i in [0,7,13,19]:tags.append('flor flores')
+ if i==10:tags.extend(['muestras kit descubrimiento regalo seis olores',*(s[1] for s in scents)])
+ if i==9:tags.extend(n for _,names in wax_scents for n in names)
  return ' '.join(tags)
 
 def pack(name,desc,ids):
- trio=ids==[7,7,7]
+ trio=ids==[5,5,5]
  html=f'<form class="pack" onsubmit="addPack(this);return false"><h3>{name}</h3><p>{desc}</p>'
  for j,i in enumerate(ids):
   label=(f'Ámbar {j+1}' if trio else items[i][0])
@@ -23,7 +23,7 @@ def pack(name,desc,ids):
  return html+f'<button class="cta">Añadir el conjunto · {total} €</button><p role="status"></p></form>'
 
 promos="""<div class="offers">
-<a href="/wax-melts/scopri-zagara/"><small>Scopri Zagara</small><h3>Seis aromas en casa</h3>Prueba seis muestras de cera para quemador por 6,90 €.</a>
+<a href="/wax-melts/scopri-zagara/"><small>Próximamente · Scopri Zagara</small><h3>Seis aromas en casa</h3>Un kit con seis muestras de cera para quemador.</a>
 <a href="/tre-essenze/"><small>Tre Essenze</small><h3>Tres ámbar a tu gusto</h3>Elige tres fragancias por 17,60 €. Puedes repetir tu favorita.</a></div>"""
 waxlist='<section class="collection"><h2>Todas las fragancias para wax melts</h2><p>También puedes pedirlos con las seis fragancias de las velas. Elige la tuya en la ficha de <a class="under" href="/wax-melts/ceras-aromaticas/">Wax melts</a>.</p><div class="scentlist">'+''.join(f'<div><h3>{g}</h3><p>{" · ".join(names).replace("&","&amp;")}</p></div>' for g,names in wax_scents)+'</div></section>'
 giftsection='<section class="collection"><h2>Un regalo para cada ocasión</h2><p>Elige las piezas y añade tu dedicatoria en la cesta. Los importes corresponden a las velas. Presentación y envío por confirmar.</p><div class="offers">'+''.join(pack(*g) for g in gifts)+'</div></section>'

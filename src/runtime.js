@@ -6,8 +6,8 @@ const FREE=5000
 let basket=[],note='',gift='',added=null
 const price=l=>products[l.i].prices[l.j]??products[l.i].price
 const label=l=>[products[l.i].name,products[l.i].opts[l.j],l.s].filter(Boolean).join(' · ')
-const thumb=l=>l.i===4&&l.j===1?'/img/vela-nudo-menta-440.webp':products[l.i].image
-const scentCount=(i,j)=>i===11?(j===1?4:1):0
+const thumb=l=>l.i===2&&l.j===1?'/img/vela-nudo-menta-440.webp':products[l.i].image
+const scentCount=(i,j)=>i===9?(j===1?4:1):0
 function put(lines,i,j,s,n){
  const found=lines.find(l=>l.i===i&&l.j===j&&l.s===s)
  if((found?.n||0)+n>99)return false
@@ -23,7 +23,7 @@ function updateCount(){
 }
 function restore(){
  try{
-  const v=JSON.parse(localStorage.getItem('zagara5'))
+  const v=JSON.parse(localStorage.getItem('zagara6'))
   if(Array.isArray(v?.b)&&v.b.every(valid)){
    basket=v.b
    gift=String(v.g||"")
@@ -34,7 +34,7 @@ function restore(){
 }
 function save(){
  updateCount()
- try{localStorage.setItem('zagara5',JSON.stringify({b:basket,n:note,g:gift}))}catch{}
+ try{localStorage.setItem('zagara6',JSON.stringify({b:basket,n:note,g:gift}))}catch{}
 }
 restore()
 function show(html){panel.innerHTML=html;dialog.setAttribute('aria-label',$('#panel h2').textContent);if(!dialog.open)dialog.showModal();dialog.scrollTop=0;$('.close').focus({preventScroll:true})}
@@ -94,7 +94,7 @@ function matches(query){
 }
 function searchShop(){show('<h2>Buscar en la colección</h2><input aria-label="Buscar por nombre" type="search" placeholder="Nombre o descripción" oninput="results(this.value)"><div id="results"></div>');results('');$('input').focus()}
 if($('.hero')){
- const slides=[['Un jardín','de cera','Descubrir las rosas',0],['Pliegues','de seda','Ver Remolino de Seda',1],['Luz al','atardecer','Descubrir Love',3]]
+ const slides=[['Un jardín','de cera','Descubrir las rosas',0],['Pliegues','de seda','Ver Remolino de Seda',1],['Luz para','tu hogar','Descubrir Jardín de Rosas',7]]
  let current=0,x0,timer
  const dots=()=>[...$('#dots').children]
  function hero(n){
@@ -132,7 +132,7 @@ function viewPhoto(j){
  let buttons=[...$('.thumbs').children],photo=$('#photo')
  photo.removeAttribute('srcset');photo.src=buttons[j].dataset.src;fade(photo,450);photo.alt=buttons[j].getAttribute('aria-label')
  buttons.forEach((b,k)=>b.setAttribute('aria-pressed',j===k))
- if($('.product').dataset.id==='4'&&j<2){$('#variant').value=String(j);update()}
+ if($('.product').dataset.id==='2'&&j<2){$('#variant').value=String(j);update()}
 }
 let update
 if($('.product')){
@@ -143,7 +143,7 @@ if($('.product')){
   const j=products[i].opts.findIndex(v=>clean(v)===clean(chosen[1]))
   if(j>=0)$('#variant').value=String(j)
  }
- if($('#variant'))$('#variant').onchange=()=>{if(i===4)viewPhoto(option());else update?.()}
+ if($('#variant'))$('#variant').onchange=()=>{if(i===1||i===2)viewPhoto(option());update?.()}
  if($('#add')){
  const picks=()=>[...document.querySelectorAll('.waxpick')].slice(0,scentCount(i,option()))
  const wax=()=>picks().map(e=>e.value).join(' + ')
@@ -152,7 +152,7 @@ if($('.product')){
   document.querySelectorAll('.waxpick').forEach((e,k)=>e.parentNode.hidden=k>=scentCount(i,line.j))
   qty=Math.min(99-have,Math.max(1,qty))
   $('#price').textContent=money(price(line));$('#amount').textContent=qty
-  $('#add').textContent=qty?'Añadir a la cesta · '+money(qty*price(line)-(i===7?savings(amberCount()+qty)-savings(amberCount()):0)):'Máximo en la cesta'
+  $('#add').textContent=qty?'Añadir a la cesta · '+money(qty*price(line)-(i===5?savings(amberCount()+qty)-savings(amberCount()):0)):'Máximo en la cesta'
   $('#add').disabled=!qty
  }
  document.querySelectorAll('.waxpick').forEach(e=>e.onchange=update)
