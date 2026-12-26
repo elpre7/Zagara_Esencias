@@ -26,7 +26,7 @@ def cards(ids,suffix=""):
 def rec(ids,title='También te puede gustar',suffix=''):return f'<section class="collection"><h2>{title}</h2>{cards(ids,suffix)}</section>'
 def taglinks(ids):return '<div class="tags">'+''.join(a(cat(i),cats[i][1]) for i in ids)+'</div>'
 ig='https://www.instagram.com/zagara_esencias/'
-brand={'@type':'Organization','@id':base+'/#marca','name':'Zagara Esencias del Mediterráneo','alternateName':'Zagara','url':base+'/','logo':base+'/logo.png','telephone':'+34628077488','sameAs':[ig]}
+brand={'@type':'Organization','@id':base+'/#marca','name':'Zagara Esencias del Mediterráneo','alternateName':'Zagara','url':base+'/','logo':base+'/logo.png','telephone':'+34614432264','sameAs':[ig]}
 pages=[]
 def page(u,t,d,body,k='rose',trail=[],schema=None):
  assert u not in pages
