@@ -21,12 +21,13 @@ cats=[
 ('regalos','Velas artesanales para regalar','Si desconoces sus aromas favoritos, escoge una vela sin perfume. Si conoces sus gustos, combina un recipiente con una fragancia y añade una dedicatoria en la cesta.',[4,0,2,5,9,7,3]),
 ('navidad','Velas de Navidad para la mesa','Alterna espirales y abetos plisados o combina el marfil de las perlas con una pieza verde. Para la cena, descubre también la selección sin aroma.',[8,1,6,2]),
 ('bodas-y-eventos','Velas para bodas y celebraciones','¿Un detalle por invitado o una composición por mesa? Para consultar una propuesta indica la fecha, la cantidad, el destino y el color. Confirma los plazos antes de reservar.',[2,0,3,6])]
-scents=[('bruma-de-vainilla','Bruma de vainilla','Floral','La suavidad floral de la fresia se une a la calidez de la vainilla, con el toque elegante de Alpine Glam.'),
-('rocio-silvestre','Rocío silvestre','Verde','La frescura del lino blanco se combina con el aroma natural de la hierba recién cortada. Como tender las sábanas al sol en el campo.'),
-('lavanda-y-vainilla','Lavanda y vainilla','Suave','La lavanda aporta la nota herbal y la vainilla redondea el conjunto. Una combinación para quienes prefieren una flor con fondo dulce.'),
-('canela-naranja-vainilla','Canela, naranja y vainilla','Especiado','La piel de naranja recién cortada se mezcla con la canela. La vainilla deja un fondo dulce, como el de una cocina en invierno.'),
-('lavanda-especiada','Lavanda especiada','Herbal','La delicadeza de la lavanda se une a la calidez de las especias, con un sutil toque de naranja. Compárala con la versión de vainilla si dudas entre las dos.'),
-('cabana-en-el-bosque','Cabaña en el bosque','Amaderado','Suave y delicada. Las naranjas y las especias se combinan con cedarwood, jazmín y sándalo.')]
+# slug, name, family, description, two colours for its swatch
+scents=[('bruma-de-vainilla','Bruma de vainilla','Floral','La suavidad floral de la fresia se une a la calidez de la vainilla, con el toque elegante de Alpine Glam.','#e3a9b7,#f3dfb0'),
+('rocio-silvestre','Rocío silvestre','Verde','La frescura del lino blanco se combina con el aroma natural de la hierba recién cortada. Como tender las sábanas al sol en el campo.','#7fae7c,#e6efe2'),
+('lavanda-y-vainilla','Lavanda y vainilla','Suave','La lavanda aporta la nota herbal y la vainilla redondea el conjunto. Una combinación para quienes prefieren una flor con fondo dulce.','#9c8bc8,#f3dfb0'),
+('canela-naranja-vainilla','Canela, naranja y vainilla','Especiado','La piel de naranja recién cortada se mezcla con la canela. La vainilla deja un fondo dulce, como el de una cocina en invierno.','#e58a2e,#8a4a25'),
+('lavanda-especiada','Lavanda especiada','Herbal','La delicadeza de la lavanda se une a la calidez de las especias, con un sutil toque de naranja. Compárala con la versión de vainilla si dudas entre las dos.','#8271b8,#cf7a3c'),
+('cabana-en-el-bosque','Cabaña en el bosque','Amaderado','Suave y delicada. Las naranjas y las especias se combinan con cedarwood, jazmín y sándalo.','#35573d,#b98550')]
 # Single fragrances for wax melts. The six above are available too.
 wax_scents=[('Florales',['Lavanda','Fresia','Orquídea','Flor de tiaré','Talco floral','Jazmín y sándalo']),
 ('Frutales',['Frutos del bosque','Black Cherry','Fresa ácida','Sandía','Melon Fresh','Higo y sándalo']),

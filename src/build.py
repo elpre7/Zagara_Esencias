@@ -22,6 +22,8 @@ def euro(p):return ('%.2f €'%(p/100)).replace('.',',')
 def cost(i):return ('Desde ' if i in option_prices else '')+euro(items[i][4]) if items[i][4] else 'Próximamente'
 def a(url,title):return f'<a href="{url}">{title}</a>'
 def pc(i):return items[i][3].split()[0]
+def packphotos(ids):return '<div class="packphotos">'+''.join(img(pc(i),'(max-width:800px) 45vw, 20vw') for i in ids)+'</div>'
+giftsection='<section class="collection"><h2>Un regalo para cada ocasión</h2><p>Elige las piezas y añade tu dedicatoria en la cesta. Los importes corresponden a las velas. Presentación y envío por confirmar.</p><div class="offers">'+''.join(pack(*g,packphotos(g[2])) for g in gifts)+'</div></section>'
 def second(i):
  keys=items[i][3].split()
  return f'<img class="second" src="{src(keys[1])}-440.webp" width="{images[keys[1]][2]}" height="{images[keys[1]][3]}" alt="" loading="lazy">' if len(keys)>1 else ''
@@ -81,11 +83,11 @@ for i,(name,slug,title,files,p,spec,d,q,answer) in enumerate(items):
  select=(f'<label>{typ}<select id="variant">'+''.join(f'<option value="{j}">{v}'+(' · '+euro(option_prices[i][j]) if i in option_prices else '')+'</option>' for j,v in enumerate(opts))+'</select></label>') if opts else ''
  if i==9:select+=waxpicks
  action='<div class="qty"><button aria-label="Restar unidad" id="less">−</button><span id="amount">1</span><button aria-label="Sumar unidad" id="more">+</button></div><button id="add" class="cta">Añadir a la cesta</button>' if p else ''
- related=''.join(a(ar(j),s[1]) for j,s in enumerate(scents) if i in jars)
+ related=''.join(a(ar(j),swatch(s)+s[1]) for j,s in enumerate(scents) if i in jars)
  guide=[3,9,3,2,2,2,9,11,10,0][i] if i<10 else 0
  info='<p class="spec">Cera blanca sin teñir · '+a('/fragancias/','Comparar aromas')+'</p>' if g==1 else ''
  if i==5:info+='<p>'+a('/tre-essenze/','Combina tres ámbar y ahorra 3,10 €')+'</p>'
- if i==10:info+='<p>Fotografía ilustrativa. El kit incluirá estos seis aromas.</p><div class="tags">'+''.join(a(ar(j),s[1]) for j,s in enumerate(scents))+'</div>'
+ if i==10:info+='<p>Fotografía ilustrativa. El kit incluirá estos seis aromas.</p><div class="tags">'+''.join(a(ar(j),swatch(s)+s[1]) for j,s in enumerate(scents))+'</div>'
  if i in [9,10]:info+=a(cat(7),'Elegir un quemador')
  if g==7:info+=a(cat(2),'Elegir wax melts')
  picks={0:[2,7,1,6],2:[0,6,3,1],9:[18,11,10,14],10:[11,18,9,5]}.get(i,[9,10,11,18,22] if g==7 else [5,3,4,10,2] if g==1 else [0,2,1,6,7])
@@ -93,11 +95,11 @@ for i,(name,slug,title,files,p,spec,d,q,answer) in enumerate(items):
  data={'@type':'Product','name':name+' · '+title,'url':base+u,'description':d,'category':cats[g][1],'image':[jpg(k) for k in keys],'brand':{'@type':'Brand','name':'Zagara'}}
  if typ=='Color':data['color']=opts
  page(u,title+' · '+name if g!=7 and len(title)+len(name)<57 else title,d,body,keys[0],[(cat(g),cats[g][1]),(u,name)],data)
-def aromaList(ids):return '<div class="scentlist">'+''.join(f'<a href="{ar(i)}"><small>{scents[i][2]}</small><h3>{scents[i][1]}</h3><p>{scents[i][3]}</p></a>' for i in ids)+'</div>'
+def aromaList(ids):return '<div class="scentlist">'+''.join(f'<a href="{ar(i)}">{swatch(scents[i])}<small>{scents[i][2]}</small><h3>{scents[i][1]}</h3><p>{scents[i][3]}</p></a>' for i in ids)+'</div>'
 page('/fragancias/','Guía de fragancias para velas y wax melts','Compara seis fragancias de Zagara. Descubre qué distingue a la lavanda especiada de la lavanda con vainilla y qué formatos se han elaborado con cada aroma.',intro('Guía de fragancias','Elige la nota que más te apetece hoy. En cada aroma encontrarás los formatos que hemos preparado con él, sujetos a disponibilidad.')+aromaList(range(6))+waxlist+taglinks([1,2,3]),'field',[('/fragancias/','Fragancias')])
-for j,(slug,name,fam,d) in enumerate(scents):
+for j,(slug,name,fam,d,_) in enumerate(scents):
  u=ar(j)
- body=intro(name,d)+rec(jars,'Formatos elaborados con este aroma','?aroma='+slug)+promos+f'<section class="collection"><h2>Compara con otros aromas</h2>{aromaList([(j+2)%6,(j+4)%6])}</section>'
+ body=intro(swatch(scents[j])+name,d)+rec(jars,'Formatos elaborados con este aroma','?aroma='+slug)+promos+f'<section class="collection"><h2>Compara con otros aromas</h2>{aromaList([(j+2)%6,(j+4)%6])}</section>'
  page(u,name+' · Aroma '+fam.lower(),d,body,pc(jars[0]),[('/fragancias/','Fragancias'),(u,name)])
 page('/diario/','Diario Mediterráneo · Ideas y cuidados para velas','Ideas para decorar la mesa, elegir fragancias y regalar velas. Descubre las historias del taller de Zagara y la inspiración que llega de Sicilia.',intro('Diario Mediterráneo','Desde la mesa de casa hasta el taller. Ideas para escoger una vela y disfrutar de sus pequeños detalles.')+'<section class="collection block">'+storycards(range(len(posts)))+'</section>','IMG_2575',[('/diario/','Diario')])
 for j,(title,slug,k,ids,d,h,b,h2,b2) in enumerate(posts):

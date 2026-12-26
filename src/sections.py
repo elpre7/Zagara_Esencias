@@ -11,9 +11,10 @@ def keywords(i):
  if i==9:tags.extend(n for _,names in wax_scents for n in names)
  return ' '.join(tags)
 
-def pack(name,desc,ids):
+def swatch(s):return f'<i class="swatch" style="background:linear-gradient(135deg,{s[4]})"></i>'
+def pack(name,desc,ids,photos=''):
  trio=ids==[5,5,5]
- html=f'<form class="pack" onsubmit="addPack(this);return false"><h3>{name}</h3><p>{desc}</p>'
+ html=f'<form class="pack" onsubmit="addPack(this);return false">{photos}<h3>{name}</h3><p>{desc}</p>'
  for j,i in enumerate(ids):
   label=(f'Ámbar {j+1}' if trio else items[i][0])
   if i in variants:
@@ -26,7 +27,6 @@ promos="""<div class="offers">
 <a href="/wax-melts/scopri-zagara/"><small>Próximamente · Scopri Zagara</small><h3>Seis aromas en casa</h3>Un kit con seis muestras de cera para quemador.</a>
 <a href="/tre-essenze/"><small>Tre Essenze</small><h3>Tres ámbar a tu gusto</h3>Elige tres fragancias por 17,60 €. Puedes repetir tu favorita.</a></div>"""
 waxlist='<section class="collection"><h2>Todas las fragancias para wax melts</h2><p>También puedes pedirlos con las seis fragancias de las velas. Elige la tuya en la ficha de <a class="under" href="/wax-melts/ceras-aromaticas/">Wax melts</a>.</p><div class="scentlist">'+''.join(f'<div><h3>{g}</h3><p>{" · ".join(names).replace("&","&amp;")}</p></div>' for g,names in wax_scents)+'</div></section>'
-giftsection='<section class="collection"><h2>Un regalo para cada ocasión</h2><p>Elige las piezas y añade tu dedicatoria en la cesta. Los importes corresponden a las velas. Presentación y envío por confirmar.</p><div class="offers">'+''.join(pack(*g) for g in gifts)+'</div></section>'
 helptext="""<article class="reading"><h1>Ayuda y contacto</h1>
 <p>Prepara tu cesta y envíanos el pedido por WhatsApp. En la web no se realizan cobros. Te confirmamos la disponibilidad, el envío y el importe final antes de preparar nada.</p>
 <h2>¿Cómo hago un pedido?</h2><p>En la cesta, pulsa «Pedir por WhatsApp» y envía el mensaje que aparece escrito. Si prefieres Instagram, copia el resumen y pégalo en un mensaje a <a class="under" href="https://www.instagram.com/zagara_esencias/">@zagara_esencias</a>. También puedes llamar al <a class="under" href="tel:+34614432264">614 432 264</a>. Indica la localidad y para cuándo lo necesitas. No incluyas datos de pago.</p>
