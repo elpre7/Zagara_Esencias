@@ -1,0 +1,4 @@
+Zagara · Versión 10
+Abre la carpeta en VS Code. El código editable está en src. La web generada está en dist.
+Para verla en local, desde la raíz del proyecto ejecuta python3 -m http.server 8000 --bind 127.0.0.1 --directory dist y abre http://127.0.0.1:8000/ en el navegador.
+Tras editar src, regenera la web con python3 -B src/build.py desde la raíz. Conserva los recursos de dist. Estos cambios son locales.
