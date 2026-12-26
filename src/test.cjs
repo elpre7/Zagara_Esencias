@@ -6,7 +6,7 @@ function open(id,code,search=''){
  sel('.thumbs').children=[0,1,2].map(n=>({dataset:{src:n},setAttribute(){},getAttribute(){return 'photo'}}))
  sel('#panel').textContent='';let querySelector=s=>s==='.hero'||s==='#pause'?null:sel(s)
  const picks=['Lavanda','Sandía','Vainilla','Eucalipto'].map(value=>({value,parentNode:{}})),querySelectorAll=s=>id===11&&s==='.waxpick'?picks:[]
- vm.runInNewContext(fs.readFileSync('dist/shop.js','utf8')+'\n'+code,{assert,URLSearchParams,localStorage:storage(local),document:{querySelector,querySelectorAll},window:{addEventListener(){},matchMedia:()=>({matches:true})},location:{search},fs,console})
+ vm.runInNewContext(fs.readFileSync('dist/shop.js','utf8')+'\n'+code,{assert,URL,URLSearchParams,localStorage:storage(local),document:{querySelector,querySelectorAll},window:{addEventListener(){},matchMedia:()=>({matches:true})},location:{search},fs,console})
 }
 open(0,`assert.equal(products.length,25);for(let p of products)assert(fs.existsSync('dist'+p.image)); $('#more').onclick();$('#add').onclick();assert(panel.innerHTML.includes('27,80'));results('ambar');assert($('#results').innerHTML.includes('>Ámbar'));results('brownie');assert($('#results').innerHTML.includes('Wax melts'))`)
 open(4,`$('#variant').value='1';$('#variant').onchange();$('#add').onclick();assert(panel.innerHTML.includes('Verde agua'));assert(panel.innerHTML.includes('33,70'))`)
@@ -50,3 +50,8 @@ results('zzzzzz');assert($('#results').innerHTML.includes('Sin coincidencias'))`
 open(11,`assert.equal(basket.length,2);adjust(0,-1);assert.equal(basket.length,1);assert(progress(5000).includes('0,01'));assert(progress(5001).includes('Tienes'))`)
 local={zagara5:JSON.stringify({b:[{i:11,j:0,s:'<img>',n:1}]})}
 open(11,`assert.equal(basket.length,0);console.log('Wax melt scents, typing slips and saved baskets OK')`)
+local={}
+open(1,`$('#add').onclick();note='Para Ana & Luis';gift='Envoltorio de regalo';cart();$('#order').onclick()
+const url=new URL($('#order').href);assert.equal(url.host+url.pathname,'wa.me/34614432264')
+const text=url.searchParams.get('text');for(const part of ['1 × Remolino de Seda','4,90','Regalo · Envoltorio','Para Ana & Luis'])assert(text.includes(part),part)
+assert(!text.includes('Envío gratis'));basket[0].n=11;cart();$('#order').onclick();assert(new URL($('#order').href).searchParams.get('text').includes('Envío gratis'));console.log('WhatsApp order OK')`)

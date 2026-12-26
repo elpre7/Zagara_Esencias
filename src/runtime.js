@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s),dialog=$('dialog'),panel=$('#panel')
 const money=n=>(n/100).toLocaleString('es-ES',{style:'currency',currency:'EUR'})
-const hint='<p class="hint">Precios orientativos · Tienda de prueba sin cobros</p>'
+const hint='<p class="hint">Sin pago en la web · Confirmamos tu pedido por WhatsApp</p>'
 const FREE=5000
 // Basket line: i product, j option, s wax melt scents, n units.
 let basket=[],note='',gift='',added=null
