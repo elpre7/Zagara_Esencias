@@ -58,10 +58,16 @@ const text=url.searchParams.get('text');for(const part of ['1 × Remolino de Sed
 assert(!text.includes('Envío gratis'));assert(!text.includes('Regalo'));assert(!text.includes('Fecha'));basket[0]={i:0,j:0,s:'',n:4};cart();$('#order').onclick();assert(new URL($('#order').href).searchParams.get('text').includes('Envío gratis'));console.log('WhatsApp order OK')`)
 local={}
 open(7,`for(let k=0;k<12;k++)$('#more').onclick();$('#add').onclick();assert.equal(basket[0].n,10);assert(panel.innerHTML.includes(full))
-adjust(0,1);assert.equal(basket[0].n,10);assert(!put(basket,2,0,'',1));products[12].stock=null;assert(put(basket,12,0,'',1));update();assert($('#add').disabled)
-adjust(0,-1);assert(!panel.innerHTML.includes(full));assert(put(basket,2,0,'',1));save()`)
-local={zagara6:JSON.stringify({b:[{i:0,j:0,s:'',n:8},{i:12,j:0,s:'',n:12},{i:2,j:0,s:'',n:6},{i:7,j:0,s:'',n:1}]})}
-open(0,`products[12].stock=null;restore();assert.equal(basket.map(l=>l.n).join(),'8,12,2');products[12].stock=1;restore();assert.equal(basket.map(l=>l.n).join(),'8,1,2');products[12].stock=0;restore();assert.equal(basket.map(l=>l.n).join(),'8,2');console.log('Ten candles per order OK')`)
+adjust(0,1);assert.equal(basket[0].n,10);update();assert($('#add').disabled);assert.equal($('#add').textContent,'Ya tienes 10 en la cesta');adjust(0,-1);assert(!panel.innerHTML.includes(full));update();assert(!$('#add').disabled);adjust(0,1)
+for(const i of [0,1,3,4,5,6,8])assert(put(basket,i,0,'',10),String(i));assert(!put(basket,5,2,'',1))
+assert(put(basket,2,0,'',6));assert(!put(basket,2,1,'',5));assert(put(basket,2,1,'',4));cart();assert.equal(panel.innerHTML.split(full).length-1,10)
+save();restore();assert.equal(basket.reduce((a,l)=>a+l.n,0),90)`)
+local={zagara6:JSON.stringify({b:[{i:0,j:0,s:'',n:12},{i:12,j:0,s:'',n:12},{i:2,j:0,s:'',n:8},{i:2,j:1,s:'',n:6},{i:7,j:0,s:'',n:1}]})}
+open(0,`const kept=stock=>{products[12].stock=stock;restore();return basket.map(l=>l.n).join()};assert.equal(kept(null),'10,12,8,2,1');assert.equal(kept(1),'10,1,8,2,1');assert.equal(kept(0),'10,8,2,1')`)
+local={}
+open(5,`const status={},form={querySelectorAll:()=>[0,1,2].map(value=>({dataset:{item:5},value})),querySelector:()=>status}
+basket=[{i:5,j:0,s:'',n:8}];addPack(form);assert(status.textContent.startsWith(full));assert.equal(amberCount(),8)
+cart();assert(panel.innerHTML.includes('para el 15 %'));basket[0].n=7;addPack(form);assert.equal(amberCount(),10);assert(!panel.innerHTML.includes('para el 15 %'));console.log('Ten of each candle OK')`)
 open(2,`const photo={src:'/img/vela-nudo-crema-820.webp',srcset:[440,820,1152].map(w=>'/img/vela-nudo-crema-'+w+'.webp '+w+'w').join(', ')}
 const select={value:'1',selectedOptions:[{text:'Verde agua'}],form:{querySelector:()=>photo}}
 knotPhoto(select);assert(!/crema/.test(photo.src+photo.srcset));assert.equal(photo.alt,'Nudo Eterno · Verde agua')

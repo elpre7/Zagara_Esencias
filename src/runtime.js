@@ -2,10 +2,11 @@ const $=s=>document.querySelector(s),dialog=$('dialog'),panel=$('#panel')
 const money=n=>(n/100).toLocaleString('es-ES',{style:'currency',currency:'EUR'})
 const hint='<p class="hint">Sin pago en la web · Confirmamos tu pedido por WhatsApp</p>'
 const FREE=5000
-// Products 0 to 8 are candles. Wax melts and burners only have the 99 per line limit.
-const MAX=10,full='Máximo 10 velas por pedido'
-const candles=lines=>lines.reduce((sum,l)=>sum+(l.i<9?l.n:0),0)
-const room=(lines,i,n)=>Math.min((products[i].stock??99)-n,i<9?MAX-candles(lines):99)
+// Products 0 to 8 are candles: up to 10 of each one, adding up its colours and scents.
+// Wax melts and burners only have the 99 per line limit.
+const MAX=10,full='Máximo 10 de cada vela'
+const units=(lines,i)=>lines.reduce((sum,l)=>sum+(l.i===i?l.n:0),0)
+const room=(lines,i,n)=>Math.min((products[i].stock??99)-n,i<9?MAX-units(lines,i):99)
 // Basket line: i product, j option, s wax melt scents, n units.
 let basket=[],who=['','',''],added=null
 const price=l=>products[l.i].prices[l.j]??products[l.i].price
@@ -163,10 +164,11 @@ if($('.product')){
  const picks=()=>[...document.querySelectorAll('.waxpick')]
  const wax=()=>picks().map(e=>e.value).join(' + ')
  update=()=>{
-  const line={i,j:option()},have=basket.find(l=>l.i===i&&l.j===line.j&&l.s===wax())?.n||0
-  qty=Math.min(room(basket,i,have),Math.max(1,qty))
+  const line={i,j:option()},have=basket.find(l=>l.i===i&&l.j===line.j&&l.s===wax())?.n||0,most=room(basket,i,have)
+  qty=Math.min(most,Math.max(1,qty))
+  $('#more').setAttribute('aria-disabled',qty===most)
   $('#price').textContent=money(price(line));$('#amount').textContent=qty
-  $('#add').textContent=qty?'Añadir a la cesta · '+money(qty*price(line)-(i===5?savings(amberCount()+qty)-savings(amberCount()):0)):i<9?full:'Máximo en la cesta'
+  $('#add').textContent=qty?'Añadir a la cesta · '+money(qty*price(line)-(i===5?savings(amberCount()+qty)-savings(amberCount()):0)):'Ya tienes '+units(basket,i)+' en la cesta'
   $('#add').disabled=!qty
  }
  document.querySelectorAll('.waxpick').forEach(e=>e.onchange=update)

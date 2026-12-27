@@ -72,6 +72,9 @@ body:has(dialog[open]){overflow:hidden}
 .line img{flex:none;width:24%;aspect-ratio:4/5;object-fit:cover}
 .line .under{margin-top:8px}
 .line .qty{margin-top:10px}
+.qty [aria-disabled=true]{opacity:.3;cursor:default}
+#add:disabled{background:#e6e1d1;color:var(--g);cursor:default}
+.line .hint{margin:8px 0 0}
 input,textarea{width:100%;padding:12px;border:1px solid #aaa;background:transparent;color:inherit;margin:10px 0}
 textarea{resize:vertical}
 .sum{display:flex;justify-content:space-between;margin:26px 0}

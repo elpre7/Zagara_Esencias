@@ -3,10 +3,11 @@ const $=s=>document.querySelector(s),dialog=$('dialog'),panel=$('#panel')
 const money=n=>(n/100).toLocaleString('es-ES',{style:'currency',currency:'EUR'})
 const hint='<p class="hint">Sin pago en la web · Confirmamos tu pedido por WhatsApp</p>'
 const FREE=5000
-// Products 0 to 8 are candles. Wax melts and burners only have the 99 per line limit.
-const MAX=10,full='Máximo 10 velas por pedido'
-const candles=lines=>lines.reduce((sum,l)=>sum+(l.i<9?l.n:0),0)
-const room=(lines,i,n)=>Math.min((products[i].stock??99)-n,i<9?MAX-candles(lines):99)
+// Products 0 to 8 are candles: up to 10 of each one, adding up its colours and scents.
+// Wax melts and burners only have the 99 per line limit.
+const MAX=10,full='Máximo 10 de cada vela'
+const units=(lines,i)=>lines.reduce((sum,l)=>sum+(l.i===i?l.n:0),0)
+const room=(lines,i,n)=>Math.min((products[i].stock??99)-n,i<9?MAX-units(lines,i):99)
 // Basket line: i product, j option, s wax melt scents, n units.
 let basket=[],who=['','',''],added=null
 const price=l=>products[l.i].prices[l.j]??products[l.i].price
@@ -164,10 +165,11 @@ if($('.product')){
  const picks=()=>[...document.querySelectorAll('.waxpick')]
  const wax=()=>picks().map(e=>e.value).join(' + ')
  update=()=>{
-  const line={i,j:option()},have=basket.find(l=>l.i===i&&l.j===line.j&&l.s===wax())?.n||0
-  qty=Math.min(room(basket,i,have),Math.max(1,qty))
+  const line={i,j:option()},have=basket.find(l=>l.i===i&&l.j===line.j&&l.s===wax())?.n||0,most=room(basket,i,have)
+  qty=Math.min(most,Math.max(1,qty))
+  $('#more').setAttribute('aria-disabled',qty===most)
   $('#price').textContent=money(price(line));$('#amount').textContent=qty
-  $('#add').textContent=qty?'Añadir a la cesta · '+money(qty*price(line)-(i===5?savings(amberCount()+qty)-savings(amberCount()):0)):i<9?full:'Máximo en la cesta'
+  $('#add').textContent=qty?'Añadir a la cesta · '+money(qty*price(line)-(i===5?savings(amberCount()+qty)-savings(amberCount()):0)):'Ya tienes '+units(basket,i)+' en la cesta'
   $('#add').disabled=!qty
  }
  document.querySelectorAll('.waxpick').forEach(e=>e.onchange=update)
@@ -184,7 +186,7 @@ window.addEventListener('pageshow', event=>{
 })
 
 const asks=['Tu nombre','Localidad de entrega','¿Para cuándo lo necesitas? (opcional)']
-function amberCount(){return basket.reduce((sum,l)=>sum+(l.i===5?l.n:0),0)}
+function amberCount(){return units(basket,5)}
 function savings(n){return Math.floor(n/3)*310}
 function addPack(form){
  const next=basket.map(l=>({...l}))
@@ -230,9 +232,12 @@ function cart(){
  const count=amberCount(),off=savings(count),missing=3-count%3
  total-=off
  const discount=off?'Tre Essenze · −15 % en '+Math.floor(count/3)*3+' ámbar · −'+money(off):''
- const [hintText,url]=count%3?['Te falta'+(missing===1?' una ámbar':'n dos ámbar')+' para el 15 % en el trío',products[5].url]:suggestion()
- let rows=basket.map((l,k)=>`<div class="line${added===[l.i,l.j,l.s].join()?' new':''}"><img src="${thumb(l)}" alt=""><div>${label(l)}${products[l.i].note}<div class="qty"><button aria-label="Restar unidad" data-step="${k}-" onclick="adjust(${k},-1)">−</button>${l.n}<button aria-label="Sumar unidad" data-step="${k}+" onclick="adjust(${k},1)">+</button></div><button class="under" onclick="adjust(${k},-99)">Quitar</button></div><strong>${money(price(l)*l.n)}</strong></div>`).join('')
- show('<h2>Tu cesta</h2>'+(total?progress(total)+rows+(candles(basket)<MAX?'':'<p>'+full+'.</p>')+'<p>'+discount+'</p><a class="under" href="'+url+'">'+hintText+'</a>'+ `<div class="sum">Subtotal sin envío <b>${money(total)}</b></div><p>${shipping(total)}</p>${asks.map((q,k)=>`<label>${q}<input id="who${k}" maxlength="60"${k?'':' autocomplete="name"'}></label>`).join('')}<a class="cta" id="order" target="_blank" rel="noopener">Pedir por WhatsApp</a><button class="under" id="copy">Copiar resumen</button><div role="status" id="status"></div>`:'<p>Tu cesta está vacía.</p>')+'<button class="under" onclick="dialog.close();location.href=\'/#velas\'">Ver la colección</button>'+hint)
+ const [hintText,url]=count%3&&count+missing<=MAX?['Te falta'+(missing===1?' una ámbar':'n dos ámbar')+' para el 15 % en el trío',products[5].url]:suggestion()
+ let rows=basket.map((l,k)=>{
+  const top=!room(basket,l.i,l.n)
+  return `<div class="line${added===[l.i,l.j,l.s].join()?' new':''}"><img src="${thumb(l)}" alt=""><div>${label(l)}${products[l.i].note}<div class="qty"><button aria-label="Restar unidad" data-step="${k}-" onclick="adjust(${k},-1)">−</button>${l.n}<button aria-label="Sumar unidad" aria-disabled="${top}" data-step="${k}+" onclick="adjust(${k},1)">+</button></div>${top&&l.i<9?'<p class="hint">'+full+'</p>':''}<button class="under" onclick="adjust(${k},-99)">Quitar</button></div><strong>${money(price(l)*l.n)}</strong></div>`
+ }).join('')
+ show('<h2>Tu cesta</h2>'+(total?progress(total)+rows+'<p>'+discount+'</p><a class="under" href="'+url+'">'+hintText+'</a>'+ `<div class="sum">Subtotal sin envío <b>${money(total)}</b></div><p>${shipping(total)}</p>${asks.map((q,k)=>`<label>${q}<input id="who${k}" maxlength="60"${k?'':' autocomplete="name"'}></label>`).join('')}<a class="cta" id="order" target="_blank" rel="noopener">Pedir por WhatsApp</a><button class="under" id="copy">Copiar resumen</button><div role="status" id="status"></div>`:'<p>Tu cesta está vacía.</p>')+'<button class="under" onclick="dialog.close();location.href=\'/#velas\'">Ver la colección</button>'+hint)
  if(!total)return
  asks.forEach((q,k)=>{$('#who'+k).value=who[k];$('#who'+k).oninput=e=>{who[k]=e.target.value;save()}})
  const summary=()=>['Hola, me gustaría hacer este pedido:',...basket.map(l=>l.n+' × '+label(l)+' · '+money(l.n*price(l))),discount,'Subtotal sin envío · '+money(total),total>FREE&&'Envío gratis',...['Nombre','Localidad','Fecha'].map((q,k)=>who[k].trim()&&q+' · '+who[k].trim())].filter(Boolean).join('\n')
