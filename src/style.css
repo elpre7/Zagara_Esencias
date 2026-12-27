@@ -187,7 +187,7 @@ header nav{gap:12px;font-size:14px}
 #dots{bottom:1px}
 }
 .ribbon{display:flex;overflow:hidden;background:var(--g);color:var(--w);font-size:.875rem;line-height:1.5;padding:9px 0}
-.ribbon span{flex:none;white-space:nowrap;animation:roll 24s linear infinite}
+.ribbon span{flex:none;white-space:nowrap;animation:roll 12s linear infinite}
 .ribbon b,.ribbon span::after{margin:0 1.5rem;font-weight:400;opacity:.7}
 .ribbon span::after{content:"—"}
 @keyframes roll{to{transform:translateX(-100%)}}
