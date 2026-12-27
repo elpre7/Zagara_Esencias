@@ -7,7 +7,7 @@ const MAX=10,full='Máximo 10 velas por pedido'
 const candles=lines=>lines.reduce((sum,l)=>sum+(l.i<9?l.n:0),0)
 const room=(lines,i,n)=>Math.min((products[i].stock??99)-n,i<9?MAX-candles(lines):99)
 // Basket line: i product, j option, s wax melt scents, n units.
-let basket=[],note='',gift='',who=['','',''],added=null
+let basket=[],gift='',who=['','',''],added=null
 const price=l=>products[l.i].prices[l.j]??products[l.i].price
 const label=l=>[products[l.i].name,products[l.i].opts[l.j],l.s].filter(Boolean).join(' · ')
 const thumb=l=>l.i===2&&l.j===1?'/img/vela-nudo-menta-440.webp':products[l.i].image
@@ -32,7 +32,6 @@ function restore(){
    basket=[]
    for(const l of v.b){l.n=Math.min(l.n,room(basket,l.i,0));if(l.n)basket.push(l)}
    gift=String(v.g||"")
-   note=String(v.n||'').slice(0,200)
    who=who.map((_,k)=>String(v.w?.[k]||'').slice(0,60))
   }
  }catch{}
@@ -40,7 +39,7 @@ function restore(){
 }
 function save(){
  updateCount()
- try{localStorage.setItem('zagara6',JSON.stringify({b:basket,n:note,g:gift,w:who}))}catch{}
+ try{localStorage.setItem('zagara6',JSON.stringify({b:basket,g:gift,w:who}))}catch{}
 }
 restore()
 function show(html){panel.innerHTML=html;dialog.setAttribute('aria-label',$('#panel h2').textContent);if(!dialog.open)dialog.showModal();dialog.scrollTop=0;$('.close').focus({preventScroll:true})}

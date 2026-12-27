@@ -48,20 +48,20 @@ open(9,`$('#add').onclick();assert(panel.innerHTML.includes('Lavanda + Sandía +
 assert(panel.innerHTML.includes('Fresia + Sandía'));assert.equal(basket.length,2);assert(panel.innerHTML.includes('19,80'))
 for(const [q,name] of [['vlea','Rosa de Azahar'],['quemadro','Casita Santorini'],['lavnada','Lavanda especiada'],['jardin de rozas','Jardín de Rosas']]){results(q);assert($('#results').innerHTML.includes(name),q)}
 results('zzzzzz');assert($('#results').innerHTML.includes('Sin coincidencias'))`)
-open(9,`assert.equal(basket.length,2);adjust(0,-1);assert.equal(basket.length,1);assert(progress(5000).includes('0,01'));assert(progress(5001).includes('Tienes'))`)
+open(9,`assert.equal(basket.length,2);adjust(0,-1);assert.equal(basket.length,1);const lit=total=>progress(total).split('class="lit').length-1;assert.equal([0,999,1000,4999,5000,5001,9000].map(lit).join(),'0,0,1,4,4,5,5');assert(progress(5000).includes('0,01'));assert(progress(5001).includes('Envío gratis'))`)
 local={zagara6:JSON.stringify({b:[{i:9,j:0,s:'<img>',n:1}]})}
 open(9,`assert.equal(basket.length,0);console.log('Wax melt scents, typing slips and saved baskets OK')`)
 local={}
-open(1,`$('#add').onclick();note='Para Ana & Luis';gift='Envoltorio de regalo';who=['Ana','Vigo',' '];save();restore();cart();$('#order').onclick()
+open(1,`$('#add').onclick();gift='Envoltorio de regalo';who=['Ana & Luis','Vigo',' '];save();restore();cart();$('#order').onclick()
 const url=new URL($('#order').href);assert.equal(url.host+url.pathname,'wa.me/34614432264')
-const text=url.searchParams.get('text');for(const part of ['1 × Remolino de Seda','4,90','Nombre · Ana','Localidad · Vigo','Regalo · Envoltorio','Para Ana & Luis'])assert(text.includes(part),part)
+const text=url.searchParams.get('text');for(const part of ['1 × Remolino de Seda','4,90','Nombre · Ana & Luis','Localidad · Vigo','Regalo · Envoltorio'])assert(text.includes(part),part)
 assert(!text.includes('Envío gratis'));assert(!text.includes('Fecha'));basket[0]={i:0,j:0,s:'',n:4};cart();$('#order').onclick();assert(new URL($('#order').href).searchParams.get('text').includes('Envío gratis'));console.log('WhatsApp order OK')`)
 local={}
 open(7,`for(let k=0;k<12;k++)$('#more').onclick();$('#add').onclick();assert.equal(basket[0].n,10);assert(panel.innerHTML.includes(full))
-adjust(0,1);assert.equal(basket[0].n,10);assert(!put(basket,2,0,'',1));assert(put(basket,12,0,'',1));update();assert($('#add').disabled)
+adjust(0,1);assert.equal(basket[0].n,10);assert(!put(basket,2,0,'',1));products[12].stock=null;assert(put(basket,12,0,'',1));update();assert($('#add').disabled)
 adjust(0,-1);assert(!panel.innerHTML.includes(full));assert(put(basket,2,0,'',1));save()`)
 local={zagara6:JSON.stringify({b:[{i:0,j:0,s:'',n:8},{i:12,j:0,s:'',n:12},{i:2,j:0,s:'',n:6},{i:7,j:0,s:'',n:1}]})}
-open(0,`assert.equal(basket.map(l=>l.n).join(),'8,12,2');products[12].stock=1;restore();assert.equal(basket.map(l=>l.n).join(),'8,1,2');products[12].stock=0;restore();assert.equal(basket.map(l=>l.n).join(),'8,2');console.log('Ten candles per order OK')`)
+open(0,`products[12].stock=null;restore();assert.equal(basket.map(l=>l.n).join(),'8,12,2');products[12].stock=1;restore();assert.equal(basket.map(l=>l.n).join(),'8,1,2');products[12].stock=0;restore();assert.equal(basket.map(l=>l.n).join(),'8,2');console.log('Ten candles per order OK')`)
 open(2,`const photo={src:'/img/vela-nudo-crema-820.webp',srcset:[440,820,1152].map(w=>'/img/vela-nudo-crema-'+w+'.webp '+w+'w').join(', ')}
 const select={value:'1',selectedOptions:[{text:'Verde agua'}],form:{querySelector:()=>photo}}
 knotPhoto(select);assert(!/crema/.test(photo.src+photo.srcset));assert.equal(photo.alt,'Nudo Eterno · Verde agua')

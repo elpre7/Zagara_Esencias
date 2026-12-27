@@ -29,7 +29,7 @@ def stockline(i):return f'<p class="stock">{stocknote(i)}</p>' if stocknote(i) e
 def a(url,title):return f'<a href="{url}">{title}</a>'
 def pc(i):return items[i][3].split()[0]
 def packphotos(ids):return '<div class="packphotos">'+''.join(img(pc(i),'(max-width:800px) 45vw, 20vw') for i in ids)+'</div>'
-giftsection='<section class="collection"><h2>Un regalo para cada ocasión</h2><p>Elige las piezas y añade tu dedicatoria en la cesta. Los importes corresponden a las velas. Presentación y envío por confirmar.</p><div class="offers">'+''.join(pack(*g,packphotos(g[2])) for g in gifts)+'</div></section>'
+giftsection='<section class="collection"><h2>Un regalo para cada ocasión</h2><p>Elige un conjunto y añádelo a la cesta. Los importes corresponden a las velas. Presentación y envío por confirmar.</p><div class="offers">'+''.join(pack(*g,packphotos(g[2])) for g in gifts)+'</div></section>'
 def second(i):
  keys=items[i][3].split()
  return f'<img class="second" src="{src(keys[1])}-440.webp" width="{images[keys[1]][2]}" height="{images[keys[1]][3]}" alt="" loading="lazy">' if len(keys)>1 else ''
@@ -39,13 +39,13 @@ def rec(ids,title='También te puede gustar',suffix=''):return f'<section class=
 def taglinks(ids):return '<div class="tags">'+''.join(a(cat(i),cats[i][1]) for i in ids)+'</div>'
 ig='https://www.instagram.com/zagara_esencias/'
 def wa(text):return 'https://wa.me/34614432264?text='+quote(text)
-brand={'@type':'Organization','@id':base+'/#marca','name':'Zagara Esencias del Mediterráneo','alternateName':'Zagara','url':base+'/','logo':base+'/logo.png','telephone':'+34614432264','sameAs':[ig]}
+brand={'@type':'Organization','@id':base+'/#marca','name':'Zagara Esencias del Mediterráneo','alternateName':'Zagara','url':base+'/','logo':base+'/logo.png','sameAs':[ig]}
 pages=[]
 def page(u,t,d,body,k='rose',trail=[],schema=None):
  assert u not in pages
  if u!='/404.html':pages.append(u)
  title=t+' | Zagara'
- d={'/regalos/':'Encuentra velas para regalar, desde nudos sin perfume hasta tarros aromáticos. Elige un formato y prepara una dedicatoria personal.','/bodas-y-eventos/':'Descubre velas para bodas y eventos. Compara detalles para invitados, colores y diseños y consulta plazos y cantidades con Zagara.'}.get(u,d)
+ d={'/regalos/':'Encuentra velas para regalar, desde nudos sin perfume hasta tarros aromáticos. Elige una pieza suelta o un conjunto ya combinado.','/bodas-y-eventos/':'Descubre velas para bodas y eventos. Compara detalles para invitados, colores y diseños y consulta plazos y cantidades con Zagara.'}.get(u,d)
  stuff=[brand,{'@type':'WebSite','url':base+'/','name':'Zagara Esencias','inLanguage':'es-ES','publisher':{'@id':brand['@id']}}]
  if schema:stuff.append(schema)
  if trail:

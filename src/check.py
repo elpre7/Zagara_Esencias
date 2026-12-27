@@ -20,7 +20,7 @@ def check(u):
  for im in t.xpath('//img'):
   assert im.get('width') and im.get('height') and im.get('alt') is not None
  for link in t.xpath('//a/@href'):
-  if link.startswith(('https://','tel:')):continue
+  if link.startswith('https://'):continue
   url=urlparse(urljoin(u,link));assert url.path in pages,(u,link)
   if url.fragment:assert pages[url.path].xpath('//*[@id=$id]',id=url.fragment)
   check(url.path)

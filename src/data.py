@@ -18,7 +18,7 @@ cats=[
 ('velas-aromaticas','Velas aromáticas en recipiente','Compara el vaso transparente de 70 ml, el tarro ámbar de 100 ml y el joyero de cristal. Dentro de cada ficha encontrarás sus combinaciones de aromas.',[3,5,4]),
 ('wax-melts','Wax melts y ceras aromáticas','Para descubrir una fragancia sin elegir un nuevo vaso cada vez. Elige las cuatro fragancias de tu caja de cera perfumada para quemador.',[9]),
 ('velas-sin-aroma','Velas sin aroma para la mesa','Para una comida en la que quieres que destaquen los aromas de los platos. Nuestras velas de molde se elaboran sin perfume.',[0,2,7,1,6,8]),
-('regalos','Velas artesanales para regalar','Si desconoces sus aromas favoritos, escoge una vela sin perfume. Si conoces sus gustos, combina un recipiente con una fragancia y añade una dedicatoria en la cesta.',[4,0,2,5,9,7,3]),
+('regalos','Velas artesanales para regalar','Si desconoces sus aromas favoritos, escoge una vela sin perfume. Si conoces sus gustos, combina un recipiente con una fragancia.',[4,0,2,5,9,7,3]),
 ('navidad','Velas de Navidad para la mesa','Alterna espirales y abetos plisados o combina el marfil de las perlas con una pieza verde. Para la cena, descubre también la selección sin aroma.',[8,1,6,2]),
 ('bodas-y-eventos','Velas para bodas y celebraciones','¿Un detalle por invitado o una composición por mesa? Para consultar una propuesta indica la fecha, la cantidad, el destino y el color. Confirma los plazos antes de reservar.',[2,0,3,6])]
 # slug, name, family, description, two colours for its swatch
@@ -95,7 +95,7 @@ for name,slug,p,d in burners:
   d+'. Las ceras se eligen aparte. Consulta las medidas antes de elegirlo.',
   '¿Qué incluye?','El precio corresponde al quemador. Las ceras y los accesorios de la fotografía no están incluidos. Sigue las instrucciones del fabricante para este modelo.'))
 # Units left, by slug. Products that are not here have no limit. To restock, delete the entry.
-stock={'santorini':0,'blanco':0,'abejas-flores':0,'corazon':1}
+stock={'santorini':0,'blanco':0,'abejas-flores':0,'polo-norte':1,'buzon-cupido':1,'taza-cafe':1,'corazon':1,'calabaza-floral':2,'libros-pastel':3}
 cats.append(('quemadores','Quemadores para wax melts','De una casita de cúpula azul a un tarro de mermelada. Elige un quemador y combínalo con tus aromas favoritos. Las ceras se venden aparte.',list(range(11,len(items)))))
 gifts=[
  ('Piccolo Pensiero','Un detalle de agradecimiento',[3]),
@@ -109,5 +109,5 @@ tips={
 3:('Una mesa para cuatro','Prueba con un nudo crema en cada extremo y una Rosa de Azahar en el centro. Mira el conjunto desde la silla para comprobar que puedes ver a la persona de enfrente.','/velas-sin-aroma/','Ver las piezas sin perfume'),
 4:('El nombre y la fragancia','La flor de azahar da nombre a la marca. Para saber cómo huele cada pieza, consulta sus notas, porque el nombre de la forma también puede evocar una flor. Rosa de Azahar, por ejemplo, se elabora sin perfume.','/#origen','Volver al origen de Zagara'),
 5:('Antes de volver a encenderla','Espera a que la cera se enfríe. Retira los restos sueltos y revisa el recipiente. Si ves una grieta en el cristal, deja de usarlo. Sigue las indicaciones de la etiqueta de cada vela.','/ayuda/','Consultar los cuidados'),
-6:('¿Lo quieres listo para regalar?','En la cesta puedes escribir una dedicatoria y pedir envoltorio de regalo. Te confirmamos las opciones y su coste por WhatsApp antes de prepararlo.','/regalos/','Ver más ideas para regalar'),
+6:('¿Lo quieres listo para regalar?','En la cesta puedes pedir envoltorio de regalo. Te confirmamos las opciones y su coste por WhatsApp antes de prepararlo.','/regalos/','Ver más ideas para regalar'),
 7:('Un mensaje para pedir presupuesto','«Nos casamos el día ___ en ___. Buscamos ___ detalles, uno por pareja, en color ___. ¿Podéis confirmar una muestra, el coste con presentación y la fecha de entrega?» Si eliges una pieza por mesa, cuenta las mesas en vez de los invitados.','/bodas-y-eventos/','Ver detalles para invitados')}
