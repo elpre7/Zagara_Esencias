@@ -5,7 +5,7 @@ def keywords(i):
  tags=['vela velas' if i<9 else '']
  tags.extend(groups[j] for j,c in enumerate(cats) if i in c[3])
  if i in [0,1,2,3,4,5,8,18,19,22]:tags.append('blanco blanca blancos blancas marfil')
- if i in [1,2]:tags.append('verde verdes')
+ if i==2:tags.append('verde verdes')
  if i in [0,7,13,19]:tags.append('flor flores')
  if i==10:tags.extend(['muestras kit descubrimiento regalo seis olores',*(s[1] for s in scents)])
  if i==9:tags.extend(n for _,names in wax_scents for n in names)

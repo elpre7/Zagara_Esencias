@@ -79,7 +79,7 @@ for i,(name,slug,title,files,p,spec,d,q,answer) in enumerate(items):
  if len(keys)>1:
   gallery+='<div class="thumbs">'+''.join(f'''<button onclick="viewPhoto({j})" aria-label="{images[k][1]}" aria-pressed="{str(j==0).lower()}" data-src="{src(k)}-{images[k][4][-1]}.webp"><img alt="" width="62" height="65" src="{src(k)}-440.webp"></button>''' for j,k in enumerate(keys))+'</div>'
  opts=variants.get(i,[])
- typ='Formato' if i==9 else 'Tamaño' if i==8 else 'Color' if i in [1,2] else 'Fragancia'
+ typ='Formato' if i==9 else 'Tamaño' if i==8 else 'Color' if i==2 else 'Fragancia'
  select=(f'<label>{typ}<select id="variant">'+''.join(f'<option value="{j}">{v}'+(' · '+euro(option_prices[i][j]) if i in option_prices else '')+'</option>' for j,v in enumerate(opts))+'</select></label>') if opts else ''
  if i==9:select+=waxpicks
  action='<div class="qty"><button aria-label="Restar unidad" id="less">−</button><span id="amount">1</span><button aria-label="Sumar unidad" id="more">+</button></div><button id="add" class="cta">Añadir a la cesta</button>' if p else ''
