@@ -291,9 +291,6 @@ function suggestion(){
  if(contains(0)&&!contains(2))return ['Combina las rosas con un nudo, 5,90 €',products[2].url]
  return ['Explora los conjuntos de regalo','/regalos/']
 }
-function shipping(total){
- return total>FREE?'🚚 Envío gratis':'Envío según destino dentro de la península. Gratis en pedidos de más de 50 € tras descuentos.'
-}
 // Free shipping: one jar for every 10 €. The wax rises with the basket and a full jar lights up.
 let poured=0
 const level=(total,k)=>Math.max(0,Math.min(1,(total-k*FREE/5)/(FREE/5+(k>3))))
@@ -318,7 +315,7 @@ function cart(){
  if(!total){show('<h2>Tu cesta</h2><p>Tu cesta está vacía.</p><button class="cta" onclick="dialog.close();location.href=\'/#velas\'">Ver la colección</button>');return}
  show(`<h2>Tu cesta</h2>${progress(total)}${rows}${discount?`<p class="saving">${discount}</p>`:''}<a href="${url}">${hintText}</a>
 <div class="asks">${asks.map((q,k)=>`<label>${q}<input id="who${k}" maxlength="60"${k?'':' autocomplete="name"'}></label>`).join('')}</div>
-<p>${shipping(total)}</p><p class="hint">Sin pago en la web. Confirmamos tu pedido por WhatsApp.</p><button class="link" id="copy">Copiar resumen</button><div role="status" id="status"></div>
+${total>FREE?'':'<p>Envío según destino dentro de la península. Gratis en pedidos de más de 50 € tras descuentos.</p>'}<p class="hint">Sin pago en la web. Confirmamos tu pedido por WhatsApp.</p><button class="link" id="copy">Copiar resumen</button><div role="status" id="status"></div>
 <div class="pay"><p>Subtotal sin envío <b>${money(total)}</b></p><a class="cta" id="order" target="_blank" rel="noopener">Pedir por WhatsApp</a></div>`)
  asks.forEach((q,k)=>{$('#who'+k).value=who[k];$('#who'+k).oninput=e=>{who[k]=e.target.value;save()}})
  const summary=()=>['Hola, me gustaría hacer este pedido:',...basket.map(l=>l.n+' × '+label(l)+' · '+money(l.n*price(l))),discount,'Subtotal sin envío · '+money(total),total>FREE&&'Envío gratis',...['Nombre','Localidad','Fecha'].map((q,k)=>who[k].trim()&&q+' · '+who[k].trim())].filter(Boolean).join('\n')

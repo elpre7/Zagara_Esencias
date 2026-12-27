@@ -42,7 +42,7 @@ for(const [slug,name] of data)for(const id of [3,4,5]){
  open(id,`$('#add').onclick();assert(panel.innerHTML.toLowerCase().includes('${name.toLowerCase()}'));results('${name}');assert($('#results').innerHTML.includes(products[${id}].url+'?aroma=${slug}'))`,'?aroma='+slug)
 }
 console.log('Discounts, search and fragrance routes OK')
-open(5,`assert(!shipping(5000).includes('🚚'));assert(shipping(5001).includes('🚚'))`)
+open(5,`assert(!progress(5000).includes('Envío gratis'));assert(progress(5001).includes('Envío gratis'))`)
 local={}
 open(9,`$('#add').onclick();assert(panel.innerHTML.includes('Lavanda + Sandía + Vainilla + Eucalipto'));document.querySelectorAll('.waxpick')[0].value='Fresia';$('#add').onclick()
 assert(panel.innerHTML.includes('Fresia + Sandía'));assert.equal(basket.length,2);assert(panel.innerHTML.includes('19,80'))
