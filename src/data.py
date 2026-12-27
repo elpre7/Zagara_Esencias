@@ -38,7 +38,7 @@ wax_scents=[('Florales',['Lavanda','Fresia','Orquídea','Flor de tiaré','Talco 
 jars=[3,5,4]
 for i in jars:variants[i]=[s[1] for s in scents]
 # Where the piece sits in each photo, for the frames that crop it. The rest stay centred.
-focus={'twirl':'50% 98%','amber':'50% 86%','field':'78% 50%','IMG_5746':'50% 92%','IMG_5749':'50% 74%','IMG_5991':'50% 74%','IMG_6123':'50% 74%','IMG_6011':'50% 95%','IMG_6148':'50% 60%','garden':'50% 40%'}
+focus={'twirl':'50% 98%','amber':'50% 86%','field':'78% 50%','IMG_5746':'50% 92%','IMG_5749':'50% 62%','IMG_5991':'50% 74%','IMG_6123':'50% 74%','IMG_6011':'50% 95%','IMG_6148':'50% 60%','garden':'50% 40%'}
 # title, slug, cover, related products, introduction and two sections
 posts=[
 ('Qué son los wax melts y cómo se usan','como-usar-wax-melts','E5B61CDB',[9,5],'Un wax melt es una pieza de cera perfumada sin mecha. No se enciende: se funde con el calor de un quemador y así libera su aroma.','Cómo se usan, paso a paso','Coloca una o dos piezas en el platillo del quemador, sin llenarlo. Si funciona con una vela pequeña, enciéndela debajo. Si es eléctrico, conéctalo. En cuanto la cera se funda empezarás a notar la fragancia. Al terminar, apaga el quemador y deja que la cera se endurezca antes de tocarlo. Puedes volver a fundir la misma cera hasta que deje de oler.','Lo que conviene evitar','No pongas la cera directamente sobre una llama ni le añadas agua. No dejes el quemador encendido sin vigilancia y mantén las piezas fuera del alcance de niños y mascotas: por su forma y su olor pueden parecer golosinas.'),
@@ -98,7 +98,7 @@ cats.append(('quemadores','Quemadores para wax melts','De una casita de cúpula 
 gifts=[
  ('Piccolo Pensiero','Un detalle de agradecimiento',[3]),
  ('Dolce Momento','Para estrenar casa con dos aromas',[3,5]),
- ('Giardino di Zagara','Para una cena, dos figuras sin perfume',[0,2]),
+ ('Giardino di Zagara','Para una cena, dos figuras sin perfume',[0,7]),
  ('Sicilia','Para combinar luz, aroma y color',[3,5,2])]
 tips={
 0:('Cuatro aromas para comparar','La Caja Pétalos te permite escoger cuatro fragancias. Dedica una tarde a cada una y anota qué percibes primero y qué aroma elegirías para repetir.','/quemadores/','Ver los quemadores'),

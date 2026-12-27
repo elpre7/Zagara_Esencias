@@ -62,3 +62,8 @@ adjust(0,1);assert.equal(basket[0].n,10);assert(!put(basket,2,0,'',1));assert(pu
 adjust(0,-1);assert(!panel.innerHTML.includes(full));assert(put(basket,2,0,'',1));save()`)
 local={zagara6:JSON.stringify({b:[{i:0,j:0,s:'',n:8},{i:11,j:0,s:'',n:12},{i:2,j:0,s:'',n:6},{i:7,j:0,s:'',n:1}]})}
 open(0,`assert.deepEqual(basket.map(l=>l.n).join(),'8,12,2');console.log('Ten candles per order OK')`)
+open(2,`const photo={src:'/img/vela-nudo-crema-820.webp',srcset:[440,820,1152].map(w=>'/img/vela-nudo-crema-'+w+'.webp '+w+'w').join(', ')}
+const select={value:'1',selectedOptions:[{text:'Verde agua'}],form:{querySelector:()=>photo}}
+knotPhoto(select);assert(!/crema/.test(photo.src+photo.srcset));assert.equal(photo.alt,'Nudo Eterno · Verde agua')
+for(const url of (photo.src+' '+photo.srcset).match(/\\/img\\S+/g))assert(fs.existsSync('dist'+url),url)
+select.value='0';knotPhoto(select);assert(!/menta/.test(photo.src+photo.srcset));console.log('Knot photo follows its colour OK')`)

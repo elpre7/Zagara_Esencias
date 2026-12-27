@@ -140,6 +140,17 @@ function viewPhoto(j){
  buttons.forEach((b,k)=>b.setAttribute('aria-pressed',j===k))
  if($('.product').dataset.id==='2'&&j<2){$('#variant').value=String(j);update()}
 }
+// In the gift sets, the knot photo follows the colour chosen. Both photos come in the same widths.
+const knots=[...document.querySelectorAll('.pack [data-item="2"]')]
+function knotPhoto(select){
+ const photo=select.form.querySelector('[src*="vela-nudo-"]'),name='vela-nudo-'+['crema','menta'][select.value]
+ if(photo.src.includes(name))return
+ photo.onload=()=>fade(photo,450)
+ photo.srcset=photo.srcset.replace(/vela-nudo-[a-z]+/g,name)
+ photo.src=photo.src.replace(/vela-nudo-[a-z]+/,name)
+ photo.alt='Nudo Eterno · '+select.selectedOptions[0].text
+}
+knots.forEach(s=>s.onchange=()=>knotPhoto(s))
 let update
 if($('.product')){
  let i=Number($('.product').dataset.id),qty=1
@@ -167,5 +178,8 @@ if($('.product')){
  }
 }
 window.addEventListener('pageshow', event=>{
- if(event.persisted){restore();update?.()}
+ if(event.persisted)restore()
+ // Without the page cache, Back restores the chosen colour but not its photo.
+ else{knots.forEach(knotPhoto);if($('.product')?.dataset.id==='2'&&$('#variant').value==='1')viewPhoto(1)}
+ update?.()
 })
