@@ -123,7 +123,7 @@ if($('.hero')){
  play(!calm())
  $('.hero').ontouchstart=e=>x0=e.touches[0].clientX
  $('.hero').ontouchend=e=>{let dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>75){play(false);hero((current+(dx<0?1:2))%3)}}
- function scent(i){[...$('#notes').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));let [slug,n,,d]=scents[i];$('#description').innerHTML=`<a class="under" href="/fragancias/${slug}/">${n}</a><br>${d}`}
+ function scent(i){[...$('#notes').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));[...$('#description').children].forEach((d,j)=>d.className=i===j?'on':'')}
  $('#notes').innerHTML=scents.map(s=>'<button><i class="swatch" style="background:linear-gradient(135deg,'+s[4]+')"></i>'+s[2]+'</button>').join('');[...$('#notes').children].forEach((b,i)=>b.onclick=()=>scent(i));scent(0)
  let video=$('video')
  if(!calm()&&'IntersectionObserver' in window)new IntersectionObserver(([e])=>{if(e.isIntersecting)video.play().catch(()=>{});else video.pause()},{threshold:.35}).observe(video)
