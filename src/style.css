@@ -191,10 +191,14 @@ header nav{gap:12px;font-size:14px}
 .ribbon b,.ribbon span::after{margin:0 1.5rem;font-weight:400;opacity:.7}
 .ribbon span::after{content:"—"}
 @keyframes roll{to{transform:translateX(-100%)}}
+.ribbon i{font-style:normal}
+/* With reduced motion the two messages take turns on one line, without sliding. */
+@keyframes turn{0%,46%{opacity:1}50%,96%{opacity:0}}
 @media(prefers-reduced-motion:reduce){
- .ribbon span[aria-hidden],.ribbon span::after{display:none}
- .ribbon span{flex:1;white-space:normal;text-align:center;text-wrap:balance;padding:0 10px}
- .ribbon b{display:block;height:0;overflow:hidden}
+ .ribbon span[aria-hidden],.ribbon span::after,.ribbon b{display:none}
+ .ribbon span{flex:1;display:grid;text-align:center}
+ .ribbon span i{grid-area:1/1;animation:turn 8s infinite!important}
+ .ribbon span i:last-child{animation-delay:-4s!important}
 }
 @media(max-width:440px){.ribbon{font-size:.81rem}}
 .paths img{aspect-ratio:1/1;object-fit:cover}
