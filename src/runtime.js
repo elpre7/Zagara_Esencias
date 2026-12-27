@@ -2,6 +2,10 @@ const $=s=>document.querySelector(s),dialog=$('dialog'),panel=$('#panel')
 const money=n=>(n/100).toLocaleString('es-ES',{style:'currency',currency:'EUR'})
 const hint='<p class="hint">Sin pago en la web · Confirmamos tu pedido por WhatsApp</p>'
 const FREE=5000
+// Products 0 to 8 are candles. Wax melts and burners only have the 99 per line limit.
+const MAX=10,full='Máximo 10 velas por pedido'
+const candles=lines=>lines.reduce((sum,l)=>sum+(l.i<9?l.n:0),0)
+const room=(lines,i,n)=>i<9?MAX-candles(lines):99-n
 // Basket line: i product, j option, s wax melt scents, n units.
 let basket=[],note='',gift='',who=['','',''],added=null
 const price=l=>products[l.i].prices[l.j]??products[l.i].price
@@ -10,7 +14,7 @@ const thumb=l=>l.i===2&&l.j===1?'/img/vela-nudo-menta-440.webp':products[l.i].im
 const scentCount=i=>i===9?4:0
 function put(lines,i,j,s,n){
  const found=lines.find(l=>l.i===i&&l.j===j&&l.s===s)
- if((found?.n||0)+n>99)return false
+ if(n>room(lines,i,found?.n||0))return false
  if(found)found.n+=n;else lines.push({i,j,s,n})
  return true
 }
@@ -25,7 +29,8 @@ function restore(){
  try{
   const v=JSON.parse(localStorage.getItem('zagara6'))
   if(Array.isArray(v?.b)&&v.b.every(valid)){
-   basket=v.b
+   let left=MAX
+   basket=v.b.map(l=>{if(l.i<9){l.n=Math.min(l.n,left);left-=l.n}return l}).filter(l=>l.n)
    gift=String(v.g||"")
    note=String(v.n||'').slice(0,200)
    who=who.map((_,k)=>String(v.w?.[k]||'').slice(0,60))
@@ -150,9 +155,9 @@ if($('.product')){
  const wax=()=>picks().map(e=>e.value).join(' + ')
  update=()=>{
   const line={i,j:option()},have=basket.find(l=>l.i===i&&l.j===line.j&&l.s===wax())?.n||0
-  qty=Math.min(99-have,Math.max(1,qty))
+  qty=Math.min(room(basket,i,have),Math.max(1,qty))
   $('#price').textContent=money(price(line));$('#amount').textContent=qty
-  $('#add').textContent=qty?'Añadir a la cesta · '+money(qty*price(line)-(i===5?savings(amberCount()+qty)-savings(amberCount()):0)):'Máximo en la cesta'
+  $('#add').textContent=qty?'Añadir a la cesta · '+money(qty*price(line)-(i===5?savings(amberCount()+qty)-savings(amberCount()):0)):i<9?full:'Máximo en la cesta'
   $('#add').disabled=!qty
  }
  document.querySelectorAll('.waxpick').forEach(e=>e.onchange=update)

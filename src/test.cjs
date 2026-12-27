@@ -55,4 +55,10 @@ local={}
 open(1,`$('#add').onclick();note='Para Ana & Luis';gift='Envoltorio de regalo';who=['Ana','Vigo',' '];save();restore();cart();$('#order').onclick()
 const url=new URL($('#order').href);assert.equal(url.host+url.pathname,'wa.me/34614432264')
 const text=url.searchParams.get('text');for(const part of ['1 × Remolino de Seda','4,90','Nombre · Ana','Localidad · Vigo','Regalo · Envoltorio','Para Ana & Luis'])assert(text.includes(part),part)
-assert(!text.includes('Envío gratis'));assert(!text.includes('Fecha'));basket[0].n=11;cart();$('#order').onclick();assert(new URL($('#order').href).searchParams.get('text').includes('Envío gratis'));console.log('WhatsApp order OK')`)
+assert(!text.includes('Envío gratis'));assert(!text.includes('Fecha'));basket[0]={i:0,j:0,s:'',n:4};cart();$('#order').onclick();assert(new URL($('#order').href).searchParams.get('text').includes('Envío gratis'));console.log('WhatsApp order OK')`)
+local={}
+open(7,`for(let k=0;k<12;k++)$('#more').onclick();$('#add').onclick();assert.equal(basket[0].n,10);assert(panel.innerHTML.includes(full))
+adjust(0,1);assert.equal(basket[0].n,10);assert(!put(basket,2,0,'',1));assert(put(basket,11,0,'',1));update();assert($('#add').disabled)
+adjust(0,-1);assert(!panel.innerHTML.includes(full));assert(put(basket,2,0,'',1));save()`)
+local={zagara6:JSON.stringify({b:[{i:0,j:0,s:'',n:8},{i:11,j:0,s:'',n:12},{i:2,j:0,s:'',n:6},{i:7,j:0,s:'',n:1}]})}
+open(0,`assert.deepEqual(basket.map(l=>l.n).join(),'8,12,2');console.log('Ten candles per order OK')`)
