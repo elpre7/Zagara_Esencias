@@ -15,7 +15,8 @@ def img(k,size='(max-width:800px) 45vw, 22vw',eager=False,id=''):
  n,alt,w,h,ww=images[k]
  sets=', '.join(f'{src(k)}-{v}.webp {min(w,v)}w' for v in ww)
  opts='fetchpriority="high"' if eager else 'loading="lazy"'
- return f'<img {id} src="{src(k)}-{ww[min(1,len(ww)-1)]}.webp" srcset="{sets}" sizes="{size}" width="{w}" height="{h}" alt="{esc(alt)}" {opts}>'
+ spot=f' style="object-position:{focus[k]}"' if k in focus and not id else ''
+ return f'<img {id}{spot} src="{src(k)}-{ww[min(1,len(ww)-1)]}.webp" srcset="{sets}" sizes="{size}" width="{w}" height="{h}" alt="{esc(alt)}" {opts}>'
 def path(i):return ('/wax-melts/' if i in (9,10) else '/quemadores/' if i>=11 else '/velas/')+items[i][1]+'/'
 def cat(i):return '/'+cats[i][0]+'/'
 def euro(p):return ('%.2f €'%(p/100)).replace('.',',')
@@ -112,7 +113,7 @@ for j,(title,slug,k,ids,d,h,b,h2,b2) in enumerate(posts):
  body=f'''<article class="reading"><h1>{title}</h1><p class="lead">{d}</p>{img(k,'(max-width:800px) 90vw,720px',True)}<h2>{h}</h2><p>{b}</p><h2>{h2}</h2><p>{b2}</p>{extra}<p class="under">{a('/diario/'+nxt[1]+'/',nxt[0])}</p></article>'''+rec(ids,'En la colección')
  page(u,title,summaries[j],body,k,[('/diario/','Diario'),(u,title)],{'@type':'BlogPosting','headline':title,'image':jpg(k),'url':base+u,'inLanguage':'es-ES','author':{'@id':brand['@id']},'publisher':{'@id':brand['@id']}})
 page('/ayuda/','Ayuda, envíos y contacto','Cómo consultar disponibilidad, preparación, entregas y opciones de regalo. Cuidados de las velas y privacidad de la tienda de prueba.',helptext,'field',[('/ayuda/','Ayuda')])
-page('/tre-essenze/','Tre Essenze · Trío de velas ámbar','Combina tres velas ámbar de 100 ml con las fragancias que elijas y ahorra un 15 % en la cesta.',intro('Tre Essenze','Elige tres aromas. Puedes repetir tu favorito.')+'<section class="split trio">'+img(pc(5),'(max-width:800px) 90vw, 45vw',True)+pack('Pack de 3 velas ámbar','<span class="deal"><s>20,70 €</s> <b>17,60 €</b> <i>Oferta −15 %</i></span>',[5]*3)+'</section>'+rec([5,9],'Para probar primero'),pc(5),[(cat(1),cats[1][1]),('/tre-essenze/','Tre Essenze')])
+page('/tre-essenze/','Tre Essenze · Trío de velas ámbar','Combina tres velas ámbar de 100 ml con las fragancias que elijas y ahorra un 15 % en la cesta.',intro('Tre Essenze','Elige tres aromas. Puedes repetir tu favorito.')+'<section class="split">'+img(pc(5),'(max-width:800px) 90vw, 45vw',True)+pack('Pack de 3 velas ámbar','<span class="deal"><s>20,70 €</s> <b>17,60 €</b> <i>Oferta −15 %</i></span>',[5]*3)+'</section>'+rec([5,9],'Para probar primero'),pc(5),[(cat(1),cats[1][1]),('/tre-essenze/','Tre Essenze')])
 page('/404.html','Página no encontrada','Esta página ya no existe. Vuelve a la colección de Zagara.',intro('Esta vela se ha apagado','No encontramos la página que buscas. Puedes volver al inicio o mirar la selección del taller.')+rec([0,5,2,3],'Selección del taller'))
 (D/'robots.txt').write_text('User-agent: *\nDisallow: /\n')
 (D/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('<url><loc>'+base+u+'</loc></url>\n' for u in pages)+'</urlset>')
