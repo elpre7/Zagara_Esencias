@@ -4,7 +4,7 @@ const money=n=>(n/100).toLocaleString('es-ES',{style:'currency',currency:'EUR'})
 const hint='<p class="hint">Sin pago en la web · Confirmamos tu pedido por WhatsApp</p>'
 const FREE=5000
 // Basket line: i product, j option, s wax melt scents, n units.
-let basket=[],note='',gift='',added=null
+let basket=[],note='',gift='',who=['','',''],added=null
 const price=l=>products[l.i].prices[l.j]??products[l.i].price
 const label=l=>[products[l.i].name,products[l.i].opts[l.j],l.s].filter(Boolean).join(' · ')
 const thumb=l=>l.i===2&&l.j===1?'/img/vela-nudo-menta-440.webp':products[l.i].image
@@ -29,13 +29,14 @@ function restore(){
    basket=v.b
    gift=String(v.g||"")
    note=String(v.n||'').slice(0,200)
+   who=who.map((_,k)=>String(v.w?.[k]||'').slice(0,60))
   }
  }catch{}
  updateCount()
 }
 function save(){
  updateCount()
- try{localStorage.setItem('zagara6',JSON.stringify({b:basket,n:note,g:gift}))}catch{}
+ try{localStorage.setItem('zagara6',JSON.stringify({b:basket,n:note,g:gift,w:who}))}catch{}
 }
 restore()
 function show(html){panel.innerHTML=html;dialog.setAttribute('aria-label',$('#panel h2').textContent);if(!dialog.open)dialog.showModal();dialog.scrollTop=0;$('.close').focus({preventScroll:true})}
@@ -165,6 +166,7 @@ window.addEventListener('pageshow', event=>{
  if(event.persisted){restore();update?.()}
 })
 
+const asks=['Tu nombre','Localidad de entrega','¿Para cuándo lo necesitas? (opcional)']
 function amberCount(){return basket.reduce((sum,l)=>sum+(l.i===5?l.n:0),0)}
 function savings(n){return Math.floor(n/3)*310}
 function addPack(form){
@@ -180,7 +182,7 @@ function adjust(k,n){
  added&&='changed'
  line.n=Math.min(99,line.n+n)
  if(line.n<1)basket.splice(k,1)
- if(!basket.length){note='';gift=''}
+ if(!basket.length){note='';gift='';who=['','','']}
  save();cart();dialog.scrollTop=y
  if(line.n>0)$(`[data-step="${k}${n>0?'+':'-'}"]`).focus({preventScroll:true})
 }
@@ -206,11 +208,12 @@ function cart(){
  const discount=off?'Tre Essenze · −15 % en '+Math.floor(count/3)*3+' ámbar · −'+money(off):''
  const [hintText,url]=count%3?['Te falta'+(missing===1?' una ámbar':'n dos ámbar')+' para el 15 % en el trío',products[5].url]:suggestion()
  let rows=basket.map((l,k)=>`<div class="line${added===[l.i,l.j,l.s].join()?' new':''}"><img src="${thumb(l)}" alt=""><div>${label(l)}<div class="qty"><button aria-label="Restar unidad" data-step="${k}-" onclick="adjust(${k},-1)">−</button>${l.n}<button aria-label="Sumar unidad" data-step="${k}+" onclick="adjust(${k},1)">+</button></div><button class="under" onclick="adjust(${k},-99)">Quitar</button></div><strong>${money(price(l)*l.n)}</strong></div>`).join('')
- show('<h2>Tu cesta</h2>'+(total?progress(total)+rows+'<p>'+discount+'</p><a class="under" href="'+url+'">'+hintText+'</a>'+ `<div class="sum">Subtotal sin envío <b>${money(total)}</b></div><p>${shipping(total)}</p><label>Solicitud de regalo<select id="gift"><option value="">Sin solicitud</option><option>Envoltorio de regalo</option><option>Envío al destinatario</option><option>Envoltorio y envío al destinatario</option></select></label><label>Dedicatoria opcional<textarea maxlength="200" rows="2" placeholder="Escribe aquí tu mensaje"></textarea></label><a class="cta" id="order" target="_blank" rel="noopener">Pedir por WhatsApp</a><button class="under" id="copy">Copiar resumen</button><div role="status" id="status"></div>`:'<p>Tu cesta está vacía.</p>')+'<button class="under" onclick="dialog.close();location.href=\'/#velas\'">Ver la colección</button>'+hint)
+ show('<h2>Tu cesta</h2>'+(total?progress(total)+rows+'<p>'+discount+'</p><a class="under" href="'+url+'">'+hintText+'</a>'+ `<div class="sum">Subtotal sin envío <b>${money(total)}</b></div><p>${shipping(total)}</p>${asks.map((q,k)=>`<label>${q}<input id="who${k}" maxlength="60"${k?'':' autocomplete="name"'}></label>`).join('')}<label>Solicitud de regalo<select id="gift"><option value="">Sin solicitud</option><option>Envoltorio de regalo</option><option>Envío al destinatario</option><option>Envoltorio y envío al destinatario</option></select></label><label>Dedicatoria opcional<textarea maxlength="200" rows="2" placeholder="Escribe aquí tu mensaje"></textarea></label><a class="cta" id="order" target="_blank" rel="noopener">Pedir por WhatsApp</a><button class="under" id="copy">Copiar resumen</button><div role="status" id="status"></div>`:'<p>Tu cesta está vacía.</p>')+'<button class="under" onclick="dialog.close();location.href=\'/#velas\'">Ver la colección</button>'+hint)
  if(!total)return
  $('#gift').value=gift;$('#gift').onchange=e=>{gift=e.target.value;save()}
+ asks.forEach((q,k)=>{$('#who'+k).value=who[k];$('#who'+k).oninput=e=>{who[k]=e.target.value;save()}})
  $('textarea').value=note;$('textarea').oninput=e=>{note=e.target.value;save()}
- const summary=()=>['Hola, me gustaría hacer este pedido:',...basket.map(l=>l.n+' × '+label(l)+' · '+money(l.n*price(l))),discount,'Subtotal sin envío · '+money(total),total>FREE&&'Envío gratis',gift&&'Regalo · '+gift,note.trim()&&'Dedicatoria · '+note.trim()].filter(Boolean).join('\n')
+ const summary=()=>['Hola, me gustaría hacer este pedido:',...basket.map(l=>l.n+' × '+label(l)+' · '+money(l.n*price(l))),discount,'Subtotal sin envío · '+money(total),total>FREE&&'Envío gratis',...['Nombre','Localidad','Fecha'].map((q,k)=>who[k].trim()&&q+' · '+who[k].trim()),gift&&'Regalo · '+gift,note.trim()&&'Dedicatoria · '+note.trim()].filter(Boolean).join('\n')
  $('#order').onclick=()=>{$('#order').href='https://wa.me/34614432264?text='+encodeURIComponent(summary())}
  $('#order').href='https://wa.me/34614432264'
  $('#copy').onclick=async()=>{const s=summary()

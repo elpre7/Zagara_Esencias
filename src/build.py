@@ -71,7 +71,8 @@ page('/','Velas artesanales, aromáticas y decorativas','Velas artesanales, figu
 for j,(slug,title,d,ids) in enumerate(cats):
  u=cat(j)
  post=[9,2,0,3,6,10,7,0][j]
- body=intro(title,d)+(giftsection if j==4 else promos if j in [1,2] else rec([9,10],"Elige la cera") if j==7 else "")+'<section class="collection block">'+cards(ids)+f'<p class="hint">Sin pago en la web · Confirmamos tu pedido por WhatsApp</p><h2>Para seguir explorando</h2>'+a('/diario/'+posts[post][1]+'/',posts[post][0])+taglinks([i for i in range(8) if i!=j])+'</section>'
+ body=intro(title,d)+(giftsection if j==4 else promos if j in [1,2] else "")+'<section class="collection block">'+cards(ids)+f'<p class="hint">Sin pago en la web · Confirmamos tu pedido por WhatsApp</p><h2>Para seguir explorando</h2>'+a('/diario/'+posts[post][1]+'/',posts[post][0])+taglinks([i for i in range(8) if i!=j])+'</section>'
+ if j==7:body+=rec([9,10],'Elige la cera')
  page(u,title,d,body,pc(ids[0]),[(u,title)],{'@type':'ItemList','itemListElement':[{'@type':'ListItem','position':n+1,'url':base+path(i),'name':items[i][0]} for n,i in enumerate(ids)]})
 for i,(name,slug,title,files,p,spec,d,q,answer) in enumerate(items):
  g=next(j for j in [0,1,2,7] if i in cats[j][3]);u=path(i);keys=files.split()
@@ -94,7 +95,7 @@ for i,(name,slug,title,files,p,spec,d,q,answer) in enumerate(items):
  body=f'''<article class="product" data-id="{i}"><div>{gallery}</div><div><small>{spec}</small><h1>{name}</h1><p class="subtitle">{title}</p><p>{d}</p><strong id="price">{cost(i)}</strong>{info}{select}{action}<p class="hint">Sin pago en la web. Confirmamos por WhatsApp la disponibilidad, el plazo y el envío.</p><a href="{wa("Hola, quiero consultar "+name)}" class="under">Consultar por WhatsApp</a><div class="tags">{a('/ayuda/','Envíos, cuidados y devoluciones')}</div><details open><summary>{q}</summary><p>{answer}</p></details><details><summary>¿Puedo pedirlo para regalar?</summary><p>Indica la fecha, el número de piezas y la presentación que te gustaría. Consulta las opciones de caja, dedicatoria y envío según destino.</p></details><div class="tags">{related}{a('/diario/'+posts[guide][1]+'/',posts[guide][0])}</div></div></article>'''+(waxlist if i in [9,10] else '')+rec([n for n in picks if n!=i][:4])
  data={'@type':'Product','name':name+' · '+title,'url':base+u,'description':d,'category':cats[g][1],'image':[jpg(k) for k in keys],'brand':{'@type':'Brand','name':'Zagara'}}
  if typ=='Color':data['color']=opts
- page(u,title+' · '+name if g!=7 and len(title)+len(name)<57 else title,d,body,keys[0],[(cat(g),cats[g][1]),(u,name)],data)
+ page(u,title+' · '+name if g!=7 and len(title)+len(name)<57 else title,d.split(' Las ceras se eligen')[0],body,keys[0],[(cat(g),cats[g][1]),(u,name)],data)
 def aromaList(ids):return '<div class="scentlist">'+''.join(f'<a href="{ar(i)}">{swatch(scents[i])}<small>{scents[i][2]}</small><h3>{scents[i][1]}</h3><p>{scents[i][3]}</p></a>' for i in ids)+'</div>'
 page('/fragancias/','Guía de fragancias para velas y wax melts','Compara seis fragancias de Zagara. Descubre qué distingue a la lavanda especiada de la lavanda con vainilla y qué formatos se han elaborado con cada aroma.',intro('Guía de fragancias','Elige la nota que más te apetece hoy. En cada aroma encontrarás los formatos que hemos preparado con él, sujetos a disponibilidad.')+aromaList(range(6))+waxlist+taglinks([1,2,3]),'field',[('/fragancias/','Fragancias')])
 for j,(slug,name,fam,d,_) in enumerate(scents):

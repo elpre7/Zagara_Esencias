@@ -3,7 +3,7 @@ const money=n=>(n/100).toLocaleString('es-ES',{style:'currency',currency:'EUR'})
 const hint='<p class="hint">Sin pago en la web · Confirmamos tu pedido por WhatsApp</p>'
 const FREE=5000
 // Basket line: i product, j option, s wax melt scents, n units.
-let basket=[],note='',gift='',added=null
+let basket=[],note='',gift='',who=['','',''],added=null
 const price=l=>products[l.i].prices[l.j]??products[l.i].price
 const label=l=>[products[l.i].name,products[l.i].opts[l.j],l.s].filter(Boolean).join(' · ')
 const thumb=l=>l.i===2&&l.j===1?'/img/vela-nudo-menta-440.webp':products[l.i].image
@@ -28,13 +28,14 @@ function restore(){
    basket=v.b
    gift=String(v.g||"")
    note=String(v.n||'').slice(0,200)
+   who=who.map((_,k)=>String(v.w?.[k]||'').slice(0,60))
   }
  }catch{}
  updateCount()
 }
 function save(){
  updateCount()
- try{localStorage.setItem('zagara6',JSON.stringify({b:basket,n:note,g:gift}))}catch{}
+ try{localStorage.setItem('zagara6',JSON.stringify({b:basket,n:note,g:gift,w:who}))}catch{}
 }
 restore()
 function show(html){panel.innerHTML=html;dialog.setAttribute('aria-label',$('#panel h2').textContent);if(!dialog.open)dialog.showModal();dialog.scrollTop=0;$('.close').focus({preventScroll:true})}

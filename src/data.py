@@ -72,15 +72,27 @@ items.append(('Scopri Zagara','scopri-zagara','Kit de seis aromas en wax melts',
  '¿Cuándo estará disponible?','Lo estamos preparando. Escríbenos por WhatsApp si quieres que te avisemos.'))
 cats[2][3].append(10)
 burners=[
- ('Casita Santorini','santorini',1490),('Pila de libros pastel','libros-pastel',2290),
- ('Calabaza floral','calabaza-floral',1790),('Buzón Cupido','buzon-cupido',1590),
- ('Taza de café','taza-cafe',1690),('Buzón Polo Norte','polo-norte',1590),
- ('Tarro de mermelada de uva','mermelada-uva',1790),('Blanco sencillo','blanco',990),
- ('Abejas y flores','abejas-flores',1390),('Casita gallinero','gallinero',1390),
- ('Vaso Pumpkin Spice Latte','pumpkin-spice',1490),('Corazón escultórico','corazon',1490)]
-for name,slug,p in burners:
+ ('Casita Santorini','santorini',1490,
+  'Una casita blanca con cúpula azul, como las de las islas griegas. Tiene ventanas pequeñas y un arco en la base'),('Pila de libros pastel','libros-pastel',2290,
+  'Una pila de libros en verde, crema y melocotón, con títulos en los lomos y estrellas en la parte de arriba. Para una estantería o un rincón de lectura'),
+ ('Calabaza floral','calabaza-floral',1790,
+  'Una calabaza de tono cálido cubierta de margaritas blancas, con su tallo en la tapa. Pensada para el otoño, pero alegre todo el año'),('Buzón Cupido','buzon-cupido',1590,
+  'Un buzón rosa con lazo, matasellos y un sello de Cupido en el frente. Un detalle para San Valentín o para alguien que guarda cartas'),
+ ('Taza de café','taza-cafe',1690,
+  'Una taza acanalada en tono caramelo con el borde claro. Queda bien junto a la cafetera o en la mesa del desayuno'),('Buzón Polo Norte','polo-norte',1590,
+  'Un buzón azul con copos de nieve en relieve y el letrero «North Pole Mail». Para la carta a los Reyes y las tardes de invierno'),
+ ('Tarro de mermelada de uva','mermelada-uva',1790,
+  'Un tarro violeta con una uva sonriente en la etiqueta y una tapa decorada. El más divertido para la cocina'),('Blanco sencillo','blanco',990,
+  'Un modelo blanco de líneas suaves, con orificios redondos y sin dibujos. El más discreto y el de menor precio'),
+ ('Abejas y flores','abejas-flores',1390,
+  'Un cilindro blanco con abejas y flores caladas. Un diseño sencillo que recuerda al campo'),('Casita gallinero','gallinero',1390,
+  'Una casita amarilla con tablas en relieve, un corazón en el tejado y el cartel «The Hen House». Para una cocina de estilo rústico'),
+ ('Vaso Pumpkin Spice Latte','pumpkin-spice',1490,
+  'Un vaso de café de otoño con calabazas en la etiqueta y una tapa que imita la nata montada. Para quien espera septiembre todo el año'),('Corazón escultórico','corazon',1490,
+  'Un corazón abierto de líneas curvas en blanco, que deja ver el centro. Una pieza moderna para el salón o el dormitorio')]
+for name,slug,p,d in burners:
  items.append((name,slug,'Quemador para wax melts · '+name,'quemador-'+slug,p,'Quemador para cera aromática',
-  f'{name} es un quemador para disfrutar de tus wax melts. Las ceras se eligen aparte. Consulta las medidas y la disponibilidad antes de elegirlo.',
+  d+'. Las ceras se eligen aparte. Consulta las medidas antes de elegirlo.',
   '¿Qué incluye?','El precio corresponde al quemador. Las ceras y los accesorios de la fotografía no están incluidos. Sigue las instrucciones del fabricante para este modelo.'))
 cats.append(('quemadores','Quemadores para wax melts','De una casita de cúpula azul a un tarro de mermelada. Elige un quemador y combínalo con tus aromas favoritos. Las ceras se venden aparte.',list(range(11,len(items)))))
 gifts=[
