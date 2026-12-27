@@ -6,7 +6,7 @@ const FREE=5000
 let basket=[],note='',gift='',added=null
 const price=l=>products[l.i].prices[l.j]??products[l.i].price
 const label=l=>[products[l.i].name,products[l.i].opts[l.j],l.s].filter(Boolean).join(' · ')
-const thumb=l=>l.i===2&&l.j===1?'/img/vela-nudo-menta-440.webp':products[l.i].image
+const thumb=l=>l.i===2&&l.j===1?'/img/vela-nudo-menta-440.webp':l.i===9&&!l.j?'/img/wax-melts-figuras-440.webp':products[l.i].image
 const scentCount=(i,j)=>i===9?(j===1?4:1):0
 function put(lines,i,j,s,n){
  const found=lines.find(l=>l.i===i&&l.j===j&&l.s===s)
@@ -143,7 +143,7 @@ if($('.product')){
   const j=products[i].opts.findIndex(v=>clean(v)===clean(chosen[1]))
   if(j>=0)$('#variant').value=String(j)
  }
- if($('#variant'))$('#variant').onchange=()=>{if(i===2||i===9)viewPhoto(option());update?.()}
+ if($('#variant'))$('#variant').onchange=()=>{if(i===2||i===9)viewPhoto(i===9?1-option():option());update?.()}
  if($('#add')){
  const picks=()=>[...document.querySelectorAll('.waxpick')].slice(0,scentCount(i,option()))
  const wax=()=>picks().map(e=>e.value).join(' + ')

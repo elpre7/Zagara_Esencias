@@ -19,7 +19,7 @@ def img(k,size='(max-width:800px) 45vw, 22vw',eager=False,id=''):
 def path(i):return ('/wax-melts/' if i in (9,10) else '/quemadores/' if i>=11 else '/velas/')+items[i][1]+'/'
 def cat(i):return '/'+cats[i][0]+'/'
 def euro(p):return ('%.2f €'%(p/100)).replace('.',',')
-def cost(i):return ('Desde ' if i in option_prices else '')+euro(items[i][4]) if items[i][4] else 'Próximamente'
+def cost(i):return ('Desde ' if items[i][4]==min(option_prices.get(i,[0])) else '')+euro(items[i][4]) if items[i][4] else 'Próximamente'
 def a(url,title):return f'<a href="{url}">{title}</a>'
 def pc(i):return items[i][3].split()[0]
 def packphotos(ids):return '<div class="packphotos">'+''.join(img(pc(i),'(max-width:800px) 45vw, 20vw') for i in ids)+'</div>'
@@ -80,7 +80,7 @@ for i,(name,slug,title,files,p,spec,d,q,answer) in enumerate(items):
   gallery+='<div class="thumbs">'+''.join(f'''<button onclick="viewPhoto({j})" aria-label="{images[k][1]}" aria-pressed="{str(j==0).lower()}" data-src="{src(k)}-{images[k][4][-1]}.webp"><img alt="" width="62" height="65" src="{src(k)}-440.webp"></button>''' for j,k in enumerate(keys))+'</div>'
  opts=variants.get(i,[])
  typ='Formato' if i==9 else 'Tamaño' if i==8 else 'Color' if i==2 else 'Fragancia'
- select=(f'<label>{typ}<select id="variant">'+''.join(f'<option value="{j}">{v}'+(' · '+euro(option_prices[i][j]) if i in option_prices else '')+'</option>' for j,v in enumerate(opts))+'</select></label>') if opts else ''
+ select=(f'<label>{typ}<select id="variant">'+''.join(f'<option value="{j}">{v}'+(' · '+euro(option_prices[i][j]) if i in option_prices else '')+'</option>' for j,v in (reversed([*enumerate(opts)]) if i==9 else enumerate(opts)))+'</select></label>') if opts else ''
  if i==9:select+=waxpicks
  action='<div class="qty"><button aria-label="Restar unidad" id="less">−</button><span id="amount">1</span><button aria-label="Sumar unidad" id="more">+</button></div><button id="add" class="cta">Añadir a la cesta</button>' if p else ''
  related=''.join(a(ar(j),swatch(s)+s[1]) for j,s in enumerate(scents) if i in jars)
