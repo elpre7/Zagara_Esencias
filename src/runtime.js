@@ -6,8 +6,8 @@ const FREE=5000
 let basket=[],note='',gift='',added=null
 const price=l=>products[l.i].prices[l.j]??products[l.i].price
 const label=l=>[products[l.i].name,products[l.i].opts[l.j],l.s].filter(Boolean).join(' · ')
-const thumb=l=>l.i===2&&l.j===1?'/img/vela-nudo-menta-440.webp':l.i===9&&!l.j?'/img/wax-melts-figuras-440.webp':products[l.i].image
-const scentCount=(i,j)=>i===9?(j===1?4:1):0
+const thumb=l=>l.i===2&&l.j===1?'/img/vela-nudo-menta-440.webp':products[l.i].image
+const scentCount=i=>i===9?4:0
 function put(lines,i,j,s,n){
  const found=lines.find(l=>l.i===i&&l.j===j&&l.s===s)
  if((found?.n||0)+n>99)return false
@@ -16,7 +16,7 @@ function put(lines,i,j,s,n){
 }
 function valid(l){
  const p=products[l?.i],s=l?.s?String(l.s).split(' + '):[]
- return p?.price&&(p.opts.length?p.opts[l.j]:l.j===0)&&Number.isInteger(l.n)&&l.n>0&&l.n<=99&&s.length===scentCount(l.i,l.j)&&s.every(x=>waxScents.includes(x))
+ return p?.price&&(p.opts.length?p.opts[l.j]:l.j===0)&&Number.isInteger(l.n)&&l.n>0&&l.n<=99&&s.length===scentCount(l.i)&&s.every(x=>waxScents.includes(x))
 }
 function updateCount(){
  $('#count').textContent=basket.reduce((a,l)=>a+l.n,0)
@@ -143,13 +143,12 @@ if($('.product')){
   const j=products[i].opts.findIndex(v=>clean(v)===clean(chosen[1]))
   if(j>=0)$('#variant').value=String(j)
  }
- if($('#variant'))$('#variant').onchange=()=>{if(i===2||i===9)viewPhoto(i===9?1-option():option());update?.()}
+ if($('#variant'))$('#variant').onchange=()=>{if(i===2)viewPhoto(option());update?.()}
  if($('#add')){
- const picks=()=>[...document.querySelectorAll('.waxpick')].slice(0,scentCount(i,option()))
+ const picks=()=>[...document.querySelectorAll('.waxpick')]
  const wax=()=>picks().map(e=>e.value).join(' + ')
  update=()=>{
   const line={i,j:option()},have=basket.find(l=>l.i===i&&l.j===line.j&&l.s===wax())?.n||0
-  document.querySelectorAll('.waxpick').forEach((e,k)=>e.parentNode.hidden=k>=scentCount(i,line.j))
   qty=Math.min(99-have,Math.max(1,qty))
   $('#price').textContent=money(price(line));$('#amount').textContent=qty
   $('#add').textContent=qty?'Añadir a la cesta · '+money(qty*price(line)-(i===5?savings(amberCount()+qty)-savings(amberCount()):0)):'Máximo en la cesta'

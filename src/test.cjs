@@ -8,12 +8,12 @@ function open(id,code,search=''){
  const picks=['Lavanda','Sandía','Vainilla','Eucalipto'].map(value=>({value,parentNode:{}})),querySelectorAll=s=>id===9&&s==='.waxpick'?picks:[]
  vm.runInNewContext(fs.readFileSync('dist/shop.js','utf8')+'\n'+code,{assert,URL,URLSearchParams,localStorage:storage(local),document:{querySelector,querySelectorAll},window:{addEventListener(){},matchMedia:()=>({matches:true})},location:{search},fs,console})
 }
-open(0,`assert.equal(products.length,23);for(let p of products)assert(fs.existsSync('dist'+p.image)); $('#more').onclick();$('#add').onclick();assert(panel.innerHTML.includes('27,80'));results('ambar');assert($('#results').innerHTML.includes('>Ámbar'));results('brownie');assert($('#results').innerHTML.includes('Wax melts'))`)
+open(0,`assert.equal(products.length,23);for(let p of products)assert(fs.existsSync('dist'+p.image)); $('#more').onclick();$('#add').onclick();assert(panel.innerHTML.includes('27,80'));results('ambar');assert($('#results').innerHTML.includes('>Ámbar'));results('brownie');assert($('#results').innerHTML.includes('Caja Pétalos'))`)
 open(2,`$('#variant').value='1';$('#variant').onchange();$('#add').onclick();assert(panel.innerHTML.includes('Verde agua'));assert(panel.innerHTML.includes('33,70'))`)
-open(9,`$('#variant').value='1';$('#variant').onchange();$('#add').onclick();assert(panel.innerHTML.includes('43,60'));adjust(0,-2);assert(panel.innerHTML.includes('15,80'))`)
+open(9,`$('#add').onclick();assert(panel.innerHTML.includes('43,60'));adjust(0,-2);assert(panel.innerHTML.includes('15,80'))`)
 open(5,`$('#variant').value='2';$('#variant').onchange();$('#add').onclick();assert(panel.innerHTML.includes('22,70'));assert(panel.innerHTML.includes('Lavanda y vainilla'));console.log('Totals, options, storage, search OK')`)
 local={}
-for(const [id,v,total] of [[1,0,'4,90'],[6,0,'2,90'],[7,0,'7,90'],[8,0,'4,90'],[8,1,'7,90'],[9,1,'9,90']]){
+for(const [id,v,total] of [[1,0,'4,90'],[6,0,'2,90'],[7,0,'7,90'],[8,0,'4,90'],[8,1,'7,90'],[9,0,'9,90']]){
  local={}
  open(id,`if(${v}){$('#variant').value='${v}';$('#variant').onchange()}$('#add').onclick();assert(panel.innerHTML.includes('Subtotal sin envío <b>${total}'))`)
 }
@@ -44,8 +44,8 @@ for(const [slug,name] of data)for(const id of [3,4,5]){
 console.log('Discounts, search and fragrance routes OK')
 open(5,`assert(!shipping(5000).includes('🚚'));assert(shipping(5001).includes('🚚'))`)
 local={}
-open(9,`$('#add').onclick();assert(panel.innerHTML.includes('Bolsita de 22 g · Lavanda'));$('#variant').value='1';$('#variant').onchange();$('#add').onclick()
-assert(panel.innerHTML.includes('Lavanda + Sandía + Vainilla + Eucalipto'));assert.equal(basket.length,2);assert(panel.innerHTML.includes('11,90'))
+open(9,`$('#add').onclick();assert(panel.innerHTML.includes('Lavanda + Sandía + Vainilla + Eucalipto'));document.querySelectorAll('.waxpick')[0].value='Fresia';$('#add').onclick()
+assert(panel.innerHTML.includes('Fresia + Sandía'));assert.equal(basket.length,2);assert(panel.innerHTML.includes('19,80'))
 for(const [q,name] of [['vlea','Rosa de Azahar'],['quemadro','Casita Santorini'],['lavnada','Lavanda especiada'],['jardin de rozas','Jardín de Rosas']]){results(q);assert($('#results').innerHTML.includes(name),q)}
 results('zzzzzz');assert($('#results').innerHTML.includes('Sin coincidencias'))`)
 open(9,`assert.equal(basket.length,2);adjust(0,-1);assert.equal(basket.length,1);assert(progress(5000).includes('0,01'));assert(progress(5001).includes('Tienes'))`)

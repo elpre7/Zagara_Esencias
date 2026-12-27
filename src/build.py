@@ -54,11 +54,10 @@ def page(u,t,d,body,k='rose',trail=[],schema=None):
 def intro(t,d):return f'<div class="intro"><h1>{t}</h1><p>{d}</p></div>'
 def storycards(indices):
  return '<div class="stories">'+''.join(f'<a href="/diario/{posts[j][1]}/">{img(posts[j][2],"(max-width:800px) 90vw, 29vw")}<h3>{posts[j][0]}</h3></a>' for j in indices)+'</div>'
-# The pouch uses the first picker and the box uses the four.
 def waxpick(n):
  groups=[('Las fragancias de nuestras velas',[s[1] for s in scents])]+wax_scents
  start=wax_scents[n][1][0]
- return f'<label>Fragancia{" "+str(n+1) if n else ""}<select class="waxpick">'+''.join(f'<optgroup label="{g}">'+''.join(f'<option{" selected" if x==start else ""}>{esc(x,False)}</option>' for x in names)+'</optgroup>' for g,names in groups)+'</select></label>'
+ return f'<label>Fragancia{" "+str(n+1)}<select class="waxpick">'+''.join(f'<optgroup label="{g}">'+''.join(f'<option{" selected" if x==start else ""}>{esc(x,False)}</option>' for x in names)+'</optgroup>' for g,names in groups)+'</select></label>'
 waxpicks=''.join(map(waxpick,range(4)))
 def ar(i):return '/fragancias/'+scents[i][0]+'/'
 origin=(S/'origin.html').read_text()
@@ -79,8 +78,8 @@ for i,(name,slug,title,files,p,spec,d,q,answer) in enumerate(items):
  if len(keys)>1:
   gallery+='<div class="thumbs">'+''.join(f'''<button onclick="viewPhoto({j})" aria-label="{images[k][1]}" aria-pressed="{str(j==0).lower()}" data-src="{src(k)}-{images[k][4][-1]}.webp"><img alt="" width="62" height="65" src="{src(k)}-440.webp"></button>''' for j,k in enumerate(keys))+'</div>'
  opts=variants.get(i,[])
- typ='Formato' if i==9 else 'Tamaño' if i==8 else 'Color' if i==2 else 'Fragancia'
- select=(f'<label>{typ}<select id="variant">'+''.join(f'<option value="{j}">{v}'+(' · '+euro(option_prices[i][j]) if i in option_prices else '')+'</option>' for j,v in (reversed([*enumerate(opts)]) if i==9 else enumerate(opts)))+'</select></label>') if opts else ''
+ typ='Tamaño' if i==8 else 'Color' if i==2 else 'Fragancia'
+ select=(f'<label>{typ}<select id="variant">'+''.join(f'<option value="{j}">{v}'+(' · '+euro(option_prices[i][j]) if i in option_prices else '')+'</option>' for j,v in enumerate(opts))+'</select></label>') if opts else ''
  if i==9:select+=waxpicks
  action='<div class="qty"><button aria-label="Restar unidad" id="less">−</button><span id="amount">1</span><button aria-label="Sumar unidad" id="more">+</button></div><button id="add" class="cta">Añadir a la cesta</button>' if p else ''
  related=''.join(a(ar(j),swatch(s)+s[1]) for j,s in enumerate(scents) if i in jars)
