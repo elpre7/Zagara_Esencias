@@ -65,8 +65,8 @@ summaries=[
 'Ideas para una mesa navideña en verde y marfil con abetos de cera, velas de perlas y pequeños detalles para los invitados.',
 'Entra en el taller de Zagara y descubre el proceso de moldeado, enfriado y revisión de los pétalos y los nudos de cera.']
 
-items.append(('Scopri Zagara','scopri-zagara','Kit de seis aromas en wax melts',items[9][3],0,'6 muestras de 5 g · 30 g',
- 'Muy pronto podrás probar en casa los seis aromas de Zagara, uno a uno. Cada muestra de cera perfumada llevará un aroma distinto. Necesitas un quemador, que se vende aparte.',
+items.append(('Scopri Zagara','scopri-zagara','Kit de seis aromas en wax melts','E5B61CDB F9F6B318',0,'6 muestras de 5 g · 30 g',
+ 'Muy pronto podrás probar en casa seis de nuestras fragancias para wax melts, con una muestra de cada una. Necesitas un quemador, que se vende aparte.',
  '¿Cuándo estará disponible?','Lo estamos preparando. Escríbenos por WhatsApp si quieres que te avisemos.'))
 cats[2][3].append(10)
 burners=[
