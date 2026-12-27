@@ -231,7 +231,7 @@ main>.offers{margin-inline:5%}
 .pack .cta{margin-top:auto}
 .pack [role=status]:empty{display:none}
 .split>.pack{width:100%;background:var(--w)}
-.pack select,#gift,#panel label input{display:block;width:100%;font:1rem DM;color:inherit;padding:12px;background:var(--w);border:1px solid #999d90;margin:6px 0 18px}
+.pack select,#panel label input{display:block;width:100%;font:1rem DM;color:inherit;padding:12px;background:var(--w);border:1px solid #999d90;margin:6px 0 18px}
 .spec{font-size:.9rem;margin:5px 0;color:#505f52}
 .product p a,.product>div>a,.workshop a{text-decoration:underline;text-underline-offset:4px}
 .workshop{text-align:center;padding:5vw}

@@ -52,10 +52,10 @@ open(9,`assert.equal(basket.length,2);adjust(0,-1);assert.equal(basket.length,1)
 local={zagara6:JSON.stringify({b:[{i:9,j:0,s:'<img>',n:1}]})}
 open(9,`assert.equal(basket.length,0);console.log('Wax melt scents, typing slips and saved baskets OK')`)
 local={}
-open(1,`$('#add').onclick();gift='Envoltorio de regalo';who=['Ana & Luis','Vigo',' '];save();restore();cart();$('#order').onclick()
+open(1,`$('#add').onclick();who=['Ana & Luis','Vigo',' '];save();restore();cart();$('#order').onclick()
 const url=new URL($('#order').href);assert.equal(url.host+url.pathname,'wa.me/34614432264')
-const text=url.searchParams.get('text');for(const part of ['1 × Remolino de Seda','4,90','Nombre · Ana & Luis','Localidad · Vigo','Regalo · Envoltorio'])assert(text.includes(part),part)
-assert(!text.includes('Envío gratis'));assert(!text.includes('Fecha'));basket[0]={i:0,j:0,s:'',n:4};cart();$('#order').onclick();assert(new URL($('#order').href).searchParams.get('text').includes('Envío gratis'));console.log('WhatsApp order OK')`)
+const text=url.searchParams.get('text');for(const part of ['1 × Remolino de Seda','4,90','Nombre · Ana & Luis','Localidad · Vigo'])assert(text.includes(part),part)
+assert(!text.includes('Envío gratis'));assert(!text.includes('Regalo'));assert(!text.includes('Fecha'));basket[0]={i:0,j:0,s:'',n:4};cart();$('#order').onclick();assert(new URL($('#order').href).searchParams.get('text').includes('Envío gratis'));console.log('WhatsApp order OK')`)
 local={}
 open(7,`for(let k=0;k<12;k++)$('#more').onclick();$('#add').onclick();assert.equal(basket[0].n,10);assert(panel.innerHTML.includes(full))
 adjust(0,1);assert.equal(basket[0].n,10);assert(!put(basket,2,0,'',1));products[12].stock=null;assert(put(basket,12,0,'',1));update();assert($('#add').disabled)

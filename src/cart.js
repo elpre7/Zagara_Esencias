@@ -14,7 +14,7 @@ function adjust(k,n){
  added&&='changed'
  line.n+=Math.min(n,room(basket,line.i,line.n))
  if(line.n<1)basket.splice(k,1)
- if(!basket.length){gift='';who=['','',''];poured=0}
+ if(!basket.length){who=['','',''];poured=0}
  save();cart();dialog.scrollTop=y
  if(line.n>0)$(`[data-step="${k}${n>0?'+':'-'}"]`).focus({preventScroll:true})
 }
@@ -27,7 +27,7 @@ function suggestion(){
  return ['Explora los conjuntos de regalo','/regalos/']
 }
 function shipping(total){
- return total>FREE?'🚚 Envío gratis · Presentación por confirmar':'Envío según destino dentro de la península · Gratis en pedidos de más de 50 € tras descuentos. Presentación por confirmar.'
+ return total>FREE?'🚚 Envío gratis':'Envío según destino dentro de la península · Gratis en pedidos de más de 50 € tras descuentos.'
 }
 // Free shipping: one jar for every 10 €. The wax rises with the basket and a full jar lights up.
 let poured=0
@@ -47,11 +47,10 @@ function cart(){
  const discount=off?'Tre Essenze · −15 % en '+Math.floor(count/3)*3+' ámbar · −'+money(off):''
  const [hintText,url]=count%3?['Te falta'+(missing===1?' una ámbar':'n dos ámbar')+' para el 15 % en el trío',products[5].url]:suggestion()
  let rows=basket.map((l,k)=>`<div class="line${added===[l.i,l.j,l.s].join()?' new':''}"><img src="${thumb(l)}" alt=""><div>${label(l)}${products[l.i].note}<div class="qty"><button aria-label="Restar unidad" data-step="${k}-" onclick="adjust(${k},-1)">−</button>${l.n}<button aria-label="Sumar unidad" data-step="${k}+" onclick="adjust(${k},1)">+</button></div><button class="under" onclick="adjust(${k},-99)">Quitar</button></div><strong>${money(price(l)*l.n)}</strong></div>`).join('')
- show('<h2>Tu cesta</h2>'+(total?progress(total)+rows+(candles(basket)<MAX?'':'<p>'+full+'.</p>')+'<p>'+discount+'</p><a class="under" href="'+url+'">'+hintText+'</a>'+ `<div class="sum">Subtotal sin envío <b>${money(total)}</b></div><p>${shipping(total)}</p>${asks.map((q,k)=>`<label>${q}<input id="who${k}" maxlength="60"${k?'':' autocomplete="name"'}></label>`).join('')}<label>Solicitud de regalo<select id="gift"><option value="">Sin solicitud</option><option>Envoltorio de regalo</option><option>Envío al destinatario</option><option>Envoltorio y envío al destinatario</option></select></label><a class="cta" id="order" target="_blank" rel="noopener">Pedir por WhatsApp</a><button class="under" id="copy">Copiar resumen</button><div role="status" id="status"></div>`:'<p>Tu cesta está vacía.</p>')+'<button class="under" onclick="dialog.close();location.href=\'/#velas\'">Ver la colección</button>'+hint)
+ show('<h2>Tu cesta</h2>'+(total?progress(total)+rows+(candles(basket)<MAX?'':'<p>'+full+'.</p>')+'<p>'+discount+'</p><a class="under" href="'+url+'">'+hintText+'</a>'+ `<div class="sum">Subtotal sin envío <b>${money(total)}</b></div><p>${shipping(total)}</p>${asks.map((q,k)=>`<label>${q}<input id="who${k}" maxlength="60"${k?'':' autocomplete="name"'}></label>`).join('')}<a class="cta" id="order" target="_blank" rel="noopener">Pedir por WhatsApp</a><button class="under" id="copy">Copiar resumen</button><div role="status" id="status"></div>`:'<p>Tu cesta está vacía.</p>')+'<button class="under" onclick="dialog.close();location.href=\'/#velas\'">Ver la colección</button>'+hint)
  if(!total)return
- $('#gift').value=gift;$('#gift').onchange=e=>{gift=e.target.value;save()}
  asks.forEach((q,k)=>{$('#who'+k).value=who[k];$('#who'+k).oninput=e=>{who[k]=e.target.value;save()}})
- const summary=()=>['Hola, me gustaría hacer este pedido:',...basket.map(l=>l.n+' × '+label(l)+' · '+money(l.n*price(l))),discount,'Subtotal sin envío · '+money(total),total>FREE&&'Envío gratis',...['Nombre','Localidad','Fecha'].map((q,k)=>who[k].trim()&&q+' · '+who[k].trim()),gift&&'Regalo · '+gift].filter(Boolean).join('\n')
+ const summary=()=>['Hola, me gustaría hacer este pedido:',...basket.map(l=>l.n+' × '+label(l)+' · '+money(l.n*price(l))),discount,'Subtotal sin envío · '+money(total),total>FREE&&'Envío gratis',...['Nombre','Localidad','Fecha'].map((q,k)=>who[k].trim()&&q+' · '+who[k].trim())].filter(Boolean).join('\n')
  $('#order').onclick=()=>{$('#order').href='https://wa.me/34614432264?text='+encodeURIComponent(summary())}
  $('#order').href='https://wa.me/34614432264'
  $('#copy').onclick=async()=>{const s=summary()

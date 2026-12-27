@@ -30,7 +30,7 @@ def stockline(i):
 def a(url,title):return f'<a href="{url}">{title}</a>'
 def pc(i):return items[i][3].split()[0]
 def packphotos(ids):return '<div class="packphotos">'+''.join(img(pc(i),'(max-width:800px) 45vw, 20vw') for i in ids)+'</div>'
-giftsection='<section class="collection"><h2>Un regalo para cada ocasión</h2><p>Elige un conjunto y añádelo a la cesta. Los importes corresponden a las velas. Presentación y envío por confirmar.</p><div class="offers">'+''.join(pack(*g,packphotos(g[2])) for g in gifts)+'</div></section>'
+giftsection='<section class="collection"><h2>Un regalo para cada ocasión</h2><p>Elige un conjunto y añádelo a la cesta. Los precios no incluyen el envío.</p><div class="offers">'+''.join(pack(*g,packphotos(g[2])) for g in gifts)+'</div></section>'
 def second(i):
  keys=items[i][3].split()
  return f'<img class="second" src="{src(keys[1])}-440.webp" width="{images[keys[1]][2]}" height="{images[keys[1]][3]}" alt="" loading="lazy">' if len(keys)>1 else ''
