@@ -10,12 +10,12 @@ function addPack(form){
  basket=next;added='pack';save();cart()
 }
 function adjust(k,n){
- const y=dialog.scrollTop,line=basket[k]
+ const y=panel.scrollTop,line=basket[k]
  added&&='changed'
  line.n+=Math.min(n,room(basket,line.i,line.n))
  if(line.n<1)basket.splice(k,1)
  if(!basket.length){who=['','',''];poured=0}
- save();cart();dialog.scrollTop=y
+ save();cart();panel.scrollTop=y
  if(line.n>0)$(`[data-step="${k}${n>0?'+':'-'}"]`).focus({preventScroll:true})
 }
 function suggestion(){
@@ -23,11 +23,11 @@ function suggestion(){
  const burner=basket.some(l=>l.i>=11)
  if(burner&&!contains(9))return ['Añadir ceras para el quemador','/wax-melts/']
  if(!burner&&contains(9))return ['¿Necesitas un quemador?','/quemadores/']
- if(contains(0)&&!contains(2))return ['Combina las rosas con un nudo · 5,90 €',products[2].url]
+ if(contains(0)&&!contains(2))return ['Combina las rosas con un nudo, 5,90 €',products[2].url]
  return ['Explora los conjuntos de regalo','/regalos/']
 }
 function shipping(total){
- return total>FREE?'🚚 Envío gratis':'Envío según destino dentro de la península · Gratis en pedidos de más de 50 € tras descuentos.'
+ return total>FREE?'🚚 Envío gratis':'Envío según destino dentro de la península. Gratis en pedidos de más de 50 € tras descuentos.'
 }
 // Free shipping: one jar for every 10 €. The wax rises with the basket and a full jar lights up.
 let poured=0
@@ -46,16 +46,19 @@ function cart(){
  total-=off
  const discount=off?'Tre Essenze · −15 % en '+Math.floor(count/3)*3+' ámbar · −'+money(off):''
  const [hintText,url]=count%3&&count+missing<=MAX?['Te falta'+(missing===1?' una ámbar':'n dos ámbar')+' para el 15 % en el trío',products[5].url]:suggestion()
- let rows=basket.map((l,k)=>{
-  const top=!room(basket,l.i,l.n)
-  return `<div class="line${added===[l.i,l.j,l.s].join()?' new':''}"><img src="${thumb(l)}" alt=""><div>${label(l)}${products[l.i].note}<div class="qty"><button aria-label="Restar unidad" data-step="${k}-" onclick="adjust(${k},-1)">−</button>${l.n}<button aria-label="Sumar unidad" aria-disabled="${top}" data-step="${k}+" onclick="adjust(${k},1)">+</button></div>${top&&l.i<9?'<p class="hint">'+full+'</p>':''}<button class="under" onclick="adjust(${k},-99)">Quitar</button></div><strong>${money(price(l)*l.n)}</strong></div>`
+ const rows=basket.map((l,k)=>{
+  const p=products[l.i],top=!room(basket,l.i,l.n)
+  return `<div class="line${added===[l.i,l.j,l.s].join()?' new':''}">${medal(l.i,l.j)}<div><b>${p.name}</b><span>${p.opts[l.j]||l.s}</span>${p.note}<div class="qty"><button aria-label="Restar unidad" data-step="${k}-" onclick="adjust(${k},-1)">−</button><span>${l.n}</span><button aria-label="Sumar unidad" aria-disabled="${top}" data-step="${k}+" onclick="adjust(${k},1)">+</button></div>${top&&l.i<9?'<p class="hint">'+full+'</p>':''}</div><div><strong>${money(price(l)*l.n)}</strong><button class="remove" onclick="adjust(${k},-99)">Quitar</button></div></div>`
  }).join('')
- show('<h2>Tu cesta</h2>'+(total?progress(total)+rows+'<p>'+discount+'</p><a class="under" href="'+url+'">'+hintText+'</a>'+ `<div class="sum">Subtotal sin envío <b>${money(total)}</b></div><p>${shipping(total)}</p>${asks.map((q,k)=>`<label>${q}<input id="who${k}" maxlength="60"${k?'':' autocomplete="name"'}></label>`).join('')}<a class="cta" id="order" target="_blank" rel="noopener">Pedir por WhatsApp</a><button class="under" id="copy">Copiar resumen</button><div role="status" id="status"></div>`:'<p>Tu cesta está vacía.</p>')+'<button class="under" onclick="dialog.close();location.href=\'/#velas\'">Ver la colección</button>'+hint)
- if(!total)return
+ if(!total){show('<h2>Tu cesta</h2><p>Tu cesta está vacía.</p><button class="cta" onclick="dialog.close();location.href=\'/#velas\'">Ver la colección</button>');return}
+ show(`<h2>Tu cesta</h2>${progress(total)}${rows}${discount?`<p class="saving">${discount}</p>`:''}<a href="${url}">${hintText}</a>
+<div class="asks">${asks.map((q,k)=>`<label>${q}<input id="who${k}" maxlength="60"${k?'':' autocomplete="name"'}></label>`).join('')}</div>
+<p>${shipping(total)}</p><p class="hint">Sin pago en la web. Confirmamos tu pedido por WhatsApp.</p><button class="link" id="copy">Copiar resumen</button><div role="status" id="status"></div>
+<div class="pay"><p>Subtotal sin envío <b>${money(total)}</b></p><a class="cta" id="order" target="_blank" rel="noopener">Pedir por WhatsApp</a></div>`)
  asks.forEach((q,k)=>{$('#who'+k).value=who[k];$('#who'+k).oninput=e=>{who[k]=e.target.value;save()}})
  const summary=()=>['Hola, me gustaría hacer este pedido:',...basket.map(l=>l.n+' × '+label(l)+' · '+money(l.n*price(l))),discount,'Subtotal sin envío · '+money(total),total>FREE&&'Envío gratis',...['Nombre','Localidad','Fecha'].map((q,k)=>who[k].trim()&&q+' · '+who[k].trim())].filter(Boolean).join('\n')
  $('#order').onclick=()=>{$('#order').href='https://wa.me/34614432264?text='+encodeURIComponent(summary())}
  $('#order').href='https://wa.me/34614432264'
  $('#copy').onclick=async()=>{const s=summary()
- try{await navigator.clipboard.writeText(s);$('#status').textContent='Resumen copiado. Todavía no se ha enviado.';$('#status').innerHTML+='<p><a class="under" href="https://www.instagram.com/zagara_esencias/">Abrir Instagram para pegar el resumen</a></p>'}catch{let t=document.createElement('textarea');t.value=s;t.readOnly=true;$('#status').replaceChildren(t);t.select()}}
+ try{await navigator.clipboard.writeText(s);$('#status').textContent='Resumen copiado. Todavía no se ha enviado.';$('#status').innerHTML+='<p><a href="https://www.instagram.com/zagara_esencias/">Abrir Instagram para pegar el resumen</a></p>'}catch{let t=document.createElement('textarea');t.value=s;t.readOnly=true;$('#status').replaceChildren(t);t.select()}}
 }

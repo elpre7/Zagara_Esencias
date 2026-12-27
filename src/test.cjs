@@ -2,20 +2,20 @@ const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('nod
 let local={}
 const storage=a=>({setItem:(k,v)=>a[k]=v,getItem:k=>a[k]})
 function open(id,code,search=''){
- const els={},sel=s=>els[s]??={children:[],dataset:{id:String(id)},value:'0',showModal(){this.open=true},focus(){},addEventListener(){},setAttribute(){},removeAttribute(){}}
+ const els={},sel=s=>els[s]??={children:[],dataset:{id:String(id)},value:'0',src:'',srcset:'',elements:{v:{value:'0'}},showModal(){this.open=true},focus(){},addEventListener(){},setAttribute(){},removeAttribute(){}}
  sel('.thumbs').children=[0,1,2].map(n=>({dataset:{src:n},setAttribute(){},getAttribute(){return 'photo'}}))
  sel('#panel').textContent='';let querySelector=s=>s==='.hero'||s==='#pause'?null:sel(s)
  const picks=['Lavanda','Sandía','Vainilla','Eucalipto'].map(value=>({value,parentNode:{}})),querySelectorAll=s=>id===9&&s==='.waxpick'?picks:[]
  vm.runInNewContext(fs.readFileSync('dist/shop.js','utf8')+'\n'+code,{assert,URL,URLSearchParams,localStorage:storage(local),document:{querySelector,querySelectorAll},window:{addEventListener(){},matchMedia:()=>({matches:true})},location:{search},fs,console})
 }
-open(0,`assert.equal(products.length,23);for(let p of products)assert(fs.existsSync('dist'+p.image)); $('#more').onclick();$('#add').onclick();assert(panel.innerHTML.includes('27,80'));results('ambar');assert($('#results').innerHTML.includes('>Ámbar'));results('brownie');assert($('#results').innerHTML.includes('Caja Pétalos'))`)
-open(2,`$('#variant').value='1';$('#variant').onchange();$('#add').onclick();assert(panel.innerHTML.includes('Verde agua'));assert(panel.innerHTML.includes('33,70'))`)
+open(0,`assert.equal(products.length,23);for(let p of products)for(let [paper,,,photo] of p.looks)assert(fs.existsSync('dist'+photo)&&fs.existsSync('dist'+sheet(paper)),p.name); $('#more').onclick();$('#add').onclick();assert(panel.innerHTML.includes('27,80'));results('ambar');assert($('#results').innerHTML.includes('>Ámbar'));results('brownie');assert($('#results').innerHTML.includes('Caja Pétalos'))`)
+open(2,`$('.buy').elements.v.value='1';$('.buy').onchange();$('#add').onclick();assert(panel.innerHTML.includes('Verde agua'));assert(panel.innerHTML.includes('33,70'))`)
 open(9,`$('#add').onclick();assert(panel.innerHTML.includes('43,60'));adjust(0,-2);assert(panel.innerHTML.includes('15,80'))`)
-open(5,`$('#variant').value='2';$('#variant').onchange();$('#add').onclick();assert(panel.innerHTML.includes('22,70'));assert(panel.innerHTML.includes('Lavanda y vainilla'));console.log('Totals, options, storage, search OK')`)
+open(5,`$('.buy').elements.v.value='2';$('.buy').onchange();$('#add').onclick();assert(panel.innerHTML.includes('22,70'));assert(panel.innerHTML.includes('Lavanda y vainilla'));console.log('Totals, options, storage, search OK')`)
 local={}
 for(const [id,v,total] of [[1,0,'4,90'],[6,0,'2,90'],[7,0,'7,90'],[8,0,'4,90'],[8,1,'7,90'],[9,0,'9,90']]){
  local={}
- open(id,`if(${v}){$('#variant').value='${v}';$('#variant').onchange()}$('#add').onclick();assert(panel.innerHTML.includes('Subtotal sin envío <b>${total}'))`)
+ open(id,`if(${v}){$('.buy').elements.v.value='${v}';$('.buy').onchange()}$('#add').onclick();assert(panel.innerHTML.includes('Subtotal sin envío <b>${total}'))`)
 }
 local={}
 open(5,`
@@ -68,11 +68,10 @@ local={}
 open(5,`const status={},form={querySelectorAll:()=>[0,1,2].map(value=>({dataset:{item:5},value})),querySelector:()=>status}
 basket=[{i:5,j:0,s:'',n:8}];addPack(form);assert(status.textContent.startsWith(full));assert.equal(amberCount(),8)
 cart();assert(panel.innerHTML.includes('para el 15 %'));basket[0].n=7;addPack(form);assert.equal(amberCount(),10);assert(!panel.innerHTML.includes('para el 15 %'));console.log('Ten of each candle OK')`)
-open(2,`const photo={src:'/img/vela-nudo-crema-820.webp',srcset:[440,820,1152].map(w=>'/img/vela-nudo-crema-'+w+'.webp '+w+'w').join(', ')}
-const select={value:'1',selectedOptions:[{text:'Verde agua'}],form:{querySelector:()=>photo}}
-knotPhoto(select);assert(!/crema/.test(photo.src+photo.srcset));assert.equal(photo.alt,'Nudo Eterno · Verde agua')
+open(2,`const photo={src:'/img/vela-nudo-crema-recorte-486.webp',srcset:[292,486,695].map(w=>'/img/vela-nudo-crema-recorte-'+w+'.webp '+w+'w').join(', ')}
+knotPhoto(photo,1,'Verde agua');assert(!/crema/.test(photo.src+photo.srcset));assert.equal(photo.alt,'Nudo Eterno · Verde agua')
 for(const url of (photo.src+' '+photo.srcset).match(/\\/img\\S+/g))assert(fs.existsSync('dist'+url),url)
-select.value='0';knotPhoto(select);assert(!/menta/.test(photo.src+photo.srcset));console.log('Knot photo follows its colour OK')`)
+knotPhoto(photo,0,'Crema');assert(!/menta/.test(photo.src+photo.srcset));console.log('Knot photo follows its colour OK')`)
 local={}
 open(12,`products.forEach((p,i)=>{
  if(p.stock==null)return

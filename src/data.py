@@ -21,13 +21,13 @@ cats=[
 ('regalos','Velas artesanales para regalar','Si desconoces sus aromas favoritos, escoge una vela sin perfume. Si conoces sus gustos, combina un recipiente con una fragancia.',[4,0,2,5,9,7,3]),
 ('navidad','Velas de Navidad para la mesa','Alterna espirales y abetos plisados o combina el marfil de las perlas con una pieza verde. Para la cena, descubre también la selección sin aroma.',[8,1,6,2]),
 ('bodas-y-eventos','Velas para bodas y celebraciones','¿Un detalle por invitado o una composición por mesa? Para consultar una propuesta indica la fecha, la cantidad, el destino y el color. Confirma los plazos antes de reservar.',[2,0,3,6])]
-# slug, name, family, description, two colours for its swatch
-scents=[('bruma-de-vainilla','Bruma de vainilla','Floral','La suavidad floral de la fresia se une a la calidez de la vainilla, con el toque elegante de Alpine Glam.','#e3a9b7,#f3dfb0'),
-('rocio-silvestre','Rocío silvestre','Verde','La frescura del lino blanco se combina con el aroma natural de la hierba recién cortada. Como tender las sábanas al sol en el campo.','#7fae7c,#e6efe2'),
-('lavanda-y-vainilla','Lavanda y vainilla','Suave','La lavanda aporta la nota herbal y la vainilla redondea el conjunto. Una combinación para quienes prefieren una flor con fondo dulce.','#9c8bc8,#f3dfb0'),
-('canela-naranja-vainilla','Canela, naranja y vainilla','Especiado','La piel de naranja recién cortada se mezcla con la canela. La vainilla deja un fondo dulce, como el de una cocina en invierno.','#e58a2e,#8a4a25'),
-('lavanda-especiada','Lavanda especiada','Herbal','La delicadeza de la lavanda se une a la calidez de las especias, con un sutil toque de naranja. Compárala con la versión de vainilla si dudas entre las dos.','#8271b8,#cf7a3c'),
-('cabana-en-el-bosque','Cabaña en el bosque','Amaderado','Suave y delicada. Las naranjas y las especias se combinan con cedarwood, jazmín y sándalo.','#35573d,#b98550')]
+# slug, name, family, description
+scents=[('bruma-de-vainilla','Bruma de vainilla','Floral','La suavidad floral de la fresia se une a la calidez de la vainilla, con el toque elegante de Alpine Glam.'),
+('rocio-silvestre','Rocío silvestre','Verde','La frescura del lino blanco se combina con el aroma natural de la hierba recién cortada. Como tender las sábanas al sol en el campo.'),
+('lavanda-y-vainilla','Lavanda y vainilla','Suave','La lavanda aporta la nota herbal y la vainilla redondea el conjunto. Una combinación para quienes prefieren una flor con fondo dulce.'),
+('canela-naranja-vainilla','Canela, naranja y vainilla','Especiado','La piel de naranja recién cortada se mezcla con la canela. La vainilla deja un fondo dulce, como el de una cocina en invierno.'),
+('lavanda-especiada','Lavanda especiada','Herbal','La delicadeza de la lavanda se une a la calidez de las especias, con un sutil toque de naranja. Compárala con la versión de vainilla si dudas entre las dos.'),
+('cabana-en-el-bosque','Cabaña en el bosque','Amaderado','Suave y delicada. Las naranjas y las especias se combinan con cedarwood, jazmín y sándalo.')]
 # Single fragrances for wax melts. The six above are available too.
 wax_scents=[('Florales',['Lavanda','Fresia','Orquídea','Flor de tiaré','Talco floral','Jazmín y sándalo']),
 ('Frutales',['Frutos del bosque','Black Cherry','Fresa ácida','Sandía','Melon Fresh','Higo y sándalo']),
@@ -97,6 +97,11 @@ for name,slug,p,d in burners:
 # Units left, by slug. Products that are not here have no limit. To restock, delete the entry.
 stock={'santorini':0,'blanco':0,'abejas-flores':0,'polo-norte':1,'buzon-cupido':1,'taza-cafe':1,'corazon':1,'calabaza-floral':2,'libros-pastel':3}
 cats.append(('quemadores','Quemadores para wax melts','De una casita de cúpula azul a un tarro de mermelada. Elige un quemador y combínalo con tus aromas favoritos. Las ceras se venden aparte.',list(range(11,len(items)))))
+# Paper and cut-out photo of each product, with its width as a percentage of the paper and how much it moves up or down.
+looks=[('rosa','rosa',56,0),('remolino','remolino',45,0),('nudo','nudo',48,-5),('esencia','esencia',49,0),('joyero','joyero',82,0),('ambar','ambar',49,0),('perlas','perlas',80,0),('jardin','jardin',48,-2),('abeto','abeto',62,0),('caja','caja',61,0),('scopri','ceras',58,0)]
+looks+=[(b[1],'quemador-'+b[1],68,-11.4) for b in burners]
+# Colour of the wax in each option of the knot
+swatches=['#f1dfb0','#6cbfa8']
 gifts=[
  ('Piccolo Pensiero','Un detalle de agradecimiento',[3]),
  ('Dolce Momento','Para estrenar casa con dos aromas',[3,5]),
