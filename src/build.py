@@ -22,10 +22,11 @@ def cat(i):return '/'+cats[i][0]+'/'
 def euro(p):return ('%.2f €'%(p/100)).replace('.',',')
 def cost(i):return ('Desde ' if items[i][4]==min(option_prices.get(i,[0])) else '')+euro(items[i][4]) if items[i][4] else 'Próximamente'
 def left(i):return stock.get(items[i][1])
-def stocknote(i):
+# One lit flame for every unit left, an unlit one when there are none.
+def stockline(i):
  n=left(i)
- return '' if n is None else 'Agotado temporalmente' if n==0 else 'Solo queda 1' if n==1 else f'Solo quedan {n}'
-def stockline(i):return f'<p class="stock">{stocknote(i)}</p>' if stocknote(i) else ''
+ if n is None:return ''
+ return f'<p class="stock{"" if n else " none"}">'+'<i></i>'*(n or 1)+('Agotado temporalmente' if n==0 else 'Solo queda 1' if n==1 else f'Solo quedan {n}')+'</p>'
 def a(url,title):return f'<a href="{url}">{title}</a>'
 def pc(i):return items[i][3].split()[0]
 def packphotos(ids):return '<div class="packphotos">'+''.join(img(pc(i),'(max-width:800px) 45vw, 20vw') for i in ids)+'</div>'
@@ -34,7 +35,7 @@ def second(i):
  keys=items[i][3].split()
  return f'<img class="second" src="{src(keys[1])}-440.webp" width="{images[keys[1]][2]}" height="{images[keys[1]][3]}" alt="" loading="lazy">' if len(keys)>1 else ''
 def cards(ids,suffix=""):
- return '<div class="grid">'+''.join(f'<a href="{path(i)}{suffix}" class="tile{" out" if left(i)==0 else ""}"><div class="frame">{img(pc(i))}{second(i)}<span aria-hidden="true">→</span></div><h3>{items[i][0]}</h3><div class="spec">{items[i][5]}</div>{cost(i)}{stockline(i)}</a>' for i in ids)+'</div>'
+ return '<div class="grid">'+''.join(f'<a href="{path(i)}{suffix}" class="tile{" out" if left(i)==0 else ""}"><div class="frame">{img(pc(i))}{second(i)}{stockline(i)}<span aria-hidden="true">→</span></div><h3>{items[i][0]}</h3><div class="spec">{items[i][5]}</div>{cost(i)}</a>' for i in ids)+'</div>'
 def rec(ids,title='También te puede gustar',suffix=''):return f'<section class="collection"><h2>{title}</h2>{cards(ids,suffix)}</section>'
 def taglinks(ids):return '<div class="tags">'+''.join(a(cat(i),cats[i][1]) for i in ids)+'</div>'
 ig='https://www.instagram.com/zagara_esencias/'
@@ -123,7 +124,7 @@ page('/tre-essenze/','Tre Essenze · Trío de velas ámbar','Combina tres velas 
 page('/404.html','Página no encontrada','Esta página ya no existe. Vuelve a la colección de Zagara.',intro('Esta vela se ha apagado','No encontramos la página que buscas. Puedes volver al inicio o mirar la selección del taller.')+rec([0,5,2,3],'Selección del taller'))
 (D/'robots.txt').write_text('User-agent: *\nDisallow: /\n')
 (D/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('<url><loc>'+base+u+'</loc></url>\n' for u in pages)+'</urlset>')
-jsdata=[dict(name=t[0],url=path(i),price=t[4],image=src(pc(i))+'-440.webp',label=cost(i)+(' · '+stocknote(i) if stocknote(i) else ''),stock=left(i),note=stocknote(i),opts=variants.get(i,[]),prices=option_prices.get(i,[]),terms=' '.join([keywords(i),t[0],t[2],t[5],*variants.get(i,[])])) for i,t in enumerate(items)]
+jsdata=[dict(name=t[0],url=path(i),price=t[4],image=src(pc(i))+'-440.webp',label=cost(i),stock=left(i),note=stockline(i),opts=variants.get(i,[]),prices=option_prices.get(i,[]),terms=' '.join([keywords(i),t[0],t[2],t[5],*variants.get(i,[])])) for i,t in enumerate(items)]
 cart=(S/'cart.js').read_text()
 (D/'shop.js').write_text('const products='+dumps(jsdata)+',scents='+dumps(scents)+',waxScents='+dumps([s[1] for s in scents]+[n for _,names in wax_scents for n in names])+';\n'+(S/'runtime.js').read_text()+'\n'+cart)
 (D/'style.css').write_bytes((S/'style.css').read_bytes())

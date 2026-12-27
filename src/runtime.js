@@ -93,7 +93,7 @@ function matches(query){
   const found=(exact?[exact]:scents).filter(s=>p.opts.includes(s[1])&&notes.every(w=>clean(s[1]).includes(w)))
   if(notes.length&&p.opts.includes(scents[0][1])&&!found.length)return
   const suffix=notes.length&&found.length===1?'?aroma='+found[0][0]:''
-  html+='<a href="'+p.url+suffix+'" class="line"><img src="'+p.image+'" alt="">'+p.name+' · '+p.label+'</a>'
+  html+='<a href="'+p.url+suffix+'" class="line"><img src="'+p.image+'" alt=""><div>'+p.name+' · '+p.label+p.note+'</div></a>'
  })
  return html
 }
