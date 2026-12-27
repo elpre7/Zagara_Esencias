@@ -68,7 +68,7 @@ body:has(dialog[open]){overflow:hidden}
 .qty{gap:12px}
 .qty button{border:1px solid #b5baad;width:40px;height:40px;text-align:center}
 .line{width:100%;border-bottom:1px solid #c7c8bb;padding:18px 0;gap:16px}
-.line img{width:24%;aspect-ratio:4/5;object-fit:cover}
+.line img{flex:none;width:24%;aspect-ratio:4/5;object-fit:cover}
 .line .under{margin-top:8px}
 .line .qty{margin-top:10px}
 input,textarea{width:100%;padding:12px;border:1px solid #aaa;background:transparent;color:inherit;margin:10px 0}
@@ -98,7 +98,7 @@ h1{font-size:56px;margin:12px 0 20px}
 .split>div{padding:44px 6%;width:100%}
 .split img,.split video{height:auto;max-height:370px}
 footer{flex-direction:column;gap:12px}
-.line{flex-wrap:wrap}
+div.line{flex-wrap:wrap}
 .line strong{margin-left:0}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}
@@ -150,7 +150,10 @@ main>.tags{padding:0 5%}
 .product .cta{margin-top:16px;width:100%}
 .product .hint{margin:16px 0 7px}
 .product .under{display:inline-block;margin-bottom:26px}
-.product #price+a{display:block;width:fit-content;margin-bottom:22px}
+.stock{margin:0;color:#8e5828;font-size:.95rem}
+.product .stock{margin:-8px 0 20px}
+.out .frame img{opacity:.5}
+.product :is(#price,.stock)+a{display:block;width:fit-content;margin-bottom:22px}
 details{border-top:1px solid #cacbbf;padding:15px 0}
 summary{cursor:pointer}
 .scentlist,.stories{display:grid;grid-template-columns:repeat(3,1fr);gap:38px 3vw}
@@ -280,7 +283,7 @@ progress::-moz-progress-bar{background:#8e5828}
  @keyframes rise{from{opacity:0;transform:translateY(28px)}}
 }}
 @media(max-width:800px){
- header>nav a[href="/#origen"]{display:none}
+ header>nav a[href$="/#origen"]{display:none}
  header{transition:clip-path .25s;clip-path:inset(0)}
  .scrolled header{clip-path:inset(0 0 49px)}
  #cover:after{background:linear-gradient(transparent 12%,#07170999 42%,#071709ee)}

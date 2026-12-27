@@ -5,7 +5,7 @@ const FREE=5000
 // Products 0 to 8 are candles. Wax melts and burners only have the 99 per line limit.
 const MAX=10,full='Máximo 10 velas por pedido'
 const candles=lines=>lines.reduce((sum,l)=>sum+(l.i<9?l.n:0),0)
-const room=(lines,i,n)=>i<9?MAX-candles(lines):99-n
+const room=(lines,i,n)=>Math.min((products[i].stock??99)-n,i<9?MAX-candles(lines):99)
 // Basket line: i product, j option, s wax melt scents, n units.
 let basket=[],note='',gift='',who=['','',''],added=null
 const price=l=>products[l.i].prices[l.j]??products[l.i].price
@@ -29,8 +29,8 @@ function restore(){
  try{
   const v=JSON.parse(localStorage.getItem('zagara6'))
   if(Array.isArray(v?.b)&&v.b.every(valid)){
-   let left=MAX
-   basket=v.b.map(l=>{if(l.i<9){l.n=Math.min(l.n,left);left-=l.n}return l}).filter(l=>l.n)
+   basket=[]
+   for(const l of v.b){l.n=Math.min(l.n,room(basket,l.i,0));if(l.n)basket.push(l)}
    gift=String(v.g||"")
    note=String(v.n||'').slice(0,200)
    who=who.map((_,k)=>String(v.w?.[k]||'').slice(0,60))

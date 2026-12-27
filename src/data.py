@@ -94,6 +94,8 @@ for name,slug,p,d in burners:
  items.append((name,slug,'Quemador para wax melts · '+name,'quemador-'+slug,p,'Quemador para cera aromática',
   d+'. Las ceras se eligen aparte. Consulta las medidas antes de elegirlo.',
   '¿Qué incluye?','El precio corresponde al quemador. Las ceras y los accesorios de la fotografía no están incluidos. Sigue las instrucciones del fabricante para este modelo.'))
+# Units left, by slug. Products that are not here have no limit. To restock, delete the entry.
+stock={'santorini':0,'blanco':0,'abejas-flores':0,'corazon':1}
 cats.append(('quemadores','Quemadores para wax melts','De una casita de cúpula azul a un tarro de mermelada. Elige un quemador y combínalo con tus aromas favoritos. Las ceras se venden aparte.',list(range(11,len(items)))))
 gifts=[
  ('Piccolo Pensiero','Un detalle de agradecimiento',[3]),

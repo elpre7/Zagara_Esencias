@@ -21,6 +21,11 @@ def path(i):return ('/wax-melts/' if i in (9,10) else '/quemadores/' if i>=11 el
 def cat(i):return '/'+cats[i][0]+'/'
 def euro(p):return ('%.2f €'%(p/100)).replace('.',',')
 def cost(i):return ('Desde ' if items[i][4]==min(option_prices.get(i,[0])) else '')+euro(items[i][4]) if items[i][4] else 'Próximamente'
+def left(i):return stock.get(items[i][1])
+def stocknote(i):
+ n=left(i)
+ return '' if n is None else 'Agotado temporalmente' if n==0 else 'Solo queda 1' if n==1 else f'Solo quedan {n}'
+def stockline(i):return f'<p class="stock">{stocknote(i)}</p>' if stocknote(i) else ''
 def a(url,title):return f'<a href="{url}">{title}</a>'
 def pc(i):return items[i][3].split()[0]
 def packphotos(ids):return '<div class="packphotos">'+''.join(img(pc(i),'(max-width:800px) 45vw, 20vw') for i in ids)+'</div>'
@@ -29,7 +34,7 @@ def second(i):
  keys=items[i][3].split()
  return f'<img class="second" src="{src(keys[1])}-440.webp" width="{images[keys[1]][2]}" height="{images[keys[1]][3]}" alt="" loading="lazy">' if len(keys)>1 else ''
 def cards(ids,suffix=""):
- return '<div class="grid">'+''.join(f'<a href="{path(i)}{suffix}" class="tile"><div class="frame">{img(pc(i))}{second(i)}<span aria-hidden="true">→</span></div><h3>{items[i][0]}</h3><div class="spec">{items[i][5]}</div>{cost(i)}</a>' for i in ids)+'</div>'
+ return '<div class="grid">'+''.join(f'<a href="{path(i)}{suffix}" class="tile{" out" if left(i)==0 else ""}"><div class="frame">{img(pc(i))}{second(i)}<span aria-hidden="true">→</span></div><h3>{items[i][0]}</h3><div class="spec">{items[i][5]}</div>{cost(i)}{stockline(i)}</a>' for i in ids)+'</div>'
 def rec(ids,title='También te puede gustar',suffix=''):return f'<section class="collection"><h2>{title}</h2>{cards(ids,suffix)}</section>'
 def taglinks(ids):return '<div class="tags">'+''.join(a(cat(i),cats[i][1]) for i in ids)+'</div>'
 ig='https://www.instagram.com/zagara_esencias/'
@@ -71,7 +76,7 @@ page('/','Velas artesanales, aromáticas y decorativas','Velas artesanales, figu
 for j,(slug,title,d,ids) in enumerate(cats):
  u=cat(j)
  post=[9,2,0,3,6,10,7,0][j]
- body=intro(title,d)+(giftsection if j==4 else promos if j in [1,2] else "")+'<section class="collection block">'+cards(ids)+f'<p class="hint">Sin pago en la web · Confirmamos tu pedido por WhatsApp</p><h2>Para seguir explorando</h2>'+a('/diario/'+posts[post][1]+'/',posts[post][0])+taglinks([i for i in range(8) if i!=j])+'</section>'
+ body=intro(title,d)+(giftsection if j==4 else promos if j in [1,2] else "")+'<section class="collection block">'+cards(sorted(ids,key=lambda i:left(i)==0))+f'<p class="hint">Sin pago en la web · Confirmamos tu pedido por WhatsApp</p><h2>Para seguir explorando</h2>'+a('/diario/'+posts[post][1]+'/',posts[post][0])+taglinks([i for i in range(8) if i!=j])+'</section>'
  if j==7:body+=rec([9,10],'Elige la cera')
  page(u,title,d,body,pc(ids[0]),[(u,title)],{'@type':'ItemList','itemListElement':[{'@type':'ListItem','position':n+1,'url':base+path(i),'name':items[i][0]} for n,i in enumerate(ids)]})
 for i,(name,slug,title,files,p,spec,d,q,answer) in enumerate(items):
@@ -83,7 +88,7 @@ for i,(name,slug,title,files,p,spec,d,q,answer) in enumerate(items):
  typ='Tamaño' if i==8 else 'Color' if i==2 else 'Fragancia'
  select=(f'<label>{typ}<select id="variant">'+''.join(f'<option value="{j}">{v}'+(' · '+euro(option_prices[i][j]) if i in option_prices else '')+'</option>' for j,v in enumerate(opts))+'</select></label>') if opts else ''
  if i==9:select+=waxpicks
- action='<div class="qty"><button aria-label="Restar unidad" id="less">−</button><span id="amount">1</span><button aria-label="Sumar unidad" id="more">+</button></div><button id="add" class="cta">Añadir a la cesta</button>' if p else ''
+ action='<div class="qty"><button aria-label="Restar unidad" id="less">−</button><span id="amount">1</span><button aria-label="Sumar unidad" id="more">+</button></div><button id="add" class="cta">Añadir a la cesta</button>' if p and left(i)!=0 else ''
  related=''.join(a(ar(j),swatch(s)+s[1]) for j,s in enumerate(scents) if i in jars)
  guide=[3,9,3,2,2,2,9,11,10,0][i] if i<10 else 0
  info='<p class="spec">Cera blanca sin teñir · '+a('/fragancias/','Comparar aromas')+'</p>' if g==1 else ''
@@ -91,8 +96,8 @@ for i,(name,slug,title,files,p,spec,d,q,answer) in enumerate(items):
  if i==10:info+='<p>Fotografía ilustrativa. Los seis aromas saldrán de nuestras fragancias para wax melts, que tienes más abajo.</p>'
  if i in [9,10]:info+=a(cat(7),'Elegir un quemador')
  if g==7:info+=a(cat(2),'Elegir wax melts')
- picks={0:[2,7,1,6],2:[0,6,3,1],9:[18,11,10,14],10:[11,18,9,5]}.get(i,[9,10,11,18,22] if g==7 else [5,3,4,10,2] if g==1 else [0,2,1,6,7])
- body=f'''<article class="product" data-id="{i}"><div>{gallery}</div><div><small>{spec}</small><h1>{name}</h1><p class="subtitle">{title}</p><p>{d}</p><strong id="price">{cost(i)}</strong>{info}{select}{action}<p class="hint">Sin pago en la web. Confirmamos por WhatsApp la disponibilidad, el plazo y el envío.</p><a href="{wa("Hola, quiero consultar "+name)}" class="under">Consultar por WhatsApp</a><div class="tags">{a('/ayuda/','Envíos, cuidados y devoluciones')}</div><details open><summary>{q}</summary><p>{answer}</p></details><div class="tags">{related}{a('/diario/'+posts[guide][1]+'/',posts[guide][0])}</div></div></article>'''+(waxlist if i in [9,10] else '')+rec([n for n in picks if n!=i][:4])
+ picks={0:[2,7,1,6],2:[0,6,3,1],9:[18,11,14,10,12,15],10:[11,18,9,5,14,12]}.get(i,[9,10,11,18,22,14,12] if g==7 else [5,3,4,10,2] if g==1 else [0,2,1,6,7])
+ body=f'''<article class="product" data-id="{i}"><div>{gallery}</div><div><small>{spec}</small><h1>{name}</h1><p class="subtitle">{title}</p><p>{d}</p><strong id="price">{cost(i)}</strong>{stockline(i)}{info}{select}{action}<p class="hint">Sin pago en la web. Confirmamos por WhatsApp la disponibilidad, el plazo y el envío.</p><a href="{wa("Hola, quiero consultar "+name)}" class="under">Consultar por WhatsApp</a><div class="tags">{a('/ayuda/','Envíos, cuidados y devoluciones')}</div><details open><summary>{q}</summary><p>{answer}</p></details><div class="tags">{related}{a('/diario/'+posts[guide][1]+'/',posts[guide][0])}</div></div></article>'''+(waxlist if i in [9,10] else '')+rec([n for n in picks if n!=i and left(n)!=0][:4])
  data={'@type':'Product','name':name+' · '+title,'url':base+u,'description':d,'category':cats[g][1],'image':[jpg(k) for k in keys],'brand':{'@type':'Brand','name':'Zagara'}}
  if typ=='Color':data['color']=opts
  page(u,title+' · '+name if g!=7 and len(title)+len(name)<57 else title,d.split(' Las ceras se eligen')[0],body,keys[0],[(cat(g),cats[g][1]),(u,name)],data)
@@ -118,7 +123,7 @@ page('/tre-essenze/','Tre Essenze · Trío de velas ámbar','Combina tres velas 
 page('/404.html','Página no encontrada','Esta página ya no existe. Vuelve a la colección de Zagara.',intro('Esta vela se ha apagado','No encontramos la página que buscas. Puedes volver al inicio o mirar la selección del taller.')+rec([0,5,2,3],'Selección del taller'))
 (D/'robots.txt').write_text('User-agent: *\nDisallow: /\n')
 (D/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('<url><loc>'+base+u+'</loc></url>\n' for u in pages)+'</urlset>')
-jsdata=[dict(name=t[0],url=path(i),price=t[4],image=src(pc(i))+'-440.webp',label=cost(i),opts=variants.get(i,[]),prices=option_prices.get(i,[]),terms=' '.join([keywords(i),t[0],t[2],t[5],*variants.get(i,[])])) for i,t in enumerate(items)]
+jsdata=[dict(name=t[0],url=path(i),price=t[4],image=src(pc(i))+'-440.webp',label=cost(i)+(' · '+stocknote(i) if stocknote(i) else ''),stock=left(i),note=stocknote(i),opts=variants.get(i,[]),prices=option_prices.get(i,[]),terms=' '.join([keywords(i),t[0],t[2],t[5],*variants.get(i,[])])) for i,t in enumerate(items)]
 cart=(S/'cart.js').read_text()
 (D/'shop.js').write_text('const products='+dumps(jsdata)+',scents='+dumps(scents)+',waxScents='+dumps([s[1] for s in scents]+[n for _,names in wax_scents for n in names])+';\n'+(S/'runtime.js').read_text()+'\n'+cart)
 (D/'style.css').write_bytes((S/'style.css').read_bytes())

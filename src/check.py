@@ -30,4 +30,6 @@ def check(u):
 check('/')
 assert seen==set(pages)=={urlparse(e.text).path for e in etree.parse('dist/sitemap.xml').xpath('//*[local-name()="loc"]')}
 print('Reached',len(seen),'unique pages',types)
+# GitHub Pages serves the site under a folder, so a selector such as [href="/..."] never matches there.
+assert not re.search(r'\[\w+="/',Path('dist/style.css').read_text())
 print('meta range',min(map(len,metas)),max(map(len,metas)))
