@@ -60,13 +60,13 @@ open(9,`$('#add').onclick();assert(panel.innerHTML.includes('Lavanda + Sandía +
 assert(panel.innerHTML.includes('Fresia + Sandía'));assert.equal(basket.length,2);assert(panel.innerHTML.includes('19,80'))
 for(const [q,name] of [['vlea','Rosa de Azahar'],['quemadro','Casita Santorini'],['lavnada','Lavanda especiada'],['jardin de rozas','Jardín de Rosas']]){results(q);assert($('#results').innerHTML.includes(name),q)}
 results('zzzzzz');assert($('#results').innerHTML.includes('Sin coincidencias'))`)
-open(9,`assert.equal(basket.length,2);adjust(0,-1);assert.equal(basket.length,1);const lit=total=>progress(total).split('class="lit').length-1;assert.equal([0,999,1000,4999,5000,5001,9000].map(lit).join(),'0,0,1,4,4,5,5');assert(progress(5000).includes('0,01'));assert(progress(5001).includes('Envío gratis'))`)
+open(9,`assert.equal(basket.length,2);adjust(0,-1);assert.equal(basket.length,1);const now=total=>progress(total).match(/--now:([0-9.]+)/)[1];assert.equal([0,1390,2500,4999,5000,5001,9000].map(now).join(),'0,27.8,50,94,94,100,100');assert(progress(5000).includes('0,01'));assert(progress(5001).includes('Envío gratis'))`)
 local={zagara6:JSON.stringify({b:[{i:9,j:0,s:'<img>',n:1}]})}
 open(9,`assert.equal(basket.length,0);console.log('Wax melt scents, typing slips and saved baskets OK')`)
 local={}
-open(1,`$('#add').onclick();who=['Ana & Luis','Vigo',' '];save();restore();cart();$('#order').onclick()
+open(1,`$('#add').onclick();who=['Ana & Luis','Calle Real 5, 2.º A,\\n36201 Vigo',' '];save();restore();cart();$('#order').onclick()
 const url=new URL($('#order').href);assert.equal(url.host+url.pathname,'wa.me/34614432264')
-const text=url.searchParams.get('text');for(const part of ['1 × Remolino de Seda','4,90','Nombre · Ana & Luis','Localidad · Vigo'])assert(text.includes(part),part)
+const text=url.searchParams.get('text');for(const part of ['1 × Remolino de Seda','4,90','Nombre · Ana & Luis','Dirección · Calle Real 5, 2.º A, 36201 Vigo'])assert(text.includes(part),part)
 assert(!text.includes('Envío gratis'));assert(!text.includes('Regalo'));assert(!text.includes('Fecha'));basket[0]={i:0,j:0,s:'',n:4};cart();$('#order').onclick();assert(new URL($('#order').href).searchParams.get('text').includes('Envío gratis'));console.log('WhatsApp order OK')`)
 local={}
 open(7,`for(let k=0;k<12;k++)$('#more').onclick();$('#add').onclick();assert.equal(basket[0].n,10);assert(panel.innerHTML.includes(full))

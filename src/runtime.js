@@ -30,7 +30,7 @@ function restore(){
   if(Array.isArray(v?.b)&&v.b.every(valid)){
    basket=[]
    for(const l of v.b){l.n=Math.min(l.n,room(basket,l.i,0));if(l.n)basket.push(l)}
-   who=who.map((_,k)=>String(v.w?.[k]||'').slice(0,60))
+   who=who.map((_,k)=>String(v.w?.[k]||'').slice(0,160))
   }
  }catch{}
  updateCount()
@@ -54,7 +54,8 @@ function show(html,kind=''){
 }
 const calm=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches
 dialog.addEventListener('close',()=>{if(added){added=null;if(!calm())$('#count').animate({transform:['scale(1)','scale(1.6)','scale(1)']},400)}})
-dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
+// It closes from outside, and also when a link inside leads to another part of the same page.
+dialog.onclick=e=>{const a=e.target.closest('a');if(e.target===dialog||a?.hash&&a.pathname===location.pathname)dialog.close()}
 $('#menu').onclick=e=>{if(e.target.closest('a'))$('#menu').hidePopover()}
 
 // Adding from a picture: straight to the basket or, when there is something to choose, one tap more.
@@ -272,6 +273,8 @@ window.addEventListener('pageswap',e=>travel(e.viewTransition,e.activation?.entr
 window.addEventListener('pagereveal',e=>travel(e.viewTransition,window.navigation?.activation?.from?.url))
 // Some browsers only ask for a picture when it is already on screen. Once the page has opened, the rest come by themselves.
 window.addEventListener('load',()=>document.querySelectorAll('[loading]:not(.swap)').forEach(p=>p.loading='eager'))
+// A link to a folded text unfolds it.
+for(const type of ['load','hashchange'])window.addEventListener(type,()=>$('details:target')?.setAttribute('open',''))
 window.addEventListener('pageshow',event=>{
  if(event.persisted)restore()
  // Without the page cache, Back restores the options chosen but not their photos.
