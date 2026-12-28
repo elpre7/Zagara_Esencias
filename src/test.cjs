@@ -80,7 +80,7 @@ local={}
 open(5,`const status={},form={querySelectorAll:()=>[0,1,2].map(value=>({dataset:{item:5},value})),querySelector:()=>status}
 basket=[{i:5,j:0,s:'',n:8}];addPack(form);assert(status.textContent.startsWith(full));assert.equal(amberCount(),8)
 cart();assert(panel.innerHTML.includes('para el 15 %'));basket[0].n=7;addPack(form);assert.equal(amberCount(),10);assert(!panel.innerHTML.includes('para el 15 %'));console.log('Ten of each candle OK')`)
-open(2,`const photo={src:'/img/vela-nudo-crema-recorte-486.webp',srcset:[292,486,695].map(w=>'/img/vela-nudo-crema-recorte-'+w+'.webp '+w+'w').join(', ')}
+open(2,`const [,src,srcset]=/<img id=photo[^>]* src="([^"]+)" srcset="([^"]+)"/.exec(fs.readFileSync('dist'+products[2].url+'index.html','utf8')),photo={src,srcset};assert(/crema/.test(src))
 knotPhoto(photo,1,'Verde agua');assert(!/crema/.test(photo.src+photo.srcset));assert.equal(photo.alt,'Nudo Eterno · Verde agua')
 for(const url of (photo.src+' '+photo.srcset).match(/\\/img\\S+/g))assert(fs.existsSync('dist'+url),url)
 knotPhoto(photo,0,'Crema');assert(!/menta/.test(photo.src+photo.srcset));console.log('Knot photo follows its colour OK')`)

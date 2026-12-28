@@ -270,6 +270,8 @@ function travel(change,url){
 }
 window.addEventListener('pageswap',e=>travel(e.viewTransition,e.activation?.entry.url))
 window.addEventListener('pagereveal',e=>travel(e.viewTransition,window.navigation?.activation?.from?.url))
+// Some browsers only ask for a picture when it is already on screen. Once the page has opened, the rest come by themselves.
+window.addEventListener('load',()=>document.querySelectorAll('[loading]:not(.swap)').forEach(p=>p.loading='eager'))
 window.addEventListener('pageshow',event=>{
  if(event.persisted)restore()
  // Without the page cache, Back restores the options chosen but not their photos.
