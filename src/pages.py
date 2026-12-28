@@ -3,6 +3,8 @@
 import hashlib,re,shutil,sys
 from pathlib import Path
 prefix,out=sys.argv[1].rstrip('/'),Path(sys.argv[2])
+# The legal notice needs the real details of the seller: without them the web online stays as it was.
+if '[PENDIENTE]' in Path('dist/aviso-legal/index.html').read_text():sys.exit('Faltan datos del titular en src/data.py (holder). No se publica.')
 shutil.copytree('dist',out)
 names='|'.join(re.escape(p.name) for p in Path('dist').iterdir())
 path=re.compile(r'''(["'`]|, )/(?=(?:'''+names+r''')[/"'`?#]|#|"[ >])''')

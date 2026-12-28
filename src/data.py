@@ -118,3 +118,11 @@ tips={
 4:('El nombre y la fragancia','La flor de azahar da nombre a la marca. Para saber cómo huele cada pieza, consulta sus notas, porque el nombre de la forma también puede evocar una flor. Rosa de Azahar, por ejemplo, se elabora sin perfume.','/#origen','Volver al origen de Zagara'),
 5:('Antes de volver a encenderla','Espera a que la cera se enfríe. Retira los restos sueltos y revisa el recipiente. Si ves una grieta en el cristal, deja de usarlo. Sigue las indicaciones de la etiqueta de cada vela.','/ayuda/','Consultar los cuidados'),
 7:('Un mensaje para pedir presupuesto','«Nos casamos el día ___ en ___. Buscamos ___ detalles, uno por pareja, en color ___. ¿Podéis confirmar una muestra, el coste con presentación y la fecha de entrega?» Si eliges una pieza por mesa, cuenta las mesas en vez de los invitados.','/bodas-y-eventos/','Ver detalles para invitados')}
+# Who sells, for the legal notice. All of it is shown to everyone on the web. What is empty shows as pending and pages.py does not publish.
+holder={
+ 'Titular':'', # name and surnames, or company name
+ 'NIF':'',
+ 'Domicilio':'',
+ 'Correo electrónico':'',
+ 'Registro Mercantil':None, # only for companies: registry, volume, sheet. None when it does not apply
+}
