@@ -80,10 +80,10 @@ def plants(own):
  return '<nav class="kinds" aria-label="Aromas">'+''.join(f'<a href="{ar(j)}"{" aria-current=page" if j==own else ""}>{di.icon(s[0])}{s[1]}</a>' for j,s in enumerate(scents))+'</nav>'
 
 # Gift sets: the pieces stand together, each one with its height next to the others.
-tall={0:75,2:91,3:80,5:100,7:96}
+tall={0:75,3:80,4:80,5:100,7:96}
 def group(ids):
  def one(i):
-  k='recorte-'+looks[i][0];h=tall[i]*{1:1.1,2:1,3:.86}[len(ids)];wide=h/100*images[k][2]/images[k][3]
+  k='recorte-'+looks[i][0];h=tall[i]*{1:1.1,2:1,3:.72}[len(ids)];wide=h/100*images[k][2]/images[k][3]
   return img(k,(48*wide,23*wide),attrs=f'style="--h:{h:.0f}" ')
  return '<div class="group">'+''.join(map(one,ids))+'</div>'
 def total(ids):return euro(sum(items[i][4] for i in ids))

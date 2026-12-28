@@ -175,6 +175,8 @@ h2+.kinds{justify-content:flex-start;margin-top:40px}
 .sets .price{margin-top:4px}
 .group{display:flex;justify-content:center;align-items:flex-end;height:min(64cqi,330px);margin-top:30px}
 .group img{width:auto;height:calc(var(--h)*1%);max-width:none;margin:0 -1.2%;filter:drop-shadow(0 1.1em .9em #0c24172b)}
+/* The third piece is the jewel box, with its lid resting on the jar */
+.group img:nth-child(3){margin-left:-9.2%;translate:0 6%}
 .packs{display:grid;gap:24px;margin-top:clamp(28px,3.2vw,46px)}
 .pack{display:flex;flex-direction:column;scroll-margin-top:calc(var(--head) + 16px)}
 .pack .group{margin:8px 0 34px}
