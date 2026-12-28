@@ -415,11 +415,8 @@ textarea{width:100%;height:160px;padding:14px;border:2px solid;border-radius:18p
  #menu a:hover,footer nav a:hover,.rows>a:hover,.crumb a:hover{text-decoration:underline}
  #notes button:hover{opacity:1}
  .ribbon:hover span{animation-play-state:paused}
-}
-
-/* With the mouse on a product, its paper keeps turning around it. The transform takes the speed off at the start
-   and gives it back at the end, so the paper speeds up and slows down like a wheel. */
-@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ /* With the mouse on a product, its paper keeps turning around it. The transform takes the speed off at the start
+    and gives it back at the end, so the paper speeds up and slows down like a wheel. */
  :is(.tile,.scents,.sets,.pack) .disc{animation:spin 8s linear infinite paused;transition:transform .9s cubic-bezier(.14,.55,.32,1)}
  :is(.tile,.scents a,.sets a,.pack):hover .disc{animation-play-state:running;transform:rotate(-10deg);transition:transform .44s cubic-bezier(.33,.67,.67,1)}
 }
@@ -430,15 +427,16 @@ textarea{width:100%;height:160px;padding:14px;border:2px solid;border-radius:18p
  .origin .paper{view-timeline:--bloom}
  .petal{animation:bloom linear both;animation-timeline:--bloom;animation-range:entry 40% cover 46%}
  @keyframes bloom{from{transform:rotate(-70deg) scale(.2)}}
- .strip .disc{animation:spin 8s linear infinite paused,rolling linear both;animation-timeline:auto,view(inline);animation-composition:add}
+ @media(prefers-reduced-motion:no-preference){.strip .disc{animation:spin 8s linear infinite paused,rolling linear both;animation-timeline:auto,view(inline);animation-composition:add}}
  @keyframes rolling{from{rotate:170deg}to{rotate:-170deg}}
 }
 /* From the shelf to its page, the paper travels */
 @view-transition{navigation:auto}
 .view>.paper{view-transition-name:paper}
 ::view-transition-group(paper){animation-duration:.45s;animation-timing-function:var(--out)}
+/* Everything stays still for whoever asks for less motion, except the paper under the mouse: they start it and they stop it */
 @media(prefers-reduced-motion:reduce){
- *,::before,::after{scroll-behavior:auto!important;animation:none!important;transition-property:opacity,visibility,background-color,color,display,overlay!important}
+ :where(:not(:is(.tile,.scents,.sets,.pack) .disc)),::before,::after{scroll-behavior:auto!important;animation:none!important;transition-property:opacity,visibility,background-color,color,display,overlay!important}
  ::details-content{transition:none}
  dialog{opacity:0;transform:none}
  dialog[open]{opacity:1}
