@@ -121,9 +121,9 @@ take(5,2);assert.equal(last(),'["anadir_cesta",{"producto":"'+products[5].name+'
 const fields=[0,1,2].map(value=>({dataset:{item:5},value})),pack=h3=>({querySelectorAll:()=>fields,querySelector:s=>s==='h3'?h3:{}})
 addPack(pack(null));assert.equal(last(),'["anadir_cesta",{"producto":"Tre Essenze","unidades":3,"origen":"conjunto"}]')
 addPack(pack({textContent:'Un conjunto'}));assert(last().includes('"producto":"Un conjunto"'))
-basket=[{i:1,j:0,s:'',n:2},{i:5,j:0,s:'',n:3}];who=who1;save();openCart();assert.equal(last(),'["abrir_cesta",{"unidades":5,"importe":27.4}]')
-$('#order').onclick();assert.equal(last(),'["pedir_whatsapp",{"unidades":5,"importe":27.4}]');$('#copy').onclick();assert.equal(last(),'["copiar_resumen",{"unidades":5,"importe":27.4}]')
-const all=JSON.stringify(sent);for(const secret of [...who1,orderNumber()])assert(!all.includes(secret),secret)
+basket=[{i:1,j:0,s:'',n:2},{i:5,j:0,s:'',n:3}];who=who1;save();openCart();assert.equal(last(),'["abrir_cesta",{"unidades":5}]')
+$('#order').onclick();assert.equal(last(),'["pedir_whatsapp",{"unidades":5}]');$('#copy').onclick();assert.equal(last(),'["copiar_resumen",{"unidades":5}]')
+const all=JSON.stringify(sent);assert(!/importe|27[.,]4/.test(all));for(const secret of [...who1,orderNumber()])assert(!all.includes(secret),secret)
 const before=sent.length,find=document.querySelector;document.querySelector=s=>s==='.asks :invalid'?{focus(){},parentNode:{scrollIntoView(){}}}:find(s)
 $('#order').onclick({preventDefault(){}});$('#copy').onclick();assert.equal(sent.length,before);document.querySelector=find
 for(const broken of [undefined,{track(){throw Error('no')}},{track:()=>Promise.reject(Error('no'))}]){window.umami=broken;$('#order').href='';$('#order').onclick();assert($('#order').href.includes('?text='))}
