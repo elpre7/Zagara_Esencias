@@ -48,18 +48,17 @@ def photo(k,size,load=later,attrs='',alt=None,frame=4/5):
  return img(k,(size[0]*wide,size[1]*wide),load,attrs,alt)
 
 # A picture: the piece cut out on a quiet ground, with the plant of its scent behind it when there is one.
-# The burners stand on its edge.
 def piece(cut,w,y=0,size=(43,21),load=later,attrs=''):
- return img('recorte-'+cut,(size[0]*w/100,size[1]*w/100),load,f'{attrs}class="piece{" stand" if cut.startswith("quemador") else ""}" style="--w:{w}%{f";--y:{y}%" if y else ""}" ')
+ return img('recorte-'+cut,(size[0]*w/100,size[1]*w/100),load,f'{attrs}class="piece" style="--w:{w}%{f";--y:{y}%" if y else ""}" ')
 def plant(j,on=True):return f'<img class="scent{" on" if on else ""}" src="/aromas/{scents[j][0]}.svg" width="600" height="600" alt="" {"" if on else later}>'
 def garden(j=0):return ''.join(plant(k,k==j) for k in range(6))
 def shown(i,size,load=later,attrs=''):return piece(*looks[i],size,load,attrs)
+# Under the mouse, the piece in a real place, framed so that it stays where it is and only the ground changes
+def scene(cut,size=(43,21)):return photo('escena-'+cut,size,attrs='class=swap ',alt='')
 def scented(size):return size[0]*.78,size[1]*.78 # In front of its plant, a jar is smaller
 def pic(i,size,j):
  if j is not None:return f'<div class="pic">{plant(j)}{shown(i,scented(size))}</div>'
- # Under the mouse, the photo it was cut from, framed so that the piece stays where it is and only the ground changes
- cut=looks[i][0];place='escena-'+cut
- return f'<div class="pic">{shown(i,size)}{photo(place if place in images else cut,size,attrs="class=swap ",alt="")}</div>'
+ return f'<div class="pic">{shown(i,size)}{scene(looks[i][0],size)}</div>'
 
 # Products in a row. With a scent, the jars come in front of its plant and are added with it.
 def tile(i,j=None,size=(43,21)):
@@ -68,7 +67,7 @@ def tile(i,j=None,size=(43,21)):
  spec=f'<p class="spec">{items[i][5]}</p>' if i<11 else ''
  return f'<article class="tile{" out" if left(i)==0 else ""}"><a href="{path(i)}{q}">{pic(i,size,j)}{stockline(i)}<h3>{name}</h3></a>{spec}<p class="price">{cost(i)}</p>{add}</article>'
 offer='<p class="stock offer">Oferta</p>'
-trio=f'''<article class="tile"><a href="/tre-essenze/"><div class="pic three">{piece("ambar",40)*3}</div>{offer}<h3>Tre Essenze</h3></a><p class="spec">Pack de 3 velas ámbar</p><p class="price"><s>20,70 €</s>17,60 €</p></article>'''
+trio=f'''<article class="tile"><a href="/tre-essenze/"><div class="pic three">{piece("ambar",40)*3}{scene("trio")}</div>{offer}<h3>Tre Essenze</h3></a><p class="spec">Pack de 3 velas ámbar</p><p class="price"><s>20,70 €</s>17,60 €</p></article>'''
 def grid(ids,j=None,extra=''):return '<div class="grid">'+''.join(tile(i,j) for i in ids)+extra+'</div>'
 def rec(ids,title='También te puede gustar'):return f'<section class="shelf"><h2>{title}</h2>{grid(ids)}</section>'
 def head(title,text,trail=''):return f'<section class="top">{trail}<h1>{title}</h1><p>{text}</p></section>'
@@ -76,7 +75,7 @@ def head(title,text,trail=''):return f'<section class="top">{trail}<h1>{title}</
 # The ways into the shop, each one with its picture, and the six scents with their plants
 def kinds(own=None):
  def icon(k):return f'<img src="{mini(k)}" width="{images[k][2]}" height="{images[k][3]}" alt="" {later}>'
- return '<nav class="kinds" aria-label="Categorías">'+''.join(f'<a href="{cat(j)}"{" aria-current=page" if j==own else ""}>{icon("recorte-"+k)}{l}</a>' for j,l,k in [(0,'Escultóricas','rosa'),(1,'En recipiente','esencia'),(2,'Wax melts','ceras'),(7,'Quemadores','quemador-corazon'),(3,'Sin aroma','jardin'),(4,'Regalos','caja'),(5,'Navidad','abeto'),(6,'Bodas','nudo')])+'</nav>'
+ return '<nav class="kinds" aria-label="Categorías">'+''.join(f'<a href="{cat(j)}"{" aria-current=page" if j==own else ""}>{icon("recorte-"+k)}{l}</a>' for j,l,k in [(0,'Escultóricas','rosa'),(1,'En recipiente','esencia'),(2,'Wax melts','ceras'),(7,'Quemadores','quemador-blanco'),(3,'Sin aroma','jardin'),(4,'Regalos','caja'),(5,'Navidad','abeto'),(6,'Bodas','nudo')])+'</nav>'
 def plants(own):
  return '<nav class="kinds" aria-label="Aromas">'+''.join(f'<a href="{ar(j)}"{" aria-current=page" if j==own else ""}>{di.icon(s[0])}{s[1]}</a>' for j,s in enumerate(scents))+'</nav>'
 

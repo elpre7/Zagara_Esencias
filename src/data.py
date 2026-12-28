@@ -74,7 +74,7 @@ cats[2][3].append(10)
 burners=[
  ('Casita Santorini','santorini',1490,
   'Una casita blanca con cúpula azul, como las de las islas griegas. Tiene ventanas pequeñas y un arco en la base'),('Pila de libros pastel','libros-pastel',2290,
-  'Una pila de libros en verde, crema y melocotón, con títulos en los lomos y estrellas en la parte de arriba. Para una estantería o un rincón de lectura'),
+  'Una pila de libros en blanco, verde menta y rosa, con títulos en los lomos y estrellas caladas por detrás. Para una estantería o un rincón de lectura'),
  ('Calabaza floral','calabaza-floral',1790,
   'Una calabaza de tono cálido cubierta de margaritas blancas, con su tallo en la tapa. Pensada para el otoño, pero alegre todo el año'),('Buzón Cupido','buzon-cupido',1590,
   'Un buzón rosa con lazo, matasellos y un sello de Cupido en el frente. Un detalle para San Valentín o para alguien que guarda cartas'),
@@ -86,12 +86,14 @@ burners=[
   'Un modelo blanco de líneas suaves, con orificios redondos y sin dibujos. El más discreto y el de menor precio'),
  ('Abejas y flores','abejas-flores',1390,
   'Un cilindro blanco con abejas y flores caladas. Un diseño sencillo que recuerda al campo'),('Casita gallinero','gallinero',1390,
-  'Una casita amarilla con tablas en relieve, un corazón en el tejado y el cartel «The Hen House». Para una cocina de estilo rústico'),
+  'Una casita color crema con tablas en relieve, tejado rosado, un corazón calado y el cartel «The Hen House». Para una cocina de estilo rústico'),
  ('Vaso Pumpkin Spice Latte','pumpkin-spice',1490,
   'Un vaso de café de otoño con calabazas en la etiqueta y una tapa que imita la nata montada. Para quien espera septiembre todo el año'),('Corazón escultórico','corazon',1490,
   'Un corazón abierto de líneas curvas en blanco, que deja ver el centro. Una pieza moderna para el salón o el dormitorio')]
 for name,slug,p,d in burners:
- items.append((name,slug,'Quemador para wax melts · '+name,'quemador-'+slug,p,'Quemador para cera aromática',
+ # Its other sides and, the last one, with the waxes
+ views=[f'quemador-{slug}-2']+[f'quemador-{slug}-3']*(slug!='blanco')+['quemador-'+slug]
+ items.append((name,slug,'Quemador para wax melts · '+name,' '.join(views),p,'Quemador para cera aromática',
   d+'. Las ceras se eligen aparte. Consulta las medidas antes de elegirlo.',
   '¿Qué incluye?','El precio corresponde al quemador. Las ceras y los accesorios de la fotografía no están incluidos. Sigue las instrucciones del fabricante para este modelo.'))
 # Units left, by slug. Products that are not here have no limit. To restock, delete the entry.
@@ -99,7 +101,7 @@ stock={'santorini':0,'blanco':0,'abejas-flores':0,'polo-norte':1,'buzon-cupido':
 cats.append(('quemadores','Quemadores para wax melts','De una casita de cúpula azul a un tarro de mermelada. Elige un quemador y combínalo con tus aromas favoritos. Las ceras se venden aparte.',list(range(11,len(items)))))
 # Cut-out photo of each piece, with its width as a percentage of the picture and how much it moves up or down.
 looks=[('rosa',74,0),('remolino',54,-2),('nudo',56,-6),('esencia',56,0),('joyero',84,0),('ambar',56,0),('perlas',86,0),('jardin',56,-3),('abeto',72,0),('caja',72,0),('ceras',74,0)]
-for (_,slug,*_),w in zip(burners,[65,71,63,65,83,70,74,70,64,74,88,78]):
+for (_,slug,*_),w in zip(burners,[58,65,64,55,72,54,60,59,54,61,49,65]):
  looks.append(('quemador-'+slug,w,0))
 # Colour of the wax in each option of the knot
 swatches=['#f1dfb0','#6cbfa8']

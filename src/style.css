@@ -111,7 +111,6 @@ h2+.kinds{justify-content:flex-start;margin-top:40px}
 .tile h3{margin-top:14px}
 .pic{position:relative;aspect-ratio:4/5;border-radius:22px;background:var(--tile);overflow:hidden}
 .piece{position:absolute;left:50%;top:50%;width:var(--w);translate:-50% calc(-50% + var(--y,0%));filter:drop-shadow(0 1.1em .9em #0c24172b)}
-.stand{top:auto;bottom:0;translate:-50% 0;filter:none}
 /* The plant of the scent grows from behind the jar, which stands at its foot, and the one before fades away */
 .scent~.piece{top:50%;width:calc(var(--w)*.78);margin-top:39%;translate:-50% -100%}
 .scent{position:absolute;left:0;top:50%;width:100%;translate:0 -50%;clip-path:circle(0 at 50% 70%);opacity:0;transition:opacity .3s,clip-path 0s .3s}
@@ -141,7 +140,10 @@ h2+.kinds{justify-content:flex-start;margin-top:40px}
 .stock.none{background:#e6e2d8;color:var(--ink)}
 .stock.none i{background:none;box-shadow:inset 0 0 0 1.4px}
 .tile .stock{position:absolute;top:10px;left:10px}
-@container(max-width:210px){.stock{gap:4px;padding-inline:10px 11px}.stock span{display:none}.stand{width:calc(var(--w)*.92)}}
+@container(max-width:210px){.stock{gap:4px;padding-inline:10px 11px}.stock span{display:none}}
+@container(max-width:165px){.stock{gap:3px;padding-inline:8px 9px;font-size:13px}.stock i{width:7px;height:7px}}
+/* On a phone, the piece leaves room for the notice and keeps its foot on the line of the others */
+@media(hover:none){@container(max-width:210px){.pic:has(+.stock:not(.offer)) .piece{scale:.88;transform-origin:50% 100%}}}
 .stock.offer{background:var(--gold);color:var(--ink);font-weight:600;padding-inline:13px}
 
 /* Scents */
@@ -312,12 +314,11 @@ dialog.short{height:auto}
 .line{display:grid;grid-template-columns:84px 1fr auto;align-items:center;gap:clamp(12px,4vw,16px);padding:16px 0;border-bottom:1px solid var(--rule);text-decoration:none}
 #panel>.line+.line{margin-top:0}
 .line .pic,.choices .pic{aspect-ratio:1;border-radius:16px}
-.line .stand{width:calc(var(--w)*.8)}
 .line b,.line strong{font-weight:600}
 .line b{display:block;line-height:1.3}
 .line span{color:var(--soft);font-size:15px;line-height:1.35}
 .line .stock{margin-top:8px;padding:5px 11px 5px 9px;font-size:13px}
-.line .stock span{color:inherit;font-size:inherit}
+.line .stock span{color:inherit;font:inherit}
 .line .qty{width:fit-content;margin-top:10px}
 .line .qty span{color:inherit;font-size:16px}
 .line>div:last-child:not(:nth-child(2)){align-self:stretch;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end}

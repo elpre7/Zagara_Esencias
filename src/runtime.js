@@ -42,7 +42,7 @@ function save(){
 restore()
 
 // A piece in its small picture, the knot in its colour. Beside the name of a scent goes its plant.
-const thumb=(i,j)=>`<div class="pic"><img class="piece${i<11?'':' stand'}" src="${products[i].photos[j]??products[i].photos[0]}" alt="" style="${products[i].fit}"></div>`
+const thumb=(i,j)=>`<div class="pic"><img class="piece" src="${products[i].photos[j]??products[i].photos[0]}" alt="" style="${products[i].fit}"></div>`
 const plant=(i,j)=>products[i].opts[j]===scents[j]?.[1]?plants[j]:''
 // Of several things in the same place, only one shows.
 const pick=(list,j)=>[...list].forEach((c,k)=>c.classList.toggle('on',k===j))
