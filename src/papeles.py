@@ -99,7 +99,13 @@ slides=[ # product, width of the piece, colour of the page, paper
  (7,46,blue,lambda:sign('s2','Luz para','tu hogar',pink,red,white,pink,pine,rosette(pink,red),104)),
  (1,43,lemon,lambda:sign('s3','Pliegues','de seda',pink,blue,white,pink,pink,blossom(pink,blue),104)),
  (2,44,sky,lambda:sign('s4','En crema','o verde agua',leaf,leaf,white,lemon,red,leaf_(lemon,leaf,88,24),98))]
-frame=lambda:paper('f',scallop(40,500,orange),disc(446,lemon),disc(338,red),arcs('Zàgara','flor de azahar',ink,100,'f',blossom(white,orange)))
+def azahar():
+ # The flower that names the shop, in the place of a piece. Half of each petal and leaf is in shade, as in two-ink printing.
+ petal=fill(white,'M0 0C26-22 40-66 28-104C22-124 8-134-2-134C-14-134-28-122-32-102C-40-64-24-22 0 0Z')+fill('#dfe6f7','M0 0C26-22 40-66 28-104C22-124 8-134-2-134C14-108 12-50 0 0Z')
+ green=fill(grass,'M0-40C-28-64-28-122 0-160C28-122 28-64 0-40Z')+fill('#8cc47a','M0-40C28-64 28-122 0-160Z')+draw(leaf,2.4,'M0-48V-142')
+ stamens=''.join(f'<g transform="rotate({n(22.5*j+6)})">{draw(white,5,f"M0-14V-{y}")}{disc(6.4,c,0,-y-4)}</g>' for j in range(16) for y,c in (((46,orange),(54,lemon))[j%2],))
+ return f'<g transform="scale(2.12)"><g transform="rotate(36)">{turn(5,green)}</g>{turn(5,f"<g class={chr(34)}petal{chr(34)}>{petal}</g>")}{disc(38,"#dfe6f7")}{stamens}{disc(17,grass)}{disc(8,leaf)}</g>'
+frame=lambda:paper('f',scallop(40,500,orange),disc(446,lemon),disc(338,leaf),arcs('Zàgara','flor de azahar',ink,100,'f',blossom(white,orange)),azahar())
 icon=lambda:paper('i',scallop(14,500,blue),f'<g transform="translate(0 20) scale(7.4)">{blossom(white,orange)}</g>')
 def svg(k):
  ring.count=0;ring.key='m'

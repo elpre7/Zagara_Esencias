@@ -173,17 +173,7 @@ if($('.hero')){
   notes.forEach((o,k)=>o.setAttribute('aria-pressed',k===j));[...$('#description').children].forEach((d,k)=>d.className=k===j?'on':'')
   ;[...document.querySelectorAll('#aromas .disc')].forEach((d,k)=>d.toggleAttribute('data-on',k===j))
  })
- const video=$('video'),film=$('#film')
- let wanted=!calm()
- film.onclick=()=>{wanted=video.paused;if(wanted)video.play();else video.pause()}
- video.onplay=video.onpause=()=>{film.classList.toggle('paused',video.paused);film.setAttribute('aria-label',video.paused?'Reproducir el vídeo':'Pausar el vídeo')}
- film.classList.add('paused')
- const eye=new IntersectionObserver(all=>all.forEach(e=>{
-  if(e.target===hero)seen=e.isIntersecting
-  else if(!e.isIntersecting)video.pause()
-  else if(wanted)video.play().catch(()=>{})
- }),{threshold:.3})
- eye.observe(hero);eye.observe(video)
+ new IntersectionObserver(([e])=>{seen=e.isIntersecting},{threshold:.3}).observe(hero)
 }
 function slide(way){const s=$('.strip');s.scrollBy({left:way*s.clientWidth*.75,behavior:calm()?'auto':'smooth'})}
 
