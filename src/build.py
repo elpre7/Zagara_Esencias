@@ -120,7 +120,7 @@ for j,(slug,name,fam,d) in enumerate(scents):
 page('/diario/','Diario Mediterráneo · Ideas y cuidados para velas','Ideas para decorar la mesa, elegir fragancias y regalar velas. Descubre las historias del taller de Zagara y la inspiración que llega de Sicilia.',head('Diario Mediterráneo','Desde la mesa de casa hasta el taller. Ideas para escoger una vela y disfrutar de sus pequeños detalles.')+f'<section class="shelf all">{stories(range(len(posts)),(43,29))}</section>','IMG_2575',[('/diario/','Diario')])
 for j,(title,slug,k,ids,d,h,b,h2,b2) in enumerate(posts):
  u='/diario/'+slug+'/';trail=[('/diario/','Diario'),(u,title)]
- refs={4:('https://www.treccani.it/vocabolario/zagara/','Treccani · Zàgara'),5:('https://candles.org/candle-safety-tips/','National Candle Association · Seguridad'),1:('https://candles.org/elements-of-a-candle/wax/','National Candle Association · Ceras')}
+ refs={4:('https://www.treccani.it/vocabolario/zagara/','Treccani · Zàgara'),5:('https://candles.org/candle-safety-tips/','National Candle Association · Seguridad'),1:('https://candles.org/elements-of-a-candle-wax/','National Candle Association · Ceras')}
  extra='<p>'+a(*refs[j])+'</p>' if j in refs else ''
  if j in tips:
   heading,text,link,label=tips[j]
