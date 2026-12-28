@@ -3,3 +3,4 @@ Abre la carpeta en VS Code. El código editable está en src. La web generada es
 Para verla en local, desde la raíz del proyecto ejecuta python3 -m http.server 8000 --bind 127.0.0.1 --directory dist y abre http://127.0.0.1:8000/ en el navegador.
 Tras editar src, regenera la web con python3 -B src/build.py desde la raíz. Conserva los recursos de dist. Cada foto está en dist/img en los anchos que dice src/images.json y en una versión mini de 160 px.
 Antes de subir los cambios, comprueba la web con node src/test.cjs y python3 -B src/check.py. Lo que llega a main se publica solo en https://zagara.es, con Cloudflare. La configuración está en wrangler.jsonc y dist/_headers.
+Las visitas se cuentan con Umami (función track de src/runtime.js). Nunca le envíes datos personales ni el número de pedido. Para no contar las tuyas, abre https://zagara.es, ejecuta localStorage.setItem('umami.disabled', 1) en la consola del navegador y repítelo en cada navegador que uses.

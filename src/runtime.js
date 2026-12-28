@@ -1,6 +1,9 @@
 const $=s=>document.querySelector(s),dialog=$('dialog'),panel=$('#panel')
 const money=n=>(n/100).toLocaleString('es-ES',{style:'currency',currency:'EUR'})
 const FREE=5000
+// Umami counts visits and orders. Never send it a name, an email, an address, a date or an order number.
+// When it fails or is blocked, the shop goes on.
+function track(name,data){try{window.umami?.track(name,data)?.catch?.(()=>{})}catch{}}
 // Products 0 to 8 are candles: up to 10 of each one, adding up its colours and scents.
 // Wax melts and burners only have the 99 per line limit.
 const MAX=10,full='Máximo 10 de cada vela'
@@ -8,7 +11,7 @@ const units=(lines,i)=>lines.reduce((sum,l)=>sum+(l.i===i?l.n:0),0)
 const room=(lines,i,n)=>Math.min((products[i].stock??99)-n,i<9?MAX-units(lines,i):99)
 // Basket line: i product, j option, s wax melt scents, n units.
 // The email and the postcode go last in who, so the baskets already saved keep each answer in its place.
-let basket=[],who=['','','','',''],added=null
+let basket=[],who=['','','','',''],order=['',''],added=null
 const price=l=>products[l.i].prices[l.j]??products[l.i].price
 const label=l=>[products[l.i].name,products[l.i].opts[l.j],l.s].filter(Boolean).join(' · ')
 const scentCount=i=>i===9?4:0
@@ -29,6 +32,7 @@ function restore(){
  try{
   const v=JSON.parse(localStorage.getItem('zagara6'))
   if(Array.isArray(v?.b)){
+   order=[0,1].map(k=>String(v.o?.[k]||''))
    basket=[]
    for(const l of v.b.filter(valid)){l.n=Math.min(l.n,room(basket,l.i,0));if(l.n)basket.push(l)}
    who=who.map((_,k)=>String(v.w?.[k]||'').slice(0,160))
@@ -38,9 +42,21 @@ function restore(){
 }
 function save(){
  updateCount()
- try{localStorage.setItem('zagara6',JSON.stringify({b:basket,w:who}))}catch{}
+ if(!basket.length)order=['','']
+ try{localStorage.setItem('zagara6',JSON.stringify({b:basket,w:who,o:order}))}catch{}
 }
 restore()
+// The number that tells one order from another: month, day and four signs that are not mistaken for others.
+// It stays the same while the basket does, so asking twice for the same order gives the same number.
+function orderNumber(){
+ const now=JSON.stringify(basket)
+ if(order[0]!==now){
+  const d=new Date(),two=n=>String(n).padStart(2,'0'),signs='23456789ABCDEFGHJKLMNPQRSTUVWXYZ'
+  order=[now,'Z-'+two(d.getMonth()+1)+two(d.getDate())+'-'+[0,0,0,0].map(()=>signs[Math.floor(Math.random()*signs.length)]).join('')]
+  save()
+ }
+ return order[1]
+}
 
 // A piece in its small picture, the knot in its colour. Beside the name of a scent goes its plant.
 const thumb=(i,j)=>`<div class="pic"><img class="piece" src="${products[i].photos[j]??products[i].photos[0]}" alt="" style="${products[i].fit}"></div>`
@@ -60,7 +76,7 @@ dialog.onclick=e=>{const a=e.target.closest('a');if(e.target===dialog||a?.hash&&
 $('#menu').onclick=e=>{if(e.target.closest('a'))$('#menu').hidePopover()}
 
 // Adding from a picture: straight to the basket or, when there is something to choose, one tap more.
-function take(i,j){put(basket,i,j,'',1);added=[i,j,''].join();save();cart()}
+function take(i,j){put(basket,i,j,'',1);added=[i,j,''].join();save();track('anadir_cesta',{producto:products[i].name,unidades:1,origen:'listado'});cart()}
 function quick(i){
  const p=products[i]
  if(scentCount(i))return location.href=p.url
@@ -227,7 +243,11 @@ const follow=s=>{
 const packs=[...document.querySelectorAll('.pack select,.trio select')]
 packs.forEach(s=>s.onchange=()=>follow(s))
 let update
+// Seconds that the page of a piece has been on screen. The time in other tabs does not count.
+let shown=0,from=null
+function clock(){const now=performance.now();if(from!==null)shown+=now-from;from=document.hidden?null:now;return Math.round(shown/1000)}
 if($('.product')){
+ clock();document.addEventListener('visibilitychange',clock)
  const i=Number($('.product').dataset.id),form=$('.buy'),view=$('.view'),shots=[...$('.thumbs').children],gallery=rail(view)
  shots.forEach((b,k)=>b.onclick=()=>gallery(k))
  view.addEventListener('scroll',()=>{const now=Math.round(view.scrollLeft/view.clientWidth);shots.forEach((b,k)=>b.setAttribute('aria-pressed',k===now))})
@@ -256,7 +276,7 @@ if($('.product')){
   }
   form.onchange=()=>{dress();update()}
   $('#less').onclick=()=>{qty--;update()};$('#more').onclick=()=>{qty++;update()}
-  $('#add').onclick=()=>{put(basket,i,option(),wax(),qty);added=[i,option(),wax()].join();save();cart()}
+  $('#add').onclick=()=>{put(basket,i,option(),wax(),qty);added=[i,option(),wax()].join();save();track('anadir_cesta',{producto:products[i].name,unidades:qty,origen:'ficha',segundos:clock()});cart()}
   dialog.addEventListener('close',update)
   dress();update()
  }
@@ -277,7 +297,7 @@ window.addEventListener('load',()=>document.querySelectorAll('[loading]:not(.swa
 // A link to a folded text unfolds it.
 for(const type of ['load','hashchange'])window.addEventListener(type,()=>$('details:target')?.setAttribute('open',''))
 window.addEventListener('pageshow',event=>{
- if(event.persisted)restore()
+ if(event.persisted){restore();clock();shown=0}
  // Without the page cache, Back restores the options chosen but not their photos.
  else{packs.forEach(follow);$('.buy')?.onchange?.()}
  update?.()
