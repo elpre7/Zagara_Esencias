@@ -152,7 +152,7 @@ def garland():
  # A crown of orange blossom and jasmine, with its leaves behind
  spot=lambda s,q,a,z:g(s,q*sin(a),2-q*cos(a),1,z)
  return ''.join(spot(leaf(96,25),200,q*a,degrees(q*a)+q*z) for a,z in ((.1,70),(.62,70),(1.2,66),(1.78,70),(2.35,62)) for q in (-1,1))+''.join(spot(bloom(r),q,a,z) for a,q,r,z in ((0,210,70,0),(1.02,206,62,20),(-1.02,206,62,-10),(2.02,206,68,8),(-2.02,206,68,-24)))+''.join(spot(jasmine(r),q,a,z) for a,q,r,z in ((.52,210,46,10),(-.52,210,46,-14),(1.54,210,46,0),(-1.54,210,46,22),(2.5,206,42,0),(-2.5,206,42,16)))
-low=(26,238),(150,175),(210,78),(270,16)
+low=(26,214),(150,175),(210,78),(270,16)
 # Around a jar that stands in the middle of a square of 600
 scents={
  'bruma-de-vainilla':g(vanilla(252),0,-28),
@@ -161,14 +161,14 @@ scents={
  'canela-naranja-vainilla':g(orange(250),0,-28)+g(vanilla(76),-212,184)+g(cinnamon(230,14),196,150,1,28)+g(cinnamon(230,14),214,156,1,-16),
  'lavanda-especiada':fan(492,27,3)+g(orange(74),-206,180,1,8)+g(cinnamon(190,12),196,168,1,30)+g(cinnamon(190,12),214,172,1,-14),
  'cabana-en-el-bosque':''.join(g(fir(h,w),x,262) for x,h,w in ((0,520,150),(-150,400,122),(156,418,126),(-248,268,90),(252,286,92))),
- 'naranja-y-canela':''.join(g(quill(h,19),0,232,1,a) for h,a in ((440,-37),(440,37),(486,-18.5),(486,18.5),(512,0)))+g(orange(92),-196,176,1,6)+g(orange(76),212,192,1,20),
- 'bosque-nevado':g(fir(520,150),0,250)+both(eucalyptus(((26,236),(150,130),(196,-30),(214,-232)),46,6)+eucalyptus(((30,236),(190,180),(250,70),(276,-44)),40,5))+g(flake(30),-132,-238)+g(flake(22),126,-262,1,12)+g(flake(20),-264,-232,1,8)+g(flake(18),272,-180,1,20),
- 'brisa-silvestre':g(flax(-104,-482,38)+flax(92,-452,34),0,236)+both(bramble(((20,238),(110,80),(150,-120),(236,-214)),((.66,32,25,1),(.98,18,17,.84)),((.31,1,104),(.48,-1,92),(.82,-1,82),(.88,1,68)),40)+bramble(low,((.94,4,18,.92),),((.5,1,88),(.62,-1,84)),40)),
- 'zagara':both(g(branch,10,238,1.1)),
+ 'naranja-y-canela':''.join(g(quill(h,19),0,214,1,a) for h,a in ((422,-37),(422,37),(468,-18.5),(468,18.5),(494,0)))+g(orange(92),-196,176,1,6)+g(orange(76),212,192,1,20),
+ 'bosque-nevado':g(fir(498,150),0,228)+both(eucalyptus(((26,214),(150,130),(196,-30),(214,-232)),46,6)+eucalyptus(((30,214),(184,170),(242,66),(266,-44)),40,5))+g(flake(30),-132,-238)+g(flake(22),126,-262,1,12)+g(flake(20),-264,-232,1,8)+g(flake(18),272,-180,1,20),
+ 'brisa-silvestre':g(flax(-104,-482,38)+flax(92,-452,34),0,236)+both(bramble(((20,214),(110,80),(150,-120),(236,-214)),((.66,32,25,1),(.98,18,17,.84)),((.31,1,104),(.48,-1,92),(.82,-1,82),(.88,1,68)),40)+bramble(low,((.94,-5,18,.92),),((.5,1,88),(.62,-1,84)),40)),
+ 'zagara':both(g(branch,10,214,1.05)),
  'giardino-bianco':garland(),
  'brezza-di-sicilia':g(breeze,-110,-150,1.1)+g(mirror(breeze),120,-190,1.1)+g(bloom(66),-150,-206,1,-12)+g(bloom(54),196,-120,1,14)+g(bloom(34),56,-256,1,30)+sea(),
  'bucato-al-sole':g(sun(112),0,-82)+line('M-306-164Q-150-140 0-134T306-128')+g(sheet(134,322),-284,-158)+g(sheet(134,322),150,-129)+g(bloom(46),-214,236,1,-10)+g(bloom(40),-128,256,1,24)+g(bloom(46),196,244,1,16),
- 'frutti-di-seta':silk+both(freesia(((20,238),(90,60),(120,-140),(256,-196)),56,7)+bramble(low,((.6,-14,20,.86),(.98,2,14,.95)),((.42,1,84),(.8,-1,70)),40)),
+ 'frutti-di-seta':silk+both(freesia(((20,214),(90,60),(120,-140),(256,-196)),56,7)+bramble(low,((.6,-14,20,.86),(.98,2,14,.95)),((.42,1,84),(.8,-1,70)),40)),
  'legni-d-oro':g(trunk(252),0,-26)+g(jasmine(74),-206,184,1,8)+g(jasmine(52),-136,232,1,30)+g(jasmine(62),210,196,1,-14)+g(drop(20),256,92)+g(drop(14),-262,84)}
 def svg(box,s,ground=tile,ink=gold):return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{box}" fill="{ground}" stroke="{ink}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{s}</svg>'
 files={f'aromas/{k}':svg('-300 -300 600 600',v) for k,v in scents.items()}|{'rama':svg('-22 -472 262 476',branch,forest,'#e2b95a')}
