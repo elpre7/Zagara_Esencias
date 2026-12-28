@@ -67,12 +67,22 @@ local={zagara6:JSON.stringify({b:[{i:9,j:0,s:'<img>',n:1}]})}
 open(9,`assert.equal(basket.length,0)`)
 // A fragrance that is no longer made leaves the basket, and the rest stays as it was
 local={zagara6:JSON.stringify({b:[{i:9,j:0,s:'Higo y sándalo + Sandía + Vainilla + Eucalipto',n:1},{i:5,j:5,s:'',n:2}],w:['Ana','Calle Real 5','12 de mayo']})}
-open(9,`assert.equal(basket.map(l=>l.n+' '+label(l)).join(),'2 Ámbar · Cabaña en el bosque');assert.equal(who.join('|'),'Ana|Calle Real 5|12 de mayo|');console.log('Wax melt scents, typing slips and saved baskets OK')`)
+open(9,`assert.equal(basket.map(l=>l.n+' '+label(l)).join(),'2 Ámbar · Cabaña en el bosque');assert.equal(who.join('|'),'Ana|Calle Real 5|12 de mayo||');console.log('Wax melt scents, typing slips and saved baskets OK')`)
 local={}
-open(1,`$('#add').onclick();who=['Ana & Luis','Calle Real 5, 2.º A,\\n36201 Vigo',' ','ana@correo.es'];save();restore();cart();$('#order').onclick()
+open(1,`$('#add').onclick();who=['Ana & Luis','Calle Real 5, 2.º A,\\nVigo',' ','ana@correo.es','36201 '];save();restore();cart();$('#order').onclick()
 const url=new URL($('#order').href);assert.equal(url.host+url.pathname,'wa.me/34614432264')
-const text=url.searchParams.get('text');for(const part of ['1 × Remolino de Seda','4,90','Nombre · Ana & Luis','Dirección · Calle Real 5, 2.º A, 36201 Vigo','Email · ana@correo.es'])assert(text.includes(part),part)
+const text=url.searchParams.get('text');for(const part of ['1 × Remolino de Seda','4,90','Nombre · Ana & Luis','Dirección · Calle Real 5, 2.º A, Vigo\\nCódigo postal · 36201','Email · ana@correo.es'])assert(text.includes(part),part)
 assert(!text.includes('Envío gratis'));assert(!text.includes('Regalo'));assert(!text.includes('Fecha'));basket[0]={i:0,j:0,s:'',n:4};cart();$('#order').onclick();assert(new URL($('#order').href).searchParams.get('text').includes('Envío gratis'));console.log('WhatsApp order OK')`)
+// The postcode: five digits of a Spanish province, and a notice when the order would leave the peninsula
+local={}
+open(1,`$('#add').onclick();const field=/<input id="who4"[^>]*>/.exec(panel.innerHTML)[0];assert(field.includes(' required '))
+const code=new RegExp('^(?:'+/pattern="([^"]+)"/.exec(field)[1]+')$')
+for(const ok of ['01001','28013','36201','07001','52006'])assert(code.test(ok),ok)
+for(const no of ['','2801','280130','00100','53000','99999','2801A','28 01'])assert(!code.test(no),no)
+for(const cp of ['07001','35001','38001','51001','52001'])assert(away(cp),cp)
+for(const cp of ['28013','08001','36201','50001','07',''])assert(!away(cp),cp)
+const write=v=>{$('#who4').value=v;$('#who4').oninput();return $('#far').textContent}
+assert.equal(write('28013'),'');assert(write('07001').includes('península'));assert.equal(write('28013'),'');restore();assert.equal(who[4],'28013');console.log('Postcode OK')`)
 // Without the data the order neither opens nor is copied
 open(1,`$('#add').onclick();const find=document.querySelector,done=[],chat=$('#order').href
 document.querySelector=s=>s==='.asks :invalid'?{focus(){done.push('focus')},parentNode:{scrollIntoView(){done.push('scroll')}}}:find(s)

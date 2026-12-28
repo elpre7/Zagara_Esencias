@@ -335,6 +335,8 @@ dialog.short{height:auto}
 .saving{font-weight:600}
 .asks{display:grid;gap:14px}
 .asks textarea{height:auto;line-height:1.35;resize:none}
+#far{margin-top:8px;font-size:14px}
+#far:empty{margin:0}
 .asks label{scroll-margin-top:88px}
 .asks small{display:none;align-items:center;gap:6px;margin-top:8px;font-size:14px}
 .asks small::before{content:"!";width:16px;border-radius:99px;background:var(--ink);color:#fff;font-size:12px;font-weight:600;line-height:16px;text-align:center}

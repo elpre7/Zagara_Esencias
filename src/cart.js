@@ -25,6 +25,8 @@ function suggestion(){
  if(contains(0)&&!contains(2))return ['Combina las rosas con un nudo, 5,90 €',products[2].url]
  return ['Explora los conjuntos de regalo','/regalos/']
 }
+// Balearic and Canary Islands, Ceuta and Melilla: a whole postcode from there is right, but orders stay within the peninsula.
+const away=code=>/^(07|35|38|51|52)\d{3}$/.test(code)
 // Free shipping: a ring that closes as the basket grows, around a flame. It keeps a gap until the order gets there.
 let filled=0
 function progress(total){
@@ -46,13 +48,16 @@ function cart(){
  show(`<h2>Tu cesta</h2>${progress(total)}${rows}${discount?`<p class="saving">${discount}</p>`:''}<a href="${url}">${hintText}</a>
 <div class="asks"><label>Tu nombre<input id="who0" required maxlength="60" autocomplete="name"><small>Escribe tu nombre</small></label>
 <label>Tu email<input id="who3" type="email" required pattern=".+@.+[.].+" maxlength="160" autocomplete="email"><small>Escribe un email válido</small></label>
-<label>Dirección de entrega (con código postal y localidad)<textarea id="who1" rows="2" required maxlength="160" autocomplete="street-address"></textarea><small>Escribe tu dirección</small></label>
+<label>Dirección de entrega (calle, número y localidad)<textarea id="who1" rows="2" required maxlength="160" autocomplete="street-address"></textarea><small>Escribe tu dirección</small></label>
+<div><label>Código postal<input id="who4" required inputmode="numeric" pattern="(0[1-9]|[1-4][0-9]|5[0-2])[0-9]{3}" maxlength="5" autocomplete="postal-code"><small>Escribe un código postal de 5 cifras</small></label><p id="far" role="status"></p></div>
 <label>¿Para cuándo lo necesitas? (opcional)<input id="who2" maxlength="60"></label></div>
-${total>FREE?'':'<p>Envío según destino dentro de la península. Gratis en pedidos de más de 50 € tras descuentos.</p>'}<p class="hint">Sin pago en la web. Confirmamos tu pedido por WhatsApp.</p><p class="hint">Zagara usa tus datos solo para tu pedido. Puedes pedir verlos, corregirlos o borrarlos. <a href="/ayuda/#datos">Datos personales</a></p><button class="link" id="copy">Copiar resumen</button><div role="status" id="status"></div>
+${total>FREE?'':'<p>Envío según destino dentro de la península. Gratis en pedidos de más de 50 € tras descuentos.</p>'}<p class="hint">Sin pago en la web. Confirmamos tu pedido por WhatsApp.</p><p class="hint">Zagara usa tus datos solo para tu pedido. Puedes pedir verlos, corregirlos o borrarlos. <a href="/privacidad/">Privacidad</a> · <a href="/terminos/">Términos y condiciones</a></p><button class="link" id="copy">Copiar resumen</button><div role="status" id="status"></div>
 <div class="pay"><p>Subtotal sin envío <b>${money(total)}</b></p><a class="cta" id="order" target="_blank" rel="noopener">Pedir por WhatsApp</a></div>`)
- who.forEach((v,k)=>{const field=$('#who'+k);field.value=v.trim();field.oninput=()=>{who[k]=field.value;save()};field.onchange=()=>field.value=field.value.trim()})
- const summary=()=>['Hola, me gustaría hacer este pedido:',...basket.map(l=>l.n+' × '+label(l)+' · '+money(l.n*price(l))),discount,'Subtotal sin envío · '+money(total),total>FREE&&'Envío gratis',...['Nombre','Dirección','Fecha','Email'].map((q,k)=>who[k].trim()&&q+' · '+who[k].trim().replace(/[\s,]*\n\s*/g,', '))].filter(Boolean).join('\n')
- // An order needs a name, an email and an address. The first one missing gets the cursor, and each one says what it lacks.
+ const far=()=>$('#far').textContent=away(who[4].trim())?'Solo enviamos dentro de la península. No llegamos a Baleares, Canarias, Ceuta ni Melilla.':''
+ far()
+ who.forEach((v,k)=>{const field=$('#who'+k);field.value=v.trim();field.oninput=()=>{who[k]=field.value;save();far()};field.onchange=()=>field.value=field.value.trim()})
+ const summary=()=>['Hola, me gustaría hacer este pedido:',...basket.map(l=>l.n+' × '+label(l)+' · '+money(l.n*price(l))),discount,'Subtotal sin envío · '+money(total),total>FREE&&'Envío gratis',...[['Nombre',0],['Dirección',1],['Código postal',4],['Fecha',2],['Email',3]].map(([q,k])=>who[k].trim()&&q+' · '+who[k].trim().replace(/[\s,]*\n\s*/g,', '))].filter(Boolean).join('\n')
+ // An order needs a name, an email, an address and its postcode. The first one missing gets the cursor, and each one says what it lacks.
  const ready=()=>{
   const missing=$('.asks :invalid')
   if(!missing)return true

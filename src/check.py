@@ -3,15 +3,21 @@ from pathlib import Path
 import json,re
 from urllib.parse import urlparse,urljoin
 D=Path('dist')
-pages={'/'+str(f.relative_to(D))[:-10]:html.fromstring(f.read_bytes().decode()) for f in D.rglob('index.html')}
+pages={'/'+f.relative_to(D).as_posix()[:-10]:html.fromstring(f.read_bytes().decode()) for f in D.rglob('index.html')}
 root=pages['/'].xpath('//link[@rel="canonical"]/@href')[0].rstrip('/')
 titles=set();metas=set();seen=set();types={}
+def size(f): # Width and height of a JPEG
+ b=f.read_bytes();i=2
+ while b[i+1] not in (0xC0,0xC2):i+=2+int.from_bytes(b[i+2:i+4],'big')
+ return int.from_bytes(b[i+7:i+9],'big'),int.from_bytes(b[i+5:i+7],'big')
 def check(u):
  if u in seen:return
  seen.add(u)
  t=pages[u]
  title=t.findtext('.//title');meta=t.xpath('//meta[@name="description"]/@content')[0]
  assert len(t.xpath('//h1'))==1 and title and title not in titles and meta and meta not in metas,(u,title,meta)
+ assert len(title)<=60,(u,len(title),title)
+ assert size(D/t.xpath('//meta[@property="og:image"]/@content')[0].removeprefix(root+'/'))==(1200,630),u
  assert 'noindex' in t.xpath('//meta[@name="robots"]/@content')[0]
  titles.add(title);metas.add(meta)
  assert t.xpath('//link[@rel="canonical"]/@href|//meta[@property="og:url"]/@content')==[root+u]*2
