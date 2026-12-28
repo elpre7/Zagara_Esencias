@@ -1,5 +1,7 @@
 {
   "name": "zagara",
   "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "routes": [{ "pattern": "zagara.es", "custom_domain": true }],
   "assets": { "directory": "./_site", "not_found_handling": "404-page" }
 }
