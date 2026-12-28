@@ -2,6 +2,9 @@ const products=[{"name": "Rosa de Azahar", "url": "/velas/vela-rosas-artesanal/"
 const $=s=>document.querySelector(s),dialog=$('dialog'),panel=$('#panel')
 const money=n=>(n/100).toLocaleString('es-ES',{style:'currency',currency:'EUR'})
 const FREE=5000
+// Umami counts visits and orders. Never send it a name, an email, an address, a date or an order number.
+// When it fails or is blocked, the shop goes on.
+function track(name,data){try{window.umami?.track(name,data)?.catch?.(()=>{})}catch{}}
 // Products 0 to 8 are candles: up to 10 of each one, adding up its colours and scents.
 // Wax melts and burners only have the 99 per line limit.
 const MAX=10,full='Máximo 10 de cada vela'
@@ -9,7 +12,7 @@ const units=(lines,i)=>lines.reduce((sum,l)=>sum+(l.i===i?l.n:0),0)
 const room=(lines,i,n)=>Math.min((products[i].stock??99)-n,i<9?MAX-units(lines,i):99)
 // Basket line: i product, j option, s wax melt scents, n units.
 // The email and the postcode go last in who, so the baskets already saved keep each answer in its place.
-let basket=[],who=['','','','',''],added=null
+let basket=[],who=['','','','',''],order=['',''],added=null
 const price=l=>products[l.i].prices[l.j]??products[l.i].price
 const label=l=>[products[l.i].name,products[l.i].opts[l.j],l.s].filter(Boolean).join(' · ')
 const scentCount=i=>i===9?4:0
@@ -30,6 +33,7 @@ function restore(){
  try{
   const v=JSON.parse(localStorage.getItem('zagara6'))
   if(Array.isArray(v?.b)){
+   order=[0,1].map(k=>String(v.o?.[k]||''))
    basket=[]
    for(const l of v.b.filter(valid)){l.n=Math.min(l.n,room(basket,l.i,0));if(l.n)basket.push(l)}
    who=who.map((_,k)=>String(v.w?.[k]||'').slice(0,160))
@@ -39,9 +43,21 @@ function restore(){
 }
 function save(){
  updateCount()
- try{localStorage.setItem('zagara6',JSON.stringify({b:basket,w:who}))}catch{}
+ if(!basket.length)order=['','']
+ try{localStorage.setItem('zagara6',JSON.stringify({b:basket,w:who,o:order}))}catch{}
 }
 restore()
+// The number that tells one order from another: month, day and four signs that are not mistaken for others.
+// It stays the same while the basket does, so asking twice for the same order gives the same number.
+function orderNumber(){
+ const now=JSON.stringify(basket)
+ if(order[0]!==now){
+  const d=new Date(),two=n=>String(n).padStart(2,'0'),signs='23456789ABCDEFGHJKLMNPQRSTUVWXYZ'
+  order=[now,'Z-'+two(d.getMonth()+1)+two(d.getDate())+'-'+[0,0,0,0].map(()=>signs[Math.floor(Math.random()*signs.length)]).join('')]
+  save()
+ }
+ return order[1]
+}
 
 // A piece in its small picture, the knot in its colour. Beside the name of a scent goes its plant.
 const thumb=(i,j)=>`<div class="pic"><img class="piece" src="${products[i].photos[j]??products[i].photos[0]}" alt="" style="${products[i].fit}"></div>`
@@ -61,7 +77,7 @@ dialog.onclick=e=>{const a=e.target.closest('a');if(e.target===dialog||a?.hash&&
 $('#menu').onclick=e=>{if(e.target.closest('a'))$('#menu').hidePopover()}
 
 // Adding from a picture: straight to the basket or, when there is something to choose, one tap more.
-function take(i,j){put(basket,i,j,'',1);added=[i,j,''].join();save();cart()}
+function take(i,j){put(basket,i,j,'',1);added=[i,j,''].join();save();track('anadir_cesta',{producto:products[i].name,unidades:1,origen:'listado'});cart()}
 function quick(i){
  const p=products[i]
  if(scentCount(i))return location.href=p.url
@@ -228,7 +244,11 @@ const follow=s=>{
 const packs=[...document.querySelectorAll('.pack select,.trio select')]
 packs.forEach(s=>s.onchange=()=>follow(s))
 let update
+// Seconds that the page of a piece has been on screen. The time in other tabs does not count.
+let shown=0,from=null
+function clock(){const now=performance.now();if(from!==null)shown+=now-from;from=document.hidden?null:now;return Math.round(shown/1000)}
 if($('.product')){
+ clock();document.addEventListener('visibilitychange',clock)
  const i=Number($('.product').dataset.id),form=$('.buy'),view=$('.view'),shots=[...$('.thumbs').children],gallery=rail(view)
  shots.forEach((b,k)=>b.onclick=()=>gallery(k))
  view.addEventListener('scroll',()=>{const now=Math.round(view.scrollLeft/view.clientWidth);shots.forEach((b,k)=>b.setAttribute('aria-pressed',k===now))})
@@ -257,7 +277,7 @@ if($('.product')){
   }
   form.onchange=()=>{dress();update()}
   $('#less').onclick=()=>{qty--;update()};$('#more').onclick=()=>{qty++;update()}
-  $('#add').onclick=()=>{put(basket,i,option(),wax(),qty);added=[i,option(),wax()].join();save();cart()}
+  $('#add').onclick=()=>{put(basket,i,option(),wax(),qty);added=[i,option(),wax()].join();save();track('anadir_cesta',{producto:products[i].name,unidades:qty,origen:'ficha',segundos:clock()});cart()}
   dialog.addEventListener('close',update)
   dress();update()
  }
@@ -278,7 +298,7 @@ window.addEventListener('load',()=>document.querySelectorAll('[loading]:not(.swa
 // A link to a folded text unfolds it.
 for(const type of ['load','hashchange'])window.addEventListener(type,()=>$('details:target')?.setAttribute('open',''))
 window.addEventListener('pageshow',event=>{
- if(event.persisted)restore()
+ if(event.persisted){restore();clock();shown=0}
  // Without the page cache, Back restores the options chosen but not their photos.
  else{packs.forEach(follow);$('.buy')?.onchange?.()}
  update?.()
@@ -286,13 +306,18 @@ window.addEventListener('pageshow',event=>{
 
 function amberCount(){return units(basket,5)}
 function savings(n){return Math.floor(n/3)*310}
+const subtotal=()=>basket.reduce((s,l)=>s+l.n*price(l),0)-savings(amberCount())
+const summed=()=>({unidades:basket.reduce((s,l)=>s+l.n,0),importe:subtotal()/100})
+function openCart(){track('abrir_cesta',summed());cart()}
 function addPack(form){
  const next=basket.map(l=>({...l}))
  for(const field of form.querySelectorAll('[data-item]')){
   if(!put(next,Number(field.dataset.item),Number(field.value||0),'',1)){form.querySelector('[role=status]').textContent=full+'. Revisa tu cesta.';return}
  }
  form.querySelector('[role=status]').textContent=''
- basket=next;added='pack';save();cart()
+ basket=next;added='pack';save()
+ track('anadir_cesta',{producto:form.querySelector('h3')?.textContent||'Tre Essenze',unidades:form.querySelectorAll('[data-item]').length,origen:'conjunto'})
+ cart()
 }
 function adjust(k,n){
  const y=panel.scrollTop,line=basket[k]
@@ -321,9 +346,7 @@ function progress(total){
  return `<div class="line free${now<100?'':before<100?' full lit':' full'}" style="--now:${now};--before:${before}"><div><svg viewBox="0 0 84 84" aria-hidden="true"><linearGradient id="gold" x1="1" x2="0" y2="1"><stop stop-color="#efcf83"/><stop offset="1" stop-color="#d29a35"/></linearGradient><circle cx="42" cy="42" r="37.5"/><circle cx="42" cy="42" r="37.5" pathLength="100" stroke="url(#gold)"/></svg><i></i></div><p>${now<100?'Te faltan <b>'+money(FREE+1-total)+'</b> para el envío gratis':'<b>Envío gratis</b> en este pedido'}</p></div>`
 }
 function cart(){
- let total=basket.reduce((s,l)=>s+l.n*price(l),0)
- const count=amberCount(),off=savings(count),missing=3-count%3
- total-=off
+ const total=subtotal(),count=amberCount(),off=savings(count),missing=3-count%3
  const discount=off?'Tre Essenze · −15 % en '+Math.floor(count/3)*3+' ámbar · −'+money(off):''
  const [hintText,url]=count%3&&count+missing<=MAX?['Te falta'+(missing===1?' una ámbar':'n dos ámbar')+' para el 15 % en el trío',products[5].url]:suggestion()
  const rows=basket.map((l,k)=>{
@@ -342,7 +365,7 @@ ${total>FREE?'':'<p>Envío según destino dentro de la península. Gratis en ped
  const far=()=>$('#far').textContent=away(who[4].trim())?'Solo enviamos dentro de la península. No llegamos a Baleares, Canarias, Ceuta ni Melilla.':''
  far()
  who.forEach((v,k)=>{const field=$('#who'+k);field.value=v.trim();field.oninput=()=>{who[k]=field.value;save();far()};field.onchange=()=>field.value=field.value.trim()})
- const summary=()=>['Hola, me gustaría hacer este pedido:',...basket.map(l=>l.n+' × '+label(l)+' · '+money(l.n*price(l))),discount,'Subtotal sin envío · '+money(total),total>FREE&&'Envío gratis',...[['Nombre',0],['Dirección',1],['Código postal',4],['Fecha',2],['Email',3]].map(([q,k])=>who[k].trim()&&q+' · '+who[k].trim().replace(/[\s,]*\n\s*/g,', '))].filter(Boolean).join('\n')
+ const summary=()=>['Hola, me gustaría hacer este pedido:','Pedido · '+orderNumber(),...basket.map(l=>l.n+' × '+label(l)+' · '+money(l.n*price(l))),discount,'Subtotal sin envío · '+money(total),total>FREE&&'Envío gratis',...[['Nombre',0],['Dirección',1],['Código postal',4],['Fecha',2],['Email',3]].map(([q,k])=>who[k].trim()&&q+' · '+who[k].trim().replace(/[\s,]*\n\s*/g,', '))].filter(Boolean).join('\n')
  // An order needs a name, an email, an address and its postcode. The first one missing gets the cursor, and each one says what it lacks.
  const ready=()=>{
   const missing=$('.asks :invalid')
@@ -350,8 +373,8 @@ ${total>FREE?'':'<p>Envío según destino dentro de la península. Gratis en ped
   $('.asks').className='asks tried'
   missing.focus({preventScroll:true});missing.parentNode.scrollIntoView({behavior:calm()?'auto':'smooth'})
  }
- $('#order').onclick=e=>{if(ready())$('#order').href='https://wa.me/34614432264?text='+encodeURIComponent(summary());else e.preventDefault()}
+ $('#order').onclick=e=>{if(!ready())return e.preventDefault();$('#order').href='https://wa.me/34614432264?text='+encodeURIComponent(summary());track('pedir_whatsapp',summed())}
  $('#order').href='https://wa.me/34614432264'
- $('#copy').onclick=async()=>{if(!ready())return;const s=summary()
+ $('#copy').onclick=async()=>{if(!ready())return;const s=summary();track('copiar_resumen',summed())
  try{await navigator.clipboard.writeText(s);$('#status').textContent='Resumen copiado. Todavía no se ha enviado.';$('#status').innerHTML+='<p><a href="https://www.instagram.com/zagara_esencias/">Abrir Instagram para pegar el resumen</a></p>'}catch{let t=document.createElement('textarea');t.value=s;t.readOnly=true;$('#status').replaceChildren(t);t.select()}}
 }

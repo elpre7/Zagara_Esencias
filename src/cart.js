@@ -1,12 +1,17 @@
 function amberCount(){return units(basket,5)}
 function savings(n){return Math.floor(n/3)*310}
+const subtotal=()=>basket.reduce((s,l)=>s+l.n*price(l),0)-savings(amberCount())
+const summed=()=>({unidades:basket.reduce((s,l)=>s+l.n,0),importe:subtotal()/100})
+function openCart(){track('abrir_cesta',summed());cart()}
 function addPack(form){
  const next=basket.map(l=>({...l}))
  for(const field of form.querySelectorAll('[data-item]')){
   if(!put(next,Number(field.dataset.item),Number(field.value||0),'',1)){form.querySelector('[role=status]').textContent=full+'. Revisa tu cesta.';return}
  }
  form.querySelector('[role=status]').textContent=''
- basket=next;added='pack';save();cart()
+ basket=next;added='pack';save()
+ track('anadir_cesta',{producto:form.querySelector('h3')?.textContent||'Tre Essenze',unidades:form.querySelectorAll('[data-item]').length,origen:'conjunto'})
+ cart()
 }
 function adjust(k,n){
  const y=panel.scrollTop,line=basket[k]
@@ -35,9 +40,7 @@ function progress(total){
  return `<div class="line free${now<100?'':before<100?' full lit':' full'}" style="--now:${now};--before:${before}"><div><svg viewBox="0 0 84 84" aria-hidden="true"><linearGradient id="gold" x1="1" x2="0" y2="1"><stop stop-color="#efcf83"/><stop offset="1" stop-color="#d29a35"/></linearGradient><circle cx="42" cy="42" r="37.5"/><circle cx="42" cy="42" r="37.5" pathLength="100" stroke="url(#gold)"/></svg><i></i></div><p>${now<100?'Te faltan <b>'+money(FREE+1-total)+'</b> para el envío gratis':'<b>Envío gratis</b> en este pedido'}</p></div>`
 }
 function cart(){
- let total=basket.reduce((s,l)=>s+l.n*price(l),0)
- const count=amberCount(),off=savings(count),missing=3-count%3
- total-=off
+ const total=subtotal(),count=amberCount(),off=savings(count),missing=3-count%3
  const discount=off?'Tre Essenze · −15 % en '+Math.floor(count/3)*3+' ámbar · −'+money(off):''
  const [hintText,url]=count%3&&count+missing<=MAX?['Te falta'+(missing===1?' una ámbar':'n dos ámbar')+' para el 15 % en el trío',products[5].url]:suggestion()
  const rows=basket.map((l,k)=>{
@@ -56,7 +59,7 @@ ${total>FREE?'':'<p>Envío según destino dentro de la península. Gratis en ped
  const far=()=>$('#far').textContent=away(who[4].trim())?'Solo enviamos dentro de la península. No llegamos a Baleares, Canarias, Ceuta ni Melilla.':''
  far()
  who.forEach((v,k)=>{const field=$('#who'+k);field.value=v.trim();field.oninput=()=>{who[k]=field.value;save();far()};field.onchange=()=>field.value=field.value.trim()})
- const summary=()=>['Hola, me gustaría hacer este pedido:',...basket.map(l=>l.n+' × '+label(l)+' · '+money(l.n*price(l))),discount,'Subtotal sin envío · '+money(total),total>FREE&&'Envío gratis',...[['Nombre',0],['Dirección',1],['Código postal',4],['Fecha',2],['Email',3]].map(([q,k])=>who[k].trim()&&q+' · '+who[k].trim().replace(/[\s,]*\n\s*/g,', '))].filter(Boolean).join('\n')
+ const summary=()=>['Hola, me gustaría hacer este pedido:','Pedido · '+orderNumber(),...basket.map(l=>l.n+' × '+label(l)+' · '+money(l.n*price(l))),discount,'Subtotal sin envío · '+money(total),total>FREE&&'Envío gratis',...[['Nombre',0],['Dirección',1],['Código postal',4],['Fecha',2],['Email',3]].map(([q,k])=>who[k].trim()&&q+' · '+who[k].trim().replace(/[\s,]*\n\s*/g,', '))].filter(Boolean).join('\n')
  // An order needs a name, an email, an address and its postcode. The first one missing gets the cursor, and each one says what it lacks.
  const ready=()=>{
   const missing=$('.asks :invalid')
@@ -64,8 +67,8 @@ ${total>FREE?'':'<p>Envío según destino dentro de la península. Gratis en ped
   $('.asks').className='asks tried'
   missing.focus({preventScroll:true});missing.parentNode.scrollIntoView({behavior:calm()?'auto':'smooth'})
  }
- $('#order').onclick=e=>{if(ready())$('#order').href='https://wa.me/34614432264?text='+encodeURIComponent(summary());else e.preventDefault()}
+ $('#order').onclick=e=>{if(!ready())return e.preventDefault();$('#order').href='https://wa.me/34614432264?text='+encodeURIComponent(summary());track('pedir_whatsapp',summed())}
  $('#order').href='https://wa.me/34614432264'
- $('#copy').onclick=async()=>{if(!ready())return;const s=summary()
+ $('#copy').onclick=async()=>{if(!ready())return;const s=summary();track('copiar_resumen',summed())
  try{await navigator.clipboard.writeText(s);$('#status').textContent='Resumen copiado. Todavía no se ha enviado.';$('#status').innerHTML+='<p><a href="https://www.instagram.com/zagara_esencias/">Abrir Instagram para pegar el resumen</a></p>'}catch{let t=document.createElement('textarea');t.value=s;t.readOnly=true;$('#status').replaceChildren(t);t.select()}}
 }

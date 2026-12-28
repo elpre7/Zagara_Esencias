@@ -1,12 +1,12 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs')
-let local={}
+let local={},sent=[]
 const storage=a=>({setItem:(k,v)=>a[k]=v,getItem:k=>a[k]})
 function open(id,code,search=''){
  const els={},sel=s=>els[s]??={children:[],dataset:{id:String(id)},value:'0',src:'',srcset:'',elements:{v:{value:'0'}},showModal(){this.open=true},focus(){},addEventListener(){},setAttribute(){},removeAttribute(){},querySelectorAll:()=>[],style:{setProperty(){}},getBoundingClientRect:()=>({left:0})}
  sel('.thumbs').children=sel('.view').children=[0,1,2].map(()=>({setAttribute(){},getBoundingClientRect:()=>({left:0})}))
  sel('#panel').textContent='';let querySelector=s=>['.hero','.strip','.asks :invalid'].includes(s)?null:sel(s)
  const picks=['Lavanda','Sandía','Vainilla','Eucalipto'].map(value=>({value,parentNode:{}})),querySelectorAll=s=>id===9&&s==='.waxpick'?picks:[]
- vm.runInNewContext(fs.readFileSync('dist/shop.js','utf8')+'\n'+code,{assert,URL,URLSearchParams,localStorage:storage(local),document:{querySelector,querySelectorAll},window:{addEventListener(){},matchMedia:()=>({matches:true})},location:{search},performance:{now:()=>0},requestAnimationFrame(){},fs,console})
+ vm.runInNewContext(fs.readFileSync('dist/shop.js','utf8')+'\n'+code,{assert,URL,URLSearchParams,localStorage:storage(local),sent,navigator:{clipboard:{writeText:async()=>{}}},document:{querySelector,querySelectorAll,hidden:false,addEventListener(k,f){this[k]=f}},window:{umami:{track:(...e)=>sent.push(e)},addEventListener(k,f){this[k]=f},matchMedia:()=>({matches:true})},location:{search},performance:{now:()=>0},requestAnimationFrame(){},fs,console})
 }
 open(0,`assert.equal(products.length,23);for(const p of products)for(const photo of p.photos)assert(fs.existsSync('dist'+photo),p.name); $('#more').onclick();$('#add').onclick();assert(panel.innerHTML.includes('27,80'));results('ambar');assert($('#results').innerHTML.includes('>Ámbar'));results('brownie');assert($('#results').innerHTML.includes('Caja Pétalos'))`)
 open(2,`$('.buy').elements.v.value='1';$('.buy').onchange();$('#add').onclick();assert(panel.innerHTML.includes('Verde agua'));assert(panel.innerHTML.includes('33,70'))`)
@@ -110,3 +110,28 @@ open(12,`products.forEach((p,i)=>{
  assert(html.includes(p.note));assert.equal(html.includes('id="add"'),p.stock>0,p.name)
  assert(!put([],i,0,'',p.stock+1));if(p.stock)assert(put([],i,0,'',p.stock))
 });console.log('Stock OK')`)
+// Umami hears what is added, from where and after how long on screen, and what is ordered. Never who orders nor the order number
+local={};sent.length=0
+open(1,`let t=0;performance.now=()=>t
+const last=()=>JSON.stringify(sent.at(-1)),who1=['Ana Ruiz','Calle Real 5','12 de mayo','ana@correo.es','36201']
+t=9000;document.hidden=true;document.visibilitychange();t=60000;document.hidden=false;document.visibilitychange();t=63400
+$('#more').onclick();$('#add').onclick();assert.equal(last(),'["anadir_cesta",{"producto":"Remolino de Seda","unidades":2,"origen":"ficha","segundos":12}]')
+t=90000;window.pageshow({persisted:true});t=95000;$('#add').onclick();assert(last().includes('"segundos":5}'),last())
+take(5,2);assert.equal(last(),'["anadir_cesta",{"producto":"'+products[5].name+'","unidades":1,"origen":"listado"}]')
+const fields=[0,1,2].map(value=>({dataset:{item:5},value})),pack=h3=>({querySelectorAll:()=>fields,querySelector:s=>s==='h3'?h3:{}})
+addPack(pack(null));assert.equal(last(),'["anadir_cesta",{"producto":"Tre Essenze","unidades":3,"origen":"conjunto"}]')
+addPack(pack({textContent:'Un conjunto'}));assert(last().includes('"producto":"Un conjunto"'))
+basket=[{i:1,j:0,s:'',n:2},{i:5,j:0,s:'',n:3}];who=who1;save();openCart();assert.equal(last(),'["abrir_cesta",{"unidades":5,"importe":27.4}]')
+$('#order').onclick();assert.equal(last(),'["pedir_whatsapp",{"unidades":5,"importe":27.4}]');$('#copy').onclick();assert.equal(last(),'["copiar_resumen",{"unidades":5,"importe":27.4}]')
+const all=JSON.stringify(sent);for(const secret of [...who1,orderNumber()])assert(!all.includes(secret),secret)
+const before=sent.length,find=document.querySelector;document.querySelector=s=>s==='.asks :invalid'?{focus(){},parentNode:{scrollIntoView(){}}}:find(s)
+$('#order').onclick({preventDefault(){}});$('#copy').onclick();assert.equal(sent.length,before);document.querySelector=find
+for(const broken of [undefined,{track(){throw Error('no')}},{track:()=>Promise.reject(Error('no'))}]){window.umami=broken;$('#order').href='';$('#order').onclick();assert($('#order').href.includes('?text='))}
+console.log('Visit counting OK')`)
+// The order number lasts as long as the basket, also after opening the shop again
+local={}
+open(1,`$('#add').onclick();const text=()=>{$('#order').onclick();return new URL($('#order').href).searchParams.get('text')},id=()=>/^Pedido · (Z-\\d{4}-[2-9A-HJ-NP-Z]{4})$/m.exec(text())[1]
+const first=id();assert.equal(id(),first);who[0]='Ana';save();cart();assert.equal(id(),first);restore();cart();assert.equal(id(),first)
+adjust(0,1);const second=id();assert.notEqual(second,first);assert.equal(id(),second);adjust(0,-9);assert.equal(order.join(''),'')`)
+local={zagara6:JSON.stringify({b:[{i:1,j:0,s:'',n:1}],w:['Ana']})}
+open(1,`assert.equal(order.join(''),'');cart();assert(/^Z-/.test(orderNumber()));const kept=orderNumber();restore();assert.equal(orderNumber(),kept);console.log('Order number OK')`)
