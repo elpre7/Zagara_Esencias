@@ -2,7 +2,7 @@ from sections import *
 import re
 D=Path('dist')
 S=Path('src')
-base='https://elpre7.github.io/Zagara_Esencias' # The address of the shop. It changes here when it has its own domain.
+base='https://zagara.es' # The address of the shop.
 layout=(S/'index.html').read_text()
 def dumps(x):return json.dumps(x,ensure_ascii=False).replace('<','\\u003c')
 def jpg(k):return base+src(k)+'.jpg'
