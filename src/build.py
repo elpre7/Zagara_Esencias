@@ -39,14 +39,14 @@ def slide(n,i,k):
 def deal(n,i):
  verb={5:'Elegir aroma',2:'Elegir color'}.get(i,'Añadir a la cesta')
  return f'<div{"" if n else " class=on"}><p><b>{items[i][0]}</b> {cost(i)}</p><button class="cta" onclick="quick({i})">{verb}</button>{a(path(i),"Ver la vela","more")}</div>'
-hero=f'''<section class="hero"><h1>Velas hechas a&nbsp;mano.</h1><p>Inspiradas en el Mediterráneo.</p><div class="lineup">{''.join(slide(n,*s) for n,s in enumerate(stars))}</div><div class="deals stack">{''.join(deal(n,s[0]) for n,s in enumerate(stars))}</div></section>'''
+hero=f'''<section class="hero"><h1>Velas hechas a&nbsp;mano</h1><p>Inspiradas en el Mediterráneo</p><div class="lineup">{''.join(slide(n,*s) for n,s in enumerate(stars))}</div><div class="deals stack">{''.join(deal(n,s[0]) for n,s in enumerate(stars))}</div></section>'''
 ribbon=f'<aside class="ribbon" aria-label="Promociones"><p>{a("/tre-essenze/","Tre Essenze: tres velas ámbar por 17,60 €","more")}</p><p>Envío gratis en pedidos de más de 50 €</p></aside>'
 shelf=f'''<section class="shelf" id="velas">{kinds()}<h2>La colección. <span>Elige la tuya.</span></h2>{grid([0,5,2,7,3,1,4,6,8,9],extra=trio+tile(10))}{hint}</section>'''
 aromas=f'''<section id="aromas"><div class="pic">{garden()}{shown(5,(100,46))}</div>
 <div><h2>Aromas. <span>¿A qué huele tu casa ideal?</span></h2><div id="notes">{''.join(f'<button aria-pressed="{str(j==0).lower()}">{s[1]}</button>' for j,s in enumerate(scents))}</div>
-<div id="description" class="stack">{''.join(f'<div{"" if j else " class=on"} style="--t:{2+len(s[3].split())/3:.1f}s"><p>{s[3]}</p><button class="cta" onclick="take(5,{j})">Añadir Ámbar · {cost(5)}</button>{a(ar(j),"Ver sus tres formatos","more")}</div>' for j,s in enumerate(scents))}</div></div></section>'''
+<div id="description" class="stack">{''.join(f'<div{"" if j else " class=on"}><p>{s[3]}</p><button class="cta" onclick="take(5,{j})">Añadir Ámbar · {cost(5)}</button>{a(ar(j),"Ver sus tres formatos","more")}</div>' for j,s in enumerate(scents))}</div></div></section>'''
 order=sorted(cats[7][3],key=lambda i:left(i)==0)
-burnerstrip=f'''<section class="shelf"><div class="row"><h2>Quemadores. <span>Para tus wax melts.</span></h2><div class="arrows"><button class="icon" aria-label="Ver los anteriores"><svg viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button><button class="icon" aria-label="Ver los siguientes"><svg viewBox="0 0 24 24"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button></div></div><div class="strip" tabindex="0" role="region" aria-label="Quemadores para wax melts">{''.join(tile(i) for i in order)}</div></section>'''
+burnerstrip=f'''<section class="shelf"><div class="row"><h2>Quemadores. <span>Para tus wax melts.</span></h2>{a(cat(7),"Ver todos","more")}</div><div class="strip" role="region" aria-label="Quemadores para wax melts">{''.join(tile(i) for i in order)}</div></section>'''
 giftwall='<section class="shelf"><h2>Regalos. <span>Uno para cada ocasión.</span></h2><div class="sets">'+''.join(f'<a href="/regalos/#{anchor(g[0])}"><h3>{g[0]}</h3><p>{g[1]}</p><p class="price">{total(g[2])}</p>{group(g[2],(80,40))}</a>' for g in gifts)+'</div></section>'
 def lit(m):
  # The candle lights the story up word by word: --i is the place of each word in its paragraph

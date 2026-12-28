@@ -121,20 +121,21 @@ function searchShop(){show('<h2>Buscar en la colección</h2><input aria-label="B
 // along and a spring takes them to their place. size is how far apart two pieces are.
 function roller(box,{size,place,land,touch}){
  let speed=0,frame=0,last,drag=null,moved=false
- const r={at:0,goal:0,go(goal){r.goal=goal;if(!frame){last=performance.now();frame=requestAnimationFrame(roll)}}}
+ const r={at:0,goal:0,go(goal){r.goal=goal;if(!frame){last=performance.now();frame=requestAnimationFrame(roll)}},stop(){cancelAnimationFrame(frame);frame=0}}
  function roll(now){
   const dt=Math.min(.03,(now-last)/1000);last=now
   speed+=((r.goal-r.at)*80-speed*17.9)*dt;r.at+=speed*dt
   if(Math.abs(r.goal-r.at)+Math.abs(speed)<.002){r.at=r.goal;speed=0;frame=0}else frame=requestAnimationFrame(roll)
   place(!frame)
  }
- box.onpointerdown=e=>{moved=false;if(!e.button&&(touch||e.pointerType==='mouse'))drag={x:e.clientX,t:e.timeStamp,v:0}}
+ // What is pressed on the move stays under the finger until it lets go.
+ box.onpointerdown=e=>{moved=false;if(!e.button&&(touch||e.pointerType==='mouse')){drag={x:e.clientX,t:e.timeStamp,v:0};r.stop()}}
  box.onpointermove=e=>{
   if(!e.buttons)drop(e)
   if(!drag)return
   if(!moved){
    if(Math.abs(e.clientX-drag.x)<7)return
-   moved=true;Object.assign(drag,{x:e.clientX,t:e.timeStamp,from:r.at});box.setPointerCapture(e.pointerId);box.setAttribute('data-held','');cancelAnimationFrame(frame);frame=0
+   moved=true;Object.assign(drag,{x:e.clientX,t:e.timeStamp,from:r.at});box.setPointerCapture(e.pointerId);box.setAttribute('data-held','')
    return
   }
   const before=r.at;r.at=drag.from-(e.clientX-drag.x)/size()
@@ -142,6 +143,7 @@ function roller(box,{size,place,land,touch}){
  }
  // A hand that stops before letting go does not throw them.
  function drop(e){
+  if(drag&&!moved)r.go(r.goal)
   if(drag&&moved){box.removeAttribute('data-held');speed=e.type==='pointercancel'||e.timeStamp-drag.t>90?0:drag.v;land(r.at+speed*.25,drag.from)}
   drag=null
  }
@@ -152,47 +154,58 @@ function roller(box,{size,place,land,touch}){
 }
 
 const one=(to,from)=>Math.max(Math.round(from)-1,Math.min(Math.round(from)+1,Math.round(to)))
-// A row that a finger scrolls also follows the mouse. Past the ends it gives way a little and comes back.
-function rail(row,land=to=>to){
+// Pictures that a finger scrolls also follow the mouse, one at a time. Past the ends they give way a little and come back.
+function rail(row){
  const items=[...row.children],left=t=>t.getBoundingClientRect().left
  const size=()=>(left(items.at(-1))-left(items[0]))/(items.length-1),end=()=>row.scrollWidth-row.clientWidth
- const r=roller(row,{size,land:(to,from)=>go(land(to,from)),place(done){
+ const r=roller(row,{size,land:(to,from)=>go(one(to,from)),place(done){
   const x=r.at*size(),at=Math.max(0,Math.min(end(),x))
   row.style.scrollSnapType=done?'':'none';row.scrollLeft=at;row.style.setProperty('--over',(at-x)*.3+'px')
  }})
- const go=to=>r.go(Math.max(0,Math.min(end()/size(),Math.round(to))))
+ const go=to=>r.go(Math.max(0,Math.min(items.length-1,to)))
  row.addEventListener('scroll',()=>{if(!row.style.scrollSnapType)r.at=r.goal=row.scrollLeft/size()})
- return {go,page:way=>go(r.goal+way*Math.max(1,Math.floor(row.clientWidth/size())-1)),ends:()=>[row.scrollLeft<2,row.scrollLeft>end()-2]}
+ return go
+}
+// A row without ends: after the last piece comes the first. --d is how many places each one is from its spot, back how many
+// go before it, and turn hears which one arrives and whether a hand brought it. Gives back how to call the next one.
+function ring(row,{back,size,turn,near=Math.round}){
+ const items=[...row.children],n=items.length,wrap=d=>((d+back)%n+n)%n-back
+ const place=()=>items.forEach((t,k)=>t.style.setProperty('--d',wrap(k-r.at).toFixed(4)))
+ const r=roller(row,{touch:true,size,place,land:(to,from)=>go(near(to,from),true)})
+ function go(to,hand=false){turn((to%n+n)%n,hand);r.go(to)}
+ row.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))go(r.goal+wrap(items.findIndex(t=>t.contains(e.target))-r.goal),true)})
+ // Two fingers sideways on a trackpad push it too.
+ let rest
+ row.addEventListener('wheel',e=>{
+  if(Math.abs(e.deltaX)<=Math.abs(e.deltaY))return
+  e.preventDefault();r.stop();r.at+=e.deltaX/size();place()
+  clearTimeout(rest);rest=setTimeout(()=>go(Math.round(r.at+Math.sign(e.deltaX)*.3),true),120)
+ },{passive:false})
+ place()
+ return ()=>go(r.goal+1)
 }
 
 if($('.hero')){
- const hero=$('.hero'),row=$('.lineup'),slides=[...row.children],n=slides.length,aromas=$('#aromas'),notes=[...$('#notes').children],text=$('#description')
- const wrap=d=>((d+n/2)%n+n)%n-n/2
- const r=roller(row,{touch:true,size:()=>slides[0].offsetWidth*getComputedStyle(hero).getPropertyValue('--g'),place:()=>slides.forEach((s,k)=>s.style.setProperty('--d',wrap(k-r.at).toFixed(4))),land:(to,from)=>go(one(to,from),true)})
- function go(to,hand=false){hero.classList.toggle('hand',hand);pick($('.deals').children,(to%n+n)%n);r.go(to)}
- slides.forEach((s,k)=>s.onfocus=()=>{if(s.matches(':focus-visible'))go(r.goal+wrap(k-r.goal),true)})
+ const hero=$('.hero'),aromas=$('#aromas'),strip=$('.strip'),shelf=strip.parentElement,notes=[...$('#notes').children],text=$('#description')
+ const again=box=>{const wait=box.querySelector('.on').getAnimations().find(a=>a.animationName==='wait');if(wait)wait.currentTime=0}
  let scent=0
  function smell(j,hand=false){
   scent=j;aromas.classList.toggle('hand',hand);text.ariaLive=hand?'polite':'off'
   notes.forEach((b,k)=>b.setAttribute('aria-pressed',k===j));pick(text.children,j);pick(aromas.querySelectorAll('.scent'),j)
  }
  notes.forEach((b,j)=>b.onclick=()=>smell(j,true))
- // The pieces and the scents pass by themselves: the stylesheet keeps the time of each one and here comes the next.
- for(const [box,next] of [[hero,()=>go(r.goal+1)],[aromas,()=>smell((scent+1)%notes.length)]]){
+ const pieces=ring($('.lineup'),{back:2.5,near:one,size:()=>$('.slide').offsetWidth*getComputedStyle(hero).getPropertyValue('--g'),turn(j,hand){hero.classList.toggle('hand',hand);pick($('.deals').children,j)}})
+ const burners=ring(strip,{back:4,size:()=>strip.children[0].offsetWidth+parseFloat(getComputedStyle(strip).columnGap),turn(j,hand){shelf.classList.toggle('hand',hand);pick(strip.children,j)}})
+ pick(strip.children,0)
+ // Pieces, scents and burners pass by themselves: the stylesheet keeps the time of each one and here comes the next.
+ for(const [box,next] of [[hero,pieces],[aromas,()=>smell((scent+1)%notes.length)],[shelf,burners]]){
   box.classList.add('live')
   box.addEventListener('animationend',e=>{if(e.animationName==='wait')next()})
   new IntersectionObserver(([e])=>box.classList.toggle('away',!e.isIntersecting),{threshold:.3}).observe(box)
  }
- // Whoever comes down to the text of a scent has all its time to read it.
- new IntersectionObserver(([e])=>{
-  const wait=e.isIntersecting&&text.querySelector('.on').getAnimations().find(a=>a.animationName==='wait')
-  if(wait)wait.currentTime=0
- },{threshold:.6}).observe(text)
-}
-if($('.strip')){
- const strip=$('.strip'),burners=rail(strip),arrows=[...$('.arrows').children]
- const mark=()=>arrows.forEach((b,k)=>b.setAttribute('aria-disabled',burners.ends()[k]))
- arrows.forEach((b,k)=>b.onclick=()=>burners.page(k?1:-1));strip.addEventListener('scroll',mark);mark()
+ // Whoever is choosing among the burners finds them still, and whoever comes down to the text of a scent has all its time.
+ for(const type of ['pointerdown','pointermove'])strip.addEventListener(type,()=>{shelf.classList.add('hand');again(shelf)})
+ new IntersectionObserver(([e])=>{if(e.isIntersecting)again(aromas)},{threshold:.6}).observe(text)
 }
 
 // The knot's photo follows the colour chosen. Both photos come in the same widths.
@@ -213,8 +226,8 @@ const packs=[...document.querySelectorAll('.pack select,.trio select')]
 packs.forEach(s=>s.onchange=()=>follow(s))
 let update
 if($('.product')){
- const i=Number($('.product').dataset.id),form=$('.buy'),view=$('.view'),shots=[...$('.thumbs').children],gallery=rail(view,one)
- shots.forEach((b,k)=>b.onclick=()=>gallery.go(k))
+ const i=Number($('.product').dataset.id),form=$('.buy'),view=$('.view'),shots=[...$('.thumbs').children],gallery=rail(view)
+ shots.forEach((b,k)=>b.onclick=()=>gallery(k))
  view.addEventListener('scroll',()=>{const now=Math.round(view.scrollLeft/view.clientWidth);shots.forEach((b,k)=>b.setAttribute('aria-pressed',k===now))})
  let qty=1
  const option=()=>Number(form.elements.v?.value||0)
@@ -228,7 +241,7 @@ if($('.product')){
    if(i===2)for(const p of [$('#photo'),$('.thumbs img')])knotPhoto(p,j,products[2].opts[j])
    else if($('#scent')){pick($('#scent').children,j);pick(view.querySelectorAll('.scent'),j)}
    else return
-   gallery.go(0)
+   gallery(0)
   }
   update=()=>{
    const line={i,j:option()},have=basket.find(l=>l.i===i&&l.j===line.j&&l.s===wax())?.n||0,most=room(basket,i,have)
