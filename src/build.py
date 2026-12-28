@@ -7,8 +7,12 @@ layout=(S/'index.html').read_text()
 def dumps(x):return json.dumps(x,ensure_ascii=False).replace('<','\\u003c')
 def jpg(k):return base+src(k)+'.jpg'
 def pc(i):return items[i][3].split()[0]
-# What WhatsApp shows with a link: the whole piece on the ground of the shop, 1200 × 630. Pages without a piece keep their photo.
-cards={pc(i):'recorte-'+l[0] for i,l in enumerate(looks)}
+def card(k): # A photo that is not 1200 × 630 has its own cut to share
+ cut=src(k)+'-tarjeta.jpg'
+ return base+cut if (D/cut[1:]).is_file() else jpg(k)
+# What WhatsApp shows with a link, always 1200 × 630: the whole piece on the ground of the shop. Pages without a piece show
+# their photo, and the upright ones where the piece would be cut show it on the ground too.
+cards={pc(i):'recorte-'+l[0] for i,l in enumerate(looks)}|{'IMG_6148':'recorte-rosa','IMG_6142':'recorte-esencia','IMG_6123':'recorte-abeto'}
 ig='https://www.instagram.com/zagara_esencias/'
 brand={'@type':'Organization','@id':base+'/#marca','name':'Zagara Esencias del Mediterráneo','alternateName':'Zagara','url':base+'/','logo':base+'/logo.png','sameAs':[ig]}
 (D/'aromas').mkdir(exist_ok=True)
@@ -30,8 +34,8 @@ def page(u,t,d,body,k='portada',trail=[],schema=None):
  if trail:stuff.append({'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':j+1,'name':v,'item':base+x} for j,(x,v) in enumerate([('/','Inicio')]+trail)]})
  kind='article' if schema and schema['@type']=='BlogPosting' else 'website'
  content=f'''<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff"><meta name="robots" content="noindex, nofollow">
-<title>{esc(title)}</title><meta name="description" content="{esc(d)}"><link rel="canonical" href="{base+u}"><meta property="og:url" content="{base+u}"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(d)}"><meta property="og:type" content="{kind}"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Zagara"><meta property="og:image" content="{jpg(k)}"><meta property="og:image:alt" content="{esc(images[k][1])}"><meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/logo.svg" as="image" crossorigin fetchpriority="high"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"><script type="application/ld+json">{dumps({'@context':'https://schema.org','@graph':stuff})}</script><script defer src="/shop.js"></script></head>{layout.format(body=body,ig=ig)}'''
+<title>{esc(title)}</title><meta name="description" content="{esc(d)}"><link rel="canonical" href="{base+u}"><meta property="og:url" content="{base+u}"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(d)}"><meta property="og:type" content="{kind}"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Zagara"><meta property="og:image" content="{card(k)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{esc(images[k][1])}"><meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/logo.svg" as="image" crossorigin fetchpriority="high"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="stylesheet" href="/style.css"><script type="application/ld+json">{dumps({'@context':'https://schema.org','@graph':stuff})}</script><script defer src="/shop.js"></script></head>{layout.format(body=body,ig=ig)}'''
  f=D/'404.html' if u=='/404.html' else D/u.strip('/')/'index.html';f.parent.mkdir(exist_ok=True,parents=True);f.write_text(content)
 def stories(indices,size=(74,29)):
  return '<div class="stories">'+''.join(f'<a href="/diario/{posts[j][1]}/">{photo(posts[j][2],size)}<h3>{posts[j][0]}</h3></a>' for j in indices)+'</div>'
@@ -74,6 +78,8 @@ for j,(slug,title,d,ids) in enumerate(cats):
  page(u,title,d,body+f'<section class="shelf"><h2>Sigue mirando</h2>{kinds(j)}</section>',pc(ids[0]),trail,{'@type':'ItemList','itemListElement':[{'@type':'ListItem','position':n+1,'url':base+path(i),'name':items[i][0]} for n,i in enumerate(ids)]})
 
 # Products
+# Google cuts the titles that go over 60 characters, so these five say it shorter there. The page keeps the long one.
+short={0:'Vela de rosas sin perfume',3:'Vela aromática en vaso de 70 ml',4:'Vela aromática en cristal',6:'Vela de burbujas para la mesa',8:'Velas de Navidad de abeto'}
 def options(i):
  if i not in variants:return ''
  def mark(j):return di.icon(scents[j][0]) if i in jars else f'<i style="background:{swatches[j]}"></i>' if i==2 else ''
@@ -100,7 +106,7 @@ for i,(name,slug,title,files,p,spec,d,q,answer) in enumerate(items):
 <div class="rows"><details open><summary>{q}</summary><p>{answer}</p></details>{f"<details open><summary>{spec}</summary><p>{note}</p></details>" if note else ""}{''.join(a(*l) for l in links)}</div></div></article>'''+(waxlist if i in [9,10] else '')+rec([n for n in picks if n!=i and left(n)!=0][:4])
  data={'@type':'Product','name':name+' · '+title,'url':base+u,'description':d,'category':cats[g][1],'image':[jpg(k) for k in keys],'brand':{'@type':'Brand','name':'Zagara'}}
  if i==2:data['color']=variants[i]
- page(u,title+' · '+name if g!=7 and len(title)+len(name)<57 else title,d.split(' Las ceras se eligen')[0],body,keys[0],trail,data)
+ page(u,short.get(i,title)+' · '+name if g!=7 and len(title)+len(name)<57 else title,d.split(' Las ceras se eligen')[0],body,keys[0],trail,data)
 
 # Fragrances
 page('/fragancias/','Guía de fragancias para velas y wax melts','Los quince aromas de las velas de Zagara, del azahar de Sicilia al bosque nevado, y las fragancias de los wax melts. Compara sus notas y elige el tuyo.',head('Aromas','Quince para las velas en vaso, tarro o joyero. Las fragancias de los wax melts están más abajo.')+'<section class="shelf"><div class="scents">'+''.join(f'<a href="{ar(j)}"><div class="pic">{plant(j)}</div>{"<p class=stock>Nueva</p>" if j in new else ""}<h2>{s[1]}</h2><p>{s[3]}</p></a>' for j,s in enumerate(scents))+'</div></section>'+waxlist,'field',[('/fragancias/','Fragancias')])
@@ -122,6 +128,8 @@ for j,(title,slug,k,ids,d,h,b,h2,b2) in enumerate(posts):
  body=f'''<article class="reading">{crumbs(trail)}<h1>{title}</h1><p class="lead">{d}</p>{photo(k,(90,47),first,frame=5/4)}<h2>{h}</h2><p>{b}</p><h2>{h2}</h2><p>{b2}</p>{extra}<div class="rows">{a('/diario/'+nxt[1]+'/',nxt[0])}</div></article>'''+rec(ids,'En la colección')
  page(u,title,summaries[j],body,k,trail,{'@type':'BlogPosting','headline':title,'image':jpg(k),'url':base+u,'inLanguage':'es-ES','author':{'@id':brand['@id']},'publisher':{'@id':brand['@id']}})
 page('/ayuda/','Ayuda, envíos y contacto','Cómo hacer un pedido en Zagara por WhatsApp, envíos dentro de la península, devoluciones y cuidados de las velas.',helptext,'field',[('/ayuda/','Ayuda')])
+page('/terminos/','Términos y condiciones','Condiciones de los pedidos en Zagara: disponibilidad, preparación, envío dentro de la península, cambios, devoluciones y roturas.',terms,'field',[('/terminos/','Términos y condiciones')])
+page('/privacidad/','Privacidad','Qué datos usa Zagara para preparar tu pedido, con quién los comparte, cuánto tiempo los guarda y cómo pedir verlos, corregirlos o borrarlos.',privacy,'field',[('/privacidad/','Privacidad')])
 
 trail=[(cat(1),cats[1][1]),('/tre-essenze/','Tre Essenze')]
 page('/tre-essenze/','Tre Essenze · Trío de velas ámbar','Combina tres velas ámbar de 100 ml con las fragancias que elijas y ahorra un 15 % en la cesta.',head('Tre Essenze','Elige tres aromas. Puedes repetir tu favorito.',crumbs(trail))+f'<form class="trio" onsubmit="addPack(this);return false">{"".join(map(third,range(3)))}<div class="deal"><p>Pack de 3 velas ámbar</p><p class="price"><s>20,70 €</s>17,60 €</p><p class="stock offer">Oferta −15 %</p><button class="cta">Añadir el pack a la cesta</button><p role="status"></p></div></form>'+rec([5,9,3,4],'Para probar primero'),'trio',trail)
