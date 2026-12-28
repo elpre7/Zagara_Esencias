@@ -41,13 +41,11 @@ function save(){
 }
 restore()
 
-// Each piece on its paper: [paper, colour of the page, colour of its text, photo]. The first look is the general one.
-// The jars have one more for each scent and the knot one for each colour.
-const look=(i,j=-1)=>products[i].looks[j+1]??products[i].looks[0]
-const sheet=name=>'/papeles/'+name+'.svg'
-const medal=(i,j)=>`<div class="paper"><img class="disc" src="${sheet(look(i,j)[0])}" alt=""><img class="piece" src="${look(i,j)[3]}" alt="" style="${products[i].fit}"></div>`
-const paint=(el,ground,text)=>el.setAttribute('style',`--p:${ground};--t:${text}`)
-function paintPage(ground,text){paint($('body'),ground,text);$('[name=theme-color]').content=ground}
+// A piece in its small picture, the knot in its colour. Beside the name of a scent goes its plant.
+const thumb=(i,j)=>`<div class="pic"><img class="piece${i<11?'':' stand'}" src="${products[i].photos[j]??products[i].photos[0]}" alt="" style="${products[i].fit}"></div>`
+const plant=(i,j)=>products[i].opts[j]===scents[j]?.[1]?plants[j]:''
+// Of several things in the same place, only one shows.
+const pick=(list,j)=>[...list].forEach((c,k)=>c.classList.toggle('on',k===j))
 
 function show(html,kind=''){
  panel.innerHTML=html;dialog.className=kind;dialog.setAttribute('aria-label',$('#panel h2').textContent)
@@ -65,7 +63,7 @@ function quick(i){
  const p=products[i]
  if(scentCount(i))return location.href=p.url
  if(!p.opts.length)return take(i,0)
- show(`<h2>${p.name}</h2><p>${i===2?'Elige el color':i===8?'Elige el tamaño':'Elige el aroma'}</p><div class="choices">${p.opts.map((o,j)=>`<button onclick="take(${i},${j})">${medal(i,j)}<span>${o}</span><b>${money(p.prices[j]??p.price)}</b></button>`).join('')}</div>`,'short')
+ show(`<h2>${p.name}</h2><p>${i===2?'Elige el color':i===8?'Elige el tamaño':'Elige el aroma'}</p><div class="choices">${p.opts.map((o,j)=>`<button onclick="take(${i},${j})">${plant(i,j)||thumb(i,j)}<span>${o}</span><b>${money(p.prices[j]??p.price)}</b></button>`).join('')}</div>`,'short')
 }
 
 function clean(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
@@ -113,20 +111,20 @@ function matches(query){
   const found=(exact?[exact]:scents).filter(s=>p.opts.includes(s[1])&&notes.every(w=>clean(s[1]).includes(w)))
   if(notes.length&&p.opts.includes(scents[0][1])&&!found.length)return
   const one=notes.length&&found.length===1?scents.indexOf(found[0]):-1
-  html+=`<a href="${p.url+(one<0?'':'?aroma='+scents[one][0])}" class="line">${medal(i,one)}<div><b>${p.name}</b><span>${p.label}</span>${p.note}</div></a>`
+  html+=`<a href="${p.url+(one<0?'':'?aroma='+scents[one][0])}" class="line">${thumb(i)}<div><b>${p.name}</b><span>${p.label}</span>${p.note}</div></a>`
  })
  return html
 }
 function searchShop(){show('<h2>Buscar en la colección</h2><input aria-label="Buscar por nombre" type="search" placeholder="Nombre, color o aroma" oninput="results(this.value)"><div id="results"></div>');results('');$('#panel input').focus()}
 
-// Papers that roll, in the opening and with the burners. at is where they are and goal where they are heading, counted in
-// papers: the hand pulls them along and a spring takes them to their place. size is how far apart two of them are.
+// Rows that move by hand. at is where they are and goal where they are heading, counted in pieces: the hand pulls them
+// along and a spring takes them to their place. size is how far apart two pieces are.
 function roller(box,{size,place,land,grab,touch}){
  let speed=0,frame=0,last,drag=null,moved=false
  const r={at:0,goal:0,go(goal){r.goal=goal;if(!frame){last=performance.now();frame=requestAnimationFrame(roll)}}}
  function roll(now){
   const dt=Math.min(.03,(now-last)/1000);last=now
-  speed+=((r.goal-r.at)*44-speed*13)*dt;r.at+=speed*dt
+  speed+=((r.goal-r.at)*80-speed*17.9)*dt;r.at+=speed*dt
   if(Math.abs(r.goal-r.at)+Math.abs(speed)<.002){r.at=r.goal;speed=0;frame=0}else frame=requestAnimationFrame(roll)
   place(!frame)
  }
@@ -153,58 +151,50 @@ function roller(box,{size,place,land,grab,touch}){
  return r
 }
 
-if($('.hero')){
- const hero=$('.hero'),wheel=$('.wheel'),slides=[...wheel.children],deals=[...$('.deals').children],dots=[...$('#dots').children],n=slides.length
- const wrap=d=>((d+n/2)%n+n)%n-n/2
- let timer,seen=true,playing
- const place=()=>slides.forEach((s,k)=>{const d=wrap(k-r.at);s.style.setProperty('--d',d.toFixed(4));s.style.visibility=Math.abs(d)<1.9?'':'hidden'})
- const r=roller(wheel,{touch:true,place,size:()=>slides[0].offsetWidth*1.2,grab:()=>play(false),land:(to,from)=>go(Math.max(Math.round(from)-1,Math.min(Math.round(from)+1,Math.round(to))))})
- function go(to){
-  const now=(to%n+n)%n,ground=slides[now].style
-  slides.forEach((s,k)=>s.inert=k!==now);deals.forEach((d,k)=>d.className=k===now?'on':'');dots.forEach((d,k)=>d.setAttribute('aria-pressed',k===now))
-  paintPage(ground.getPropertyValue('--p'),ground.getPropertyValue('--t'));r.go(to)
- }
- // While it plays, the papers turn and every five seconds they roll on to the next piece, unless someone is on this one.
- function play(on){
-  const b=$('#pause');playing=on;clearInterval(timer);hero.classList.toggle('paused',!on)
-  b.title=on?'Parar las ruedas':'Hacer girar las ruedas';b.setAttribute('aria-label',b.title)
-  if(on)timer=setInterval(()=>{if(seen&&!document.hidden&&!dialog.open&&!wheel.matches(':hover')&&!hero.querySelector('.slide:focus-visible,.deals :focus-visible'))go(r.goal+1)},5000)
- }
- dots.forEach((b,k)=>b.onclick=()=>{play(false);go(r.goal+wrap(k-r.goal))})
- $('#pause').onclick=()=>{play(!playing);if(playing)go(r.goal+1)}
- wheel.onclick=e=>{if(!e.target.closest('a')){play(false);go(r.goal+(e.clientX<innerWidth/2?-1:1))}}
- place();play(!calm())
- const notes=[...$('#notes').children]
- notes.forEach((b,j)=>b.onclick=()=>{
-  $('#aromas').style.cssText=b.style.cssText
-  notes.forEach((o,k)=>o.setAttribute('aria-pressed',k===j));[...$('#description').children].forEach((d,k)=>d.className=k===j?'on':'')
-  ;[...document.querySelectorAll('#aromas .disc')].forEach((d,k)=>d.toggleAttribute('data-on',k===j))
- })
- new IntersectionObserver(([e])=>{seen=e.isIntersecting},{threshold:.3}).observe(hero)
-}
-if($('.strip')){
- // The mouse pulls the burners along; a finger scrolls them and their papers follow.
- const strip=$('.strip'),discs=[...strip.querySelectorAll('.disc')],left=t=>t.getBoundingClientRect().left
- const size=()=>(left(strip.lastElementChild)-left(strip.firstElementChild))/(discs.length-1),end=()=>strip.scrollWidth-strip.clientWidth
- const turn=x=>{const w=discs[0].offsetWidth;discs.forEach(d=>d.style.rotate=-x/w*114.59+'deg')}
- const go=to=>r.go(Math.max(0,Math.min(end()/size(),Math.round(to))))
- // Past the ends they give way a little and come back.
- const r=roller(strip,{size,land:go,place(done){
-  const x=r.at*size(),at=Math.max(0,Math.min(end(),x)),over=(x-at)*.2
-  strip.style.scrollSnapType=done?'':'none';strip.scrollLeft=at;strip.style.translate=-over+'px';turn(at+over)
+const one=(to,from)=>Math.max(Math.round(from)-1,Math.min(Math.round(from)+1,Math.round(to)))
+// A row that a finger scrolls also follows the mouse. Past the ends it gives way a little and comes back.
+function rail(row,land=to=>to){
+ const items=[...row.children],left=t=>t.getBoundingClientRect().left
+ const size=()=>(left(items.at(-1))-left(items[0]))/(items.length-1),end=()=>row.scrollWidth-row.clientWidth
+ const r=roller(row,{size,land:(to,from)=>go(land(to,from)),place(done){
+  const x=r.at*size(),at=Math.max(0,Math.min(end(),x))
+  row.style.scrollSnapType=done?'':'none';row.scrollLeft=at;row.style.setProperty('--over',(at-x)*.3+'px')
  }})
- strip.onscroll=()=>{if(!strip.style.scrollSnapType){r.at=r.goal=strip.scrollLeft/size();turn(strip.scrollLeft)}}
- ;[...$('.arrows').children].forEach((b,k)=>b.onclick=()=>go(Math.round(r.goal)+(k?1:-1)*Math.round(strip.clientWidth/size()*.75)))
+ const go=to=>r.go(Math.max(0,Math.min(end()/size(),Math.round(to))))
+ row.addEventListener('scroll',()=>{if(!row.style.scrollSnapType)r.at=r.goal=row.scrollLeft/size()})
+ return {go,page:way=>go(r.goal+way*Math.max(1,Math.floor(row.clientWidth/size())-1)),ends:()=>[row.scrollLeft<2,row.scrollLeft>end()-2]}
 }
 
-// Photo 0 is the piece on its paper; the others are the real photos, shown whole.
-function viewPhoto(j){
- const buttons=[...$('.thumbs').children],shot=$('#shot'),view=$('.view')
- buttons.forEach((b,k)=>b.setAttribute('aria-pressed',j===k))
- if(!j)return view.removeAttribute('data-shot')
- shot.hidden=false;shot.src=buttons[j].dataset.src;shot.alt=buttons[j].getAttribute('aria-label')
- shot.decode().catch(()=>{}).then(()=>{if(buttons[j].getAttribute('aria-pressed')==='true')view.setAttribute('data-shot','')})
+if($('.hero')){
+ const hero=$('.hero'),row=$('.lineup'),slides=[...row.children],dots=[...$('#dots').children],n=slides.length
+ const wrap=d=>((d+n/2)%n+n)%n-n/2
+ const r=roller(row,{touch:true,size:()=>slides[0].offsetWidth*getComputedStyle(hero).getPropertyValue('--g'),place:()=>slides.forEach((s,k)=>s.style.setProperty('--d',wrap(k-r.at).toFixed(4))),grab:()=>play(false),land:(to,from)=>go(one(to,from))})
+ function go(to){
+  const now=(to%n+n)%n
+  slides.forEach((s,k)=>s.inert=k!==now);dots.forEach((d,k)=>d.setAttribute('aria-pressed',k===now));pick($('.deals').children,now);r.go(to)
+ }
+ // While they pass by themselves, the dot of the piece in the middle fills up in five seconds and then comes the next one.
+ function play(on){
+  const b=$('#pause');hero.classList.toggle('playing',on)
+  b.title=on?'Parar':'Pasar solas';b.setAttribute('aria-label',b.title)
+ }
+ $('#dots').onanimationend=()=>go(r.goal+1)
+ dots.forEach((b,k)=>b.onclick=()=>{play(false);go(r.goal+wrap(k-r.goal))})
+ $('#pause').onclick=()=>{const on=!hero.classList.contains('playing');play(on);if(on)go(r.goal+1)}
+ row.onclick=e=>{if(!e.target.closest('a')){play(false);go(r.goal+(e.clientX<innerWidth/2?-1:1))}}
+ play(!calm())
+ new IntersectionObserver(([e])=>hero.classList.toggle('away',!e.isIntersecting),{threshold:.3}).observe(hero)
+ const notes=[...$('#notes').children]
+ notes.forEach((b,j)=>b.onclick=()=>{
+  notes.forEach((o,k)=>o.setAttribute('aria-pressed',k===j));pick($('#description').children,j);pick(document.querySelectorAll('#aromas .scent'),j)
+ })
 }
+if($('.strip')){
+ const strip=$('.strip'),burners=rail(strip),arrows=[...$('.arrows').children]
+ const mark=()=>arrows.forEach((b,k)=>b.setAttribute('aria-disabled',burners.ends()[k]))
+ arrows.forEach((b,k)=>b.onclick=()=>burners.page(k?1:-1));strip.addEventListener('scroll',mark);mark()
+}
+
 // The knot's photo follows the colour chosen. Both photos come in the same widths.
 function knotPhoto(photo,j,text){
  const name='vela-nudo-'+['crema','menta'][j]
@@ -213,30 +203,32 @@ function knotPhoto(photo,j,text){
  photo.src=photo.src.replace(/vela-nudo-[a-z]+/,name)
  photo.alt='Nudo Eterno · '+text
 }
-// In the packs, each jar takes the paper of its scent and the knot its colour.
+// In the packs, each jar takes the plant of its scent and the knot its colour.
 const follow=s=>{
  const i=Number(s.dataset.item),j=Number(s.value),third=s.closest('.third')
  if(i===2)knotPhoto(s.form.querySelector('[src*="vela-nudo-"]'),j,products[2].opts[j])
- if(third){paint(third,look(i,j)[1],look(i,j)[2]);third.querySelector('.disc').src=sheet(look(i,j)[0])}
+ if(third)pick(third.querySelectorAll('.scent'),j)
 }
 const packs=[...document.querySelectorAll('.pack select,.trio select')]
 packs.forEach(s=>s.onchange=()=>follow(s))
 let update
 if($('.product')){
- const i=Number($('.product').dataset.id),form=$('.buy')
+ const i=Number($('.product').dataset.id),form=$('.buy'),view=$('.view'),shots=[...$('.thumbs').children],gallery=rail(view,one)
+ shots.forEach((b,k)=>b.onclick=()=>gallery.go(k))
+ view.addEventListener('scroll',()=>{const now=Math.round(view.scrollLeft/view.clientWidth);shots.forEach((b,k)=>b.setAttribute('aria-pressed',k===now))})
  let qty=1
  const option=()=>Number(form.elements.v?.value||0)
  const wax=()=>[...document.querySelectorAll('.waxpick')].map(e=>e.value).join(' + ')
  if($('#add')){
   const chosen=scents.findIndex(s=>s[0]===new URLSearchParams(location.search).get('aroma'))
   if(chosen>=0&&products[i].opts.includes(scents[chosen][1]))form.elements.v.value=String(chosen)
-  // Paper, colours and photo of the option chosen
+  // The option chosen shows in the picture: the plant of its scent or the colour of the knot
   const dress=()=>{
-   const j=option(),[paper,ground,text]=look(i,j)
-   if(products[i].looks.length<2)return
-   paintPage(ground,text);$('.view .disc').src=sheet(paper);viewPhoto(0)
+   const j=option()
    if(i===2)for(const p of [$('#photo'),$('.thumbs img')])knotPhoto(p,j,products[2].opts[j])
-   else[...$('#scent').children].forEach((p,k)=>p.className=k===j?'on':'')
+   else if($('#scent')){pick($('#scent').children,j);pick(view.querySelectorAll('.scent'),j)}
+   else return
+   gallery.go(0)
   }
   update=()=>{
    const line={i,j:option()},have=basket.find(l=>l.i===i&&l.j===line.j&&l.s===wax())?.n||0,most=room(basket,i,have)
@@ -254,15 +246,14 @@ if($('.product')){
   dress();update()
  }
 }
-// From the shelf to its page and back, the paper travels.
+// From the shelf to its page and back, the picture travels.
 function travel(change,url){
  if(!change||!url)return
- const papers=[...document.querySelectorAll('.paper')],name=(p,v)=>p.style.viewTransitionName=v
  const seen=p=>{const r=p.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth}
- const paper=papers.find(p=>p.closest('a')?.href.split('?')[0]===url.split('?')[0]&&seen(p))
- if(!paper)return
- papers.forEach(p=>name(p,'none'));name(paper,'paper')
- Promise.allSettled([change.ready,change.finished]).then(()=>papers.forEach(p=>name(p,'')))
+ const pic=[...document.querySelectorAll('.tile .pic')].find(p=>p.closest('a').href.split('?')[0]===url.split('?')[0]&&seen(p)),both=[pic,$('.view')]
+ if(!pic)return
+ both.forEach((p,k)=>p?.style.setProperty('view-transition-name',k?'none':'picture'))
+ Promise.allSettled([change.ready,change.finished]).then(()=>both.forEach(p=>p?.style.removeProperty('view-transition-name')))
 }
 window.addEventListener('pageswap',e=>travel(e.viewTransition,e.activation?.entry.url))
 window.addEventListener('pagereveal',e=>travel(e.viewTransition,window.navigation?.activation?.from?.url))

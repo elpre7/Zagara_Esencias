@@ -2,7 +2,7 @@
 from data import *
 from pathlib import Path
 from urllib.parse import quote
-import papeles as pa,html,json
+import dibujos as di,html,json
 images=json.loads(Path('src/images.json').read_text())
 esc=html.escape
 
@@ -29,59 +29,64 @@ def left(i):return stock.get(items[i][1])
 def stockline(i):
  n=left(i)
  if n is None:return ''
- return f'<p class="stock{"" if n else " none"}">'+'<i></i>'*(n or 1)+('Agotado temporalmente' if n==0 else 'Solo queda 1' if n==1 else f'Solo quedan {n}')+'</p>'
+ return f'<p class="stock{"" if n else " none"}">'+'<i></i>'*(n or 1)+('Agotado<span> temporalmente</span>' if n==0 else 'Solo queda 1' if n==1 else f'Solo quedan {n}')+'</p>'
 hint='<p class="hint">Sin pago en la web. Confirmamos tu pedido por WhatsApp.</p>'
 
 # Photos
 def src(k):return '/img/'+images[k][0]
-def img(k,size='(max-width:800px) 45vw, 22vw',eager=False,attrs=''):
- _,alt,w,h,ww=images[k]
+def img(k,size='(max-width:800px) 45vw, 22vw',eager=False,attrs='',alt=None):
+ _,text,w,h,ww=images[k]
  sets=', '.join(f'{src(k)}-{v}.webp {min(w,v)}w' for v in ww)
- if k in focus and not attrs:attrs=f'style="object-position:{focus[k]}" '
- return f'<img {attrs}src="{src(k)}-{ww[min(1,len(ww)-1)]}.webp" srcset="{sets}" sizes="{size}" width="{w}" height="{h}" alt="{esc(alt)}" {"fetchpriority=high" if eager else "loading=lazy"}>'
+ if k in focus:attrs+=f'style="object-position:{focus[k]}" '
+ return f'<img {attrs}src="{src(k)}-{ww[min(1,len(ww)-1)]}.webp" srcset="{sets}" sizes="{size}" width="{w}" height="{h}" alt="{esc(text if alt is None else alt)}" {"fetchpriority=high" if eager else "loading=lazy"}>'
+def vw(size):return f'(max-width:800px) {size[0]:.0f}vw, {size[1]:.0f}vw'
 
-# A piece on its paper. Size is the width of the paper in vw, on phones and on computers.
-def tint(ground):return f'--p:{ground};--t:{pa.on(ground)}'
-def disc(slug,attrs='loading=lazy'):return f'<img class="disc" src="/papeles/{slug}.svg" width="1000" height="1000" alt="" {attrs}>'
+# A picture: the piece cut out on a quiet ground, with the plant of its scent behind it when there is one.
+# The burners stand on its edge. Size is the width of the picture in vw, on phones and on computers.
 def piece(cut,w,y=0,size=(44,21),eager=False,attrs=''):
- return img('recorte-'+cut,f'(max-width:800px) {size[0]*w/100:.0f}vw, {size[1]*w/100:.0f}vw',eager,f'{attrs}class="piece" style="--w:{w}%{f";--y:{y}%" if y else ""}" ')
-def medal(i,size=(44,21),eager=False,paper='',width=0,ring='',attrs=''):
- own,cut,w,y=looks[i]
- return f'<div class="paper">{ring or disc(paper or own,"" if eager else "loading=lazy")}{piece(cut,width or w,y,size,eager,attrs)}</div>'
-def motif(m):return f'<svg class="motif" viewBox="-50 -50 100 100" aria-hidden="true">{m}</svg>'
+ return img('recorte-'+cut,vw((size[0]*w/100,size[1]*w/100)),eager,f'{attrs}class="piece{" stand" if cut.startswith("quemador") else ""}" style="--w:{w}%{f";--y:{y}%" if y else ""}" ')
+def plant(j,on=True):return f'<img class="scent{" on" if on else ""}" src="/aromas/{scents[j][0]}.svg" width="600" height="600" alt="" loading="lazy">'
+def garden(j=0):return ''.join(plant(k,k==j) for k in range(6))
+def shown(i,size=(44,21),eager=False,attrs=''):return piece(*looks[i],size,eager,attrs)
+def pic(i,size=(44,21),j=None,swap=False):
+ return f'<div class="pic">{plant(j) if j is not None else ""}{shown(i,size)}{img(places[i],vw(size),attrs="class=swap ",alt="") if swap else ""}</div>'
 
-# Products in a row. With a scent, the jars come on its paper and are added with it.
+# Products in a row. With a scent, the jars come in front of its plant and are added with it.
 def tile(i,j=None):
  name,q=items[i][0],f'?aroma={scents[j][0]}' if j is not None else ''
  add=f'<button class="plus" onclick="{f"take({i},{j})" if j is not None else f"quick({i})"}" aria-label="Añadir {name} a la cesta"></button>' if items[i][4] and left(i)!=0 else ''
  spec=f'<p class="spec">{items[i][5]}</p>' if i<11 else ''
- return f'<article class="tile{" out" if left(i)==0 else ""}"><a href="{path(i)}{q}">{medal(i,paper=scents[j][0] if j is not None else "")}{stockline(i)}<h3>{name}</h3></a>{spec}<p class="price">{cost(i)}{add}</p></article>'
-trio=f'''<article class="tile"><a href="/tre-essenze/"><div class="paper three">{disc("tre-essenze")}{piece("ambar",37)*3}</div><h3>Tre Essenze</h3></a><p class="spec">Pack de 3 velas ámbar</p><p class="price"><s>20,70 €</s>17,60 €</p></article>'''
+ return f'<article class="tile{" out" if left(i)==0 else ""}"><a href="{path(i)}{q}">{pic(i,j=j,swap=j is None)}{stockline(i)}<h3>{name}</h3></a>{spec}<p class="price">{cost(i)}</p>{add}</article>'
+offer='<p class="stock offer">Oferta</p>'
+trio=f'''<article class="tile"><a href="/tre-essenze/"><div class="pic three">{piece("ambar",40)*3}</div>{offer}<h3>Tre Essenze</h3></a><p class="spec">Pack de 3 velas ámbar</p><p class="price"><s>20,70 €</s>17,60 €</p></article>'''
 def grid(ids,j=None,extra=''):return '<div class="grid">'+''.join(tile(i,j) for i in ids)+extra+'</div>'
 def rec(ids,title='También te puede gustar'):return f'<section class="shelf"><h2>{title}</h2>{grid(ids)}</section>'
-def tags(links):return '<div class="tags">'+''.join(a(*l) for l in links)+'</div>'
-def band(t,d,ground,extra='',trail='',kind=''):
- return f'<section class="band tint edge {kind}" style="{tint(ground)}"><div>{trail}<h1>{t}</h1><p>{d}</p></div>{extra}</section>'
+def head(title,text,trail=''):return f'<section class="top">{trail}<h1>{title}</h1><p>{text}</p></section>'
 
-# Gift sets: the pieces stand together on one paper, each one with its height next to the others.
-tall={0:41,2:50,3:44,5:55,7:53}
-def group(ids,slug,size=(60,26)):
- grow={1:1.4,2:1.08,3:.88}[len(ids)]
- return f'<div class="group">{disc(slug)}<div>'+''.join(img('recorte-'+looks[i][1],f'(max-width:800px) {size[0]//2}vw, {size[1]//2}vw',attrs=f'style="--h:{tall[i]*grow:.0f}" ') for i in ids)+'</div></div>'
-sets=[(g,s) for g,s in zip(gifts,['esencia','ambar','rosa','joyero'])]
+# The ways into the shop, each one with its picture, and the six scents with their plants
+def kinds(own=None):
+ return '<nav class="kinds" aria-label="Categorías">'+''.join(f'<a href="{cat(j)}"{" aria-current=page" if j==own else ""}>{img("recorte-"+k,"90px",alt="")}{l}</a>' for j,l,k in [(0,'Escultóricas','rosa'),(1,'En recipiente','esencia'),(2,'Wax melts','ceras'),(7,'Quemadores','quemador-corazon'),(3,'Sin aroma','jardin'),(4,'Regalos','caja'),(5,'Navidad','abeto'),(6,'Bodas','nudo')])+'</nav>'
+def plants(own):
+ return '<nav class="kinds" aria-label="Aromas">'+''.join(f'<a href="{ar(j)}"{" aria-current=page" if j==own else ""}>{di.icon(s[0])}{s[1]}</a>' for j,s in enumerate(scents))+'</nav>'
+
+# Gift sets: the pieces stand together, each one with its height next to the others.
+tall={0:75,2:91,3:80,5:100,7:96}
+def group(ids,size=(60,26)):
+ grow={1:1.1,2:1,3:.86}[len(ids)]
+ return '<div class="group">'+''.join(img('recorte-'+looks[i][0],vw((size[0]//2,size[1]//2)),attrs=f'style="--h:{tall[i]*grow:.0f}" ') for i in ids)+'</div>'
 def total(ids):return euro(sum(items[i][4] for i in ids))
 def anchor(name):return name.lower().replace(' ','-')
 def choose(i,text,k=0):
  return f'<label>{text}<select data-item="{i}">'+''.join(f'<option value="{n}"{" selected" if n==k else ""}>{v}</option>' for n,v in enumerate(variants[i]))+'</select></label>'
-def pack(g,slug):
+def pack(g):
  name,desc,ids=g
  fields=''.join(choose(i,items[i][0]) if i in variants else f'<p data-item="{i}">{items[i][0]}. {items[i][5]}</p>' for i in ids)
- return f'<form class="pack tint" id="{anchor(name)}" style="{tint(pa.ground(slug))}" onsubmit="addPack(this);return false">{group(ids,slug,(80,40))}<h3>{name}</h3><p>{desc}</p><div>{fields}</div><button class="cta">Añadir el conjunto · {total(ids)}</button><p role="status"></p></form>'
+ return f'<form class="pack" id="{anchor(name)}" onsubmit="addPack(this);return false">{group(ids,(80,40))}<h3>{name}</h3><p>{desc}</p><div>{fields}</div><button class="cta">Añadir el conjunto · {total(ids)}</button><p role="status"></p></form>'
 def third(j):
- return f'<div class="third tint" style="{tint(pa.ground(scents[j][0]))}">{medal(5,(38,30),True,paper=scents[j][0])}{choose(5,f"Ámbar {j+1}",j)}</div>'
+ return f'<div class="third"><div class="pic">{garden(j)}{shown(5,(80,28),True)}</div>{choose(5,f"Ámbar {j+1}",j)}</div>'
 
-marks=[pa.blossom(pa.cocoa,pa.gold),pa.slice_(pa.brass,pa.linen),pa.heart(pa.cocoa),pa.drop(pa.olive),pa.fir(pa.forest)]
-waxlist='<section class="shelf"><h2>Todas las fragancias para wax melts</h2><p class="lead">También puedes pedirlos con las seis fragancias de las velas. Elige la tuya en la ficha de <a href="/wax-melts/ceras-aromaticas/">Caja Pétalos</a>.</p><div class="waxes">'+''.join(f'<div>{motif(m)}<h3>{g}</h3><ul>{"".join(f"<li>{esc(n,False)}</li>" for n in names)}</ul></div>' for m,(g,names) in zip(marks,wax_scents))+'</div></section>'
+marks=['bruma-de-vainilla','canela-naranja-vainilla','corazon','gota','cabana-en-el-bosque']
+waxlist='<section class="shelf"><h2>Todas las fragancias. <span>Para tus wax melts.</span></h2><p class="lead">También puedes pedirlos con las seis fragancias de las velas. Elige la tuya en la ficha de <a href="/wax-melts/ceras-aromaticas/">Caja Pétalos</a>.</p><div class="waxes">'+''.join(f'<div>{di.icon(m)}<h3>{g}</h3><ul>{"".join(f"<li>{esc(n,False)}</li>" for n in names)}</ul></div>' for m,(g,names) in zip(marks,wax_scents))+'</div></section>'
 helptext="""<article class="reading"><h1>Ayuda y contacto</h1>
 <p class="lead">Prepara tu cesta y envíanos el pedido por WhatsApp. En la web no se realizan cobros. Te confirmamos la disponibilidad, el envío y el importe final antes de preparar nada.</p>
 <a class="cta" href="https://wa.me/34614432264">Escribir por WhatsApp</a>

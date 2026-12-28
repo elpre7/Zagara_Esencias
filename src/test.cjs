@@ -2,13 +2,13 @@ const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('nod
 let local={}
 const storage=a=>({setItem:(k,v)=>a[k]=v,getItem:k=>a[k]})
 function open(id,code,search=''){
- const els={},sel=s=>els[s]??={children:[],dataset:{id:String(id)},value:'0',src:'',srcset:'',elements:{v:{value:'0'}},showModal(){this.open=true},focus(){},addEventListener(){},setAttribute(){},removeAttribute(){}}
- sel('.thumbs').children=[0,1,2].map(n=>({dataset:{src:n},setAttribute(){},getAttribute(){return 'photo'}}))
+ const els={},sel=s=>els[s]??={children:[],dataset:{id:String(id)},value:'0',src:'',srcset:'',elements:{v:{value:'0'}},showModal(){this.open=true},focus(){},addEventListener(){},setAttribute(){},removeAttribute(){},querySelectorAll:()=>[],style:{setProperty(){}},getBoundingClientRect:()=>({left:0})}
+ sel('.thumbs').children=sel('.view').children=[0,1,2].map(()=>({setAttribute(){},getBoundingClientRect:()=>({left:0})}))
  sel('#panel').textContent='';let querySelector=s=>s==='.hero'||s==='.strip'?null:sel(s)
  const picks=['Lavanda','Sandía','Vainilla','Eucalipto'].map(value=>({value,parentNode:{}})),querySelectorAll=s=>id===9&&s==='.waxpick'?picks:[]
- vm.runInNewContext(fs.readFileSync('dist/shop.js','utf8')+'\n'+code,{assert,URL,URLSearchParams,localStorage:storage(local),document:{querySelector,querySelectorAll},window:{addEventListener(){},matchMedia:()=>({matches:true})},location:{search},fs,console})
+ vm.runInNewContext(fs.readFileSync('dist/shop.js','utf8')+'\n'+code,{assert,URL,URLSearchParams,localStorage:storage(local),document:{querySelector,querySelectorAll},window:{addEventListener(){},matchMedia:()=>({matches:true})},location:{search},performance:{now:()=>0},requestAnimationFrame(){},fs,console})
 }
-open(0,`assert.equal(products.length,23);for(let p of products)for(let [paper,,,photo] of p.looks)assert(fs.existsSync('dist'+photo)&&fs.existsSync('dist'+sheet(paper)),p.name); $('#more').onclick();$('#add').onclick();assert(panel.innerHTML.includes('27,80'));results('ambar');assert($('#results').innerHTML.includes('>Ámbar'));results('brownie');assert($('#results').innerHTML.includes('Caja Pétalos'))`)
+open(0,`assert.equal(products.length,23);for(const p of products)for(const photo of p.photos)assert(fs.existsSync('dist'+photo),p.name); $('#more').onclick();$('#add').onclick();assert(panel.innerHTML.includes('27,80'));results('ambar');assert($('#results').innerHTML.includes('>Ámbar'));results('brownie');assert($('#results').innerHTML.includes('Caja Pétalos'))`)
 open(2,`$('.buy').elements.v.value='1';$('.buy').onchange();$('#add').onclick();assert(panel.innerHTML.includes('Verde agua'));assert(panel.innerHTML.includes('33,70'))`)
 open(9,`$('#add').onclick();assert(panel.innerHTML.includes('43,60'));adjust(0,-2);assert(panel.innerHTML.includes('15,80'))`)
 open(5,`$('.buy').elements.v.value='2';$('.buy').onchange();$('#add').onclick();assert(panel.innerHTML.includes('22,70'));assert(panel.innerHTML.includes('Lavanda y vainilla'));console.log('Totals, options, storage, search OK')`)
@@ -17,9 +17,9 @@ for(const [id,v,total] of [[1,0,'4,90'],[6,0,'2,90'],[7,0,'7,90'],[8,0,'4,90'],[
  local={}
  open(id,`if(${v}){$('.buy').elements.v.value='${v}';$('.buy').onchange()}$('#add').onclick();assert(panel.innerHTML.includes('Subtotal sin envío <b>${total}'))`)
 }
-// The hand pulls the papers along, lets them go or throws them, and dragging is not clicking
+// The hand pulls the pieces along, lets them go or throws them, and dragging is not clicking
 open(0,`
-let t=0,next,spot;const performance={now:()=>t},requestAnimationFrame=f=>(next=f,1),cancelAnimationFrame=()=>next=null
+let t=0,next,spot;performance.now=()=>t;requestAnimationFrame=f=>(next=f,1);cancelAnimationFrame=()=>next=null
 const box={addEventListener(k,f){this[k]=f},setPointerCapture(){},setAttribute(){},removeAttribute(){}}
 const r=roller(box,{size:()=>100,place:()=>spot=r.at,land:to=>r.go(Math.round(to))})
 const send=(kind,x,wait=10)=>box['onpointer'+kind]({type:'pointer'+kind,clientX:x,timeStamp:t+=wait,buttons:kind==='up'?0:1,button:0,pointerType:'mouse'})
@@ -28,7 +28,7 @@ send('down',500);send('up',500);assert(!click());assert.equal(spot,undefined)
 send('down',500);for(let x=490;x>=370;x-=10)send('move',x);assert.equal(spot.toFixed(2),'1.20');send('up',370,200);assert(click());assert(!click());assert.equal(settle(),1)
 send('down',500);for(let x=480;x>=400;x-=20)send('move',x);send('up',400);assert.equal(settle(),6)
 send('down',500);send('move',480);send('move',420);box.onpointermove({type:'pointermove',buttons:0,timeStamp:t+=200});assert.equal(settle(),7)
-console.log('Rolling papers OK')`)
+console.log('Rows moved by hand OK')`)
 local={}
 open(5,`
 const fields=[0,1,2].map(value=>({dataset:{item:5},value}))
