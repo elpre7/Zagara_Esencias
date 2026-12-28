@@ -3,7 +3,7 @@ import re
 D=Path('dist')
 S=Path('src')
 base='https://zagara.es' # The address of the shop
-umami='PENDIENTE' # Its public id in Umami
+umami='e225c5f2-4aec-4e93-8948-686192e5d8bc' # Its public id in Umami
 layout=(S/'index.html').read_text()
 def dumps(x):return json.dumps(x,ensure_ascii=False).replace('<','\\u003c')
 def jpg(k):return base+src(k)+'.jpg'
