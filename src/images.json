@@ -58,4 +58,6 @@
 "recorte-quemador-abejas-flores": ["quemador-abejas-flores-recorte", "Quemador · Flores y abejas sobre fondo blanco", 699, 1150, [280, 489, 699]],
 "recorte-quemador-gallinero": ["quemador-gallinero-recorte", "Quemador · Gallinero con forma de casita", 920, 1125, [368, 644, 920]],
 "recorte-quemador-pumpkin-spice": ["quemador-pumpkin-spice-recorte", "Quemador · Vaso de café en tonos naranja y crema", 920, 790, [368, 644, 920]],
-"recorte-quemador-corazon": ["quemador-corazon-recorte", "Quemador · Corazón de líneas curvas en blanco", 920, 996, [368, 644, 920]]}
+"recorte-quemador-corazon": ["quemador-corazon-recorte", "Quemador · Corazón de líneas curvas en blanco", 920, 996, [368, 644, 920]],
+"portada": ["portada", "Nudo Eterno, Rosa de Azahar y Ámbar", 1200, 630, []],
+"trio": ["tre-essenze", "Tre Essenze, tres velas Ámbar", 1200, 630, []]}

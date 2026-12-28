@@ -2,11 +2,13 @@ from sections import *
 import re
 D=Path('dist')
 S=Path('src')
-base='https://zagara-mediterranea-esencias.sjladovic.chatgpt.site'
+base='https://elpre7.github.io/Zagara_Esencias' # The address of the shop. It changes here when it has its own domain.
 layout=(S/'index.html').read_text()
 def dumps(x):return json.dumps(x,ensure_ascii=False).replace('<','\\u003c')
 def jpg(k):return base+src(k)+'.jpg'
 def pc(i):return items[i][3].split()[0]
+# What WhatsApp shows with a link: the whole piece on the ground of the shop, 1200 × 630. Pages without a piece keep their photo.
+cards={pc(i):'recorte-'+l[0] for i,l in enumerate(looks)}
 ig='https://www.instagram.com/zagara_esencias/'
 brand={'@type':'Organization','@id':base+'/#marca','name':'Zagara Esencias del Mediterráneo','alternateName':'Zagara','url':base+'/','logo':base+'/logo.png','sameAs':[ig]}
 (D/'aromas').mkdir(exist_ok=True)
@@ -14,8 +16,9 @@ for k,v in di.files.items():(D/f'{k}.svg').write_text(v)
 (D/'icon.svg').write_text(di.tab)
 pages=[]
 def crumbs(trail):return '<nav class="crumb" aria-label="Ruta de navegación">'+' / '.join(a(x,v) for x,v in [('/','Inicio')]+trail[:-1])+'</nav>'
-def page(u,t,d,body,k='rose',trail=[],schema=None):
+def page(u,t,d,body,k='portada',trail=[],schema=None):
  assert u not in pages
+ k=cards.get(k,k)
  body=body.replace(' €','\u00a0€')
  if u!='/404.html':pages.append(u)
  title=t+' | Zagara'
@@ -121,7 +124,7 @@ for j,(title,slug,k,ids,d,h,b,h2,b2) in enumerate(posts):
 page('/ayuda/','Ayuda, envíos y contacto','Cómo hacer un pedido en Zagara por WhatsApp, envíos dentro de la península, devoluciones y cuidados de las velas.',helptext,'field',[('/ayuda/','Ayuda')])
 
 trail=[(cat(1),cats[1][1]),('/tre-essenze/','Tre Essenze')]
-page('/tre-essenze/','Tre Essenze · Trío de velas ámbar','Combina tres velas ámbar de 100 ml con las fragancias que elijas y ahorra un 15 % en la cesta.',head('Tre Essenze','Elige tres aromas. Puedes repetir tu favorito.',crumbs(trail))+f'<form class="trio" onsubmit="addPack(this);return false">{"".join(map(third,range(3)))}<div class="deal"><p>Pack de 3 velas ámbar</p><p class="price"><s>20,70 €</s>17,60 €</p><p class="stock offer">Oferta −15 %</p><button class="cta">Añadir el pack a la cesta</button><p role="status"></p></div></form>'+rec([5,9,3,4],'Para probar primero'),pc(5),trail)
+page('/tre-essenze/','Tre Essenze · Trío de velas ámbar','Combina tres velas ámbar de 100 ml con las fragancias que elijas y ahorra un 15 % en la cesta.',head('Tre Essenze','Elige tres aromas. Puedes repetir tu favorito.',crumbs(trail))+f'<form class="trio" onsubmit="addPack(this);return false">{"".join(map(third,range(3)))}<div class="deal"><p>Pack de 3 velas ámbar</p><p class="price"><s>20,70 €</s>17,60 €</p><p class="stock offer">Oferta −15 %</p><button class="cta">Añadir el pack a la cesta</button><p role="status"></p></div></form>'+rec([5,9,3,4],'Para probar primero'),'trio',trail)
 page('/404.html','Página no encontrada','Esta página ya no existe. Vuelve a la colección de Zagara.',head('Esta vela se ha apagado','No encontramos la página que buscas. Puedes volver al inicio o mirar la selección del taller.')+rec([0,5,2,3],'Selección del taller'))
 
 (D/'robots.txt').write_text('User-agent: *\nDisallow: /\n')
