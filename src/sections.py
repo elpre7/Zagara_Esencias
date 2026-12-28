@@ -51,7 +51,7 @@ def photo(k,size,load=later,attrs='',alt=None,frame=4/5):
 def piece(cut,w,y=0,size=(43,21),load=later,attrs=''):
  return img('recorte-'+cut,(size[0]*w/100,size[1]*w/100),load,f'{attrs}class="piece" style="--w:{w}%{f";--y:{y}%" if y else ""}" ')
 def plant(j,on=True):return f'<img class="scent{" on" if on else ""}" src="/aromas/{scents[j][0]}.svg" width="600" height="600" alt="" {"" if on else later}>'
-def garden(j=0):return ''.join(plant(k,k==j) for k in range(6))
+def garden(j=0):return ''.join(plant(k,k==j) for k in range(len(scents)))
 def shown(i,size,load=later,attrs=''):return piece(*looks[i],size,load,attrs)
 # Under the mouse, the piece in a real place, framed so that it stays where it is and only the ground changes
 def scene(cut,size=(43,21)):return photo('escena-'+cut,size,attrs='class=swap ',alt='')
@@ -72,7 +72,7 @@ def grid(ids,j=None,extra=''):return '<div class="grid">'+''.join(tile(i,j) for 
 def rec(ids,title='También te puede gustar'):return f'<section class="shelf"><h2>{title}</h2>{grid(ids)}</section>'
 def head(title,text,trail=''):return f'<section class="top">{trail}<h1>{title}</h1><p>{text}</p></section>'
 
-# The ways into the shop, each one with its picture, and the six scents with their plants
+# The ways into the shop, each one with its picture, and the scents with their plants
 def kinds(own=None):
  def icon(k):return f'<img src="{mini(k)}" width="{images[k][2]}" height="{images[k][3]}" alt="" {later}>'
  return '<nav class="kinds" aria-label="Categorías">'+''.join(f'<a href="{cat(j)}"{" aria-current=page" if j==own else ""}>{icon("recorte-"+k)}{l}</a>' for j,l,k in [(0,'Escultóricas','rosa'),(1,'En recipiente','esencia'),(2,'Wax melts','ceras'),(7,'Quemadores','quemador-blanco'),(3,'Sin aroma','jardin'),(4,'Regalos','caja'),(5,'Navidad','abeto'),(6,'Bodas','nudo')])+'</nav>'
@@ -98,7 +98,7 @@ def third(j):
  return f'<div class="third"><div class="pic">{garden(j)}{shown(5,scented((30,28)),first)}</div>{choose(5,f"Ámbar {j+1}",j)}</div>'
 
 marks=['bruma-de-vainilla','canela-naranja-vainilla','corazon','gota','cabana-en-el-bosque']
-waxlist='<section class="shelf"><h2>Todas las fragancias. <span>Para tus wax melts.</span></h2><p class="lead">También puedes pedirlos con las seis fragancias de las velas. Elige la tuya en la ficha de <a href="/wax-melts/ceras-aromaticas/">Caja Pétalos</a>.</p><div class="waxes">'+''.join(f'<div>{di.icon(m)}<h3>{g}</h3><ul>{"".join(f"<li>{esc(n,False)}</li>" for n in names)}</ul></div>' for m,(g,names) in zip(marks,wax_scents))+'</div></section>'
+waxlist='<section class="shelf"><h2>Todas las fragancias. <span>Para tus wax melts.</span></h2><p class="lead">Elige las tuyas en la ficha de <a href="/wax-melts/ceras-aromaticas/">Caja Pétalos</a>.</p><div class="waxes">'+''.join(f'<div>{di.icon(m)}<h3>{g}</h3><ul>{"".join(f"<li>{esc(n,False)}</li>" for n in names)}</ul></div>' for m,(g,names) in zip(marks,wax_scents))+'</div></section>'
 helptext="""<article class="reading"><h1>Ayuda y contacto</h1>
 <p class="lead">Prepara tu cesta y envíanos el pedido por WhatsApp. En la web no se realizan cobros. Te confirmamos la disponibilidad, el envío y el importe final antes de preparar nada.</p>
 <a class="cta" href="https://wa.me/34614432264">Escribir por WhatsApp</a>

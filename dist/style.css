@@ -102,7 +102,8 @@ h2+.kinds{justify-content:flex-start;margin-top:40px}
 .kinds a{flex:none;display:grid;grid-template-rows:80px auto;place-items:center;gap:12px;min-width:80px;max-width:110px;padding-bottom:4px;font-size:14px;line-height:1.25;text-align:center;text-decoration:none}
 .kinds img{width:auto;height:80px;transition:transform .12s ease-out}
 .kinds .plant{width:52px;stroke-width:1.7}
-.kinds a:has(.plant){grid-template-rows:auto;align-content:start}
+.kinds:has(.plant){display:grid;grid-template-columns:repeat(auto-fill,minmax(max(86px,11%),1fr));gap:28px 10px;margin-inline:0;padding:0}
+.kinds a:has(.plant){grid-template-rows:auto;align-content:start;max-width:none}
 .kinds [aria-current]{font-weight:600}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 14px;margin-top:clamp(28px,3.2vw,46px)}
 .top+.shelf>.grid:first-child{margin-top:0}
@@ -149,16 +150,18 @@ h2+.kinds{justify-content:flex-start;margin-top:40px}
 /* Scents */
 #aromas{display:grid;gap:20px;margin-top:var(--gap);padding:44px var(--side) 60px;background:var(--tile)}
 #aromas .pic{aspect-ratio:1;border-radius:0;background:none;overflow:visible}
-#notes{display:grid;justify-items:start;margin:22px 0 18px}
-#notes button{padding:8px 0;color:#0c24178f;font-size:clamp(24px,2.2vw,31px);font-weight:600;line-height:1.2;text-align:left;transition:color .2s}
+#notes{display:grid;grid-template-columns:repeat(2,auto);justify-content:start;justify-items:start;gap:0 clamp(18px,2.4vw,34px);margin:22px 0 18px}
+#notes button{padding:11px 0;color:#0c24178f;font-size:clamp(17px,1.5vw,22px);font-weight:600;line-height:1.2;text-align:left;transition:color .2s}
 #notes [aria-pressed=true]{color:var(--ink)}
 #description p{max-width:32em;margin-bottom:20px;color:var(--soft)}
 #description .cta{margin-right:18px}
-.scents{display:grid;gap:44px 24px}
+.scents{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 14px}
 .scents a{text-decoration:none}
 .scents .pic{aspect-ratio:1}
-.scents h2{margin-top:20px;font-size:clamp(24px,2.1vw,28px)}
-.scents p{margin-top:6px;color:var(--soft)}
+.scents h2{margin-top:14px;font-size:clamp(17px,2.1vw,28px);line-height:1.2}
+.scents h2~p{margin-top:5px;color:var(--soft);font-size:clamp(15px,1.2vw,17px);line-height:1.42}
+.scents .stock{margin-top:14px;padding:3px 10px;font-size:12px}
+.stock+h2{margin-top:8px}
 .waxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:40px 24px;margin-top:48px}
 .waxes .plant{width:40px;margin-bottom:14px;stroke-width:2.1}
 .waxes ul{list-style:none;margin-top:8px;color:var(--soft)}
@@ -222,12 +225,12 @@ footer>p{grid-column:1/-1;display:flex;align-items:center;gap:20px;color:var(--s
 .top+.shelf{padding-top:clamp(36px,4.4vw,64px)}
 
 /* Product: its photos side by side and what it takes to choose it */
-.product{display:grid;gap:26px;padding:0 var(--side)}
+.product{display:grid;grid-template-columns:minmax(0,1fr);gap:26px;padding:0 var(--side)}
 .view{display:flex;border-radius:28px;background:var(--tile);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;aspect-ratio:4/5}
 .view>*{translate:var(--over,0)}
 .view>*{flex:none;width:100%;height:100%;border-radius:0;object-fit:cover;scroll-snap-align:start;scroll-snap-stop:always}
 .thumbs{display:flex;justify-content:center;gap:6px;margin-top:12px}
-.thumbs button{width:58px;height:58px;padding:3px;border-radius:15px;box-shadow:inset 0 0 0 2px #0000;transition:box-shadow .2s}
+.thumbs button{width:58px;aspect-ratio:1;padding:3px;border-radius:15px;box-shadow:inset 0 0 0 2px #0000;transition:box-shadow .2s}
 .thumbs [aria-pressed=true]{box-shadow:inset 0 0 0 2px}
 .thumbs img{width:100%;height:100%;object-fit:cover;border-radius:12px;background:var(--tile)}
 .thumbs button:first-child img{object-fit:contain;padding:4px}
@@ -236,7 +239,7 @@ footer>p{grid-column:1/-1;display:flex;align-items:center;gap:20px;color:var(--s
 .info .price{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:16px 0}
 .price strong{font-size:24px;font-weight:600}
 .price small{font-size:1em}
-.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:26px}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,45%),1fr));gap:10px;margin-top:26px}
 legend{margin-bottom:10px;font-weight:600}
 .chips label{display:flex;align-items:center;gap:10px;min-height:58px;padding:8px 11px;border-radius:14px;box-shadow:inset 0 0 0 1px #0c241740;font-size:15px;font-weight:400;line-height:1.25;cursor:pointer;transition:box-shadow .15s,transform .12s ease-out}
 .chips label:has(:checked){box-shadow:inset 0 0 0 2px}
@@ -362,7 +365,8 @@ textarea{width:100%;height:160px;padding:14px;border:1px solid #0c241740;border-
 
 @media(min-width:640px){
  .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:44px 20px}
- .sets,.packs,.scents{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sets,.packs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .scents{grid-template-columns:repeat(3,minmax(0,1fr));gap:44px 24px}
  .trio{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:44px}
  .third{display:block}
  .third label{margin-top:16px}
@@ -383,7 +387,6 @@ textarea{width:100%;height:160px;padding:14px;border:1px solid #0c241740;border-
  .strip{--g:24px}
  #aromas{grid-template-columns:1fr 1fr;align-items:center;gap:6vw;padding-block:56px}
  #aromas .pic{width:min(100%,78svh);justify-self:center}
- .scents{grid-template-columns:repeat(3,minmax(0,1fr))}
  .sets,.packs,.stories,.all .stories{gap:24px}
  .sets a,.pack{padding:40px 44px}
  .sets a{padding-bottom:36px}
@@ -394,7 +397,7 @@ textarea{width:100%;height:160px;padding:14px;border:1px solid #0c241740;border-
  .product{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(48px,6vw,96px);align-items:start}
  .photos{position:sticky;top:calc(var(--head) + 16px)}
  .view{width:min(100%,(100svh - var(--head) - 110px)*.86);margin:0 auto;aspect-ratio:.86}
- .bar{position:static;margin-top:24px;padding:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+ .bar{position:sticky;margin:12px 0 -12px;padding:12px 0}
  body:has(.bar) footer{padding-bottom:28px}
  footer{grid-template-columns:1fr 1fr 1fr auto;gap:32px 40px;padding-top:60px}
  footer :is(nav,p) a{padding:7px 0}

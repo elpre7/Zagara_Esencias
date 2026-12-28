@@ -53,6 +53,8 @@ for(const [slug,name] of data)for(const id of [3,4,5]){
  local={}
  open(id,`$('#add').onclick();assert(panel.innerHTML.toLowerCase().includes('${name.toLowerCase()}'));results('${name}');assert($('#results').innerHTML.includes(products[${id}].url+'?aroma=${slug}'))`,'?aroma='+slug)
 }
+// A scent is found by its name, by its notes and with the slips of its Italian
+open(0,`for(const [q,slug] of [['azahar','zagara'],['jazmin','giardino-bianco'],['eucalipto','bosque-nevado'],['frutti di setta','frutti-di-seta'],["legni d'oro",'legni-d-oro'],['legni doro','legni-d-oro']]){results(q);assert($('#results').innerHTML.includes('/fragancias/'+slug+'/'),q)}`)
 console.log('Discounts, search and fragrance routes OK')
 open(5,`assert(!progress(5000).includes('Envío gratis'));assert(progress(5001).includes('Envío gratis'))`)
 local={}
@@ -62,7 +64,10 @@ for(const [q,name] of [['vlea','Rosa de Azahar'],['quemadro','Casita Santorini']
 results('zzzzzz');assert($('#results').innerHTML.includes('Sin coincidencias'))`)
 open(9,`assert.equal(basket.length,2);adjust(0,-1);assert.equal(basket.length,1);const now=total=>progress(total).match(/--now:([0-9.]+)/)[1];assert.equal([0,1390,2500,4999,5000,5001,9000].map(now).join(),'0,27.8,50,94,94,100,100');assert(progress(5000).includes('0,01'));assert(progress(5001).includes('Envío gratis'))`)
 local={zagara6:JSON.stringify({b:[{i:9,j:0,s:'<img>',n:1}]})}
-open(9,`assert.equal(basket.length,0);console.log('Wax melt scents, typing slips and saved baskets OK')`)
+open(9,`assert.equal(basket.length,0)`)
+// A fragrance that is no longer made leaves the basket, and the rest stays as it was
+local={zagara6:JSON.stringify({b:[{i:9,j:0,s:'Higo y sándalo + Sandía + Vainilla + Eucalipto',n:1},{i:5,j:5,s:'',n:2}]})}
+open(9,`assert.equal(basket.map(l=>l.n+' '+label(l)).join(),'2 Ámbar · Cabaña en el bosque');console.log('Wax melt scents, typing slips and saved baskets OK')`)
 local={}
 open(1,`$('#add').onclick();who=['Ana & Luis','Calle Real 5, 2.º A,\\n36201 Vigo',' '];save();restore();cart();$('#order').onclick()
 const url=new URL($('#order').href);assert.equal(url.host+url.pathname,'wa.me/34614432264')

@@ -13,7 +13,7 @@ ig='https://www.instagram.com/zagara_esencias/'
 brand={'@type':'Organization','@id':base+'/#marca','name':'Zagara Esencias del Mediterráneo','alternateName':'Zagara','url':base+'/','logo':base+'/logo.png','sameAs':[ig]}
 (D/'aromas').mkdir(exist_ok=True)
 for k,v in di.files.items():(D/f'{k}.svg').write_text(v)
-(D/'icon.svg').write_text(di.tab)
+(D/'favicon.svg').write_text(di.tab)
 pages=[]
 def crumbs(trail):return '<nav class="crumb" aria-label="Ruta de navegación">'+' / '.join(a(x,v) for x,v in [('/','Inicio')]+trail[:-1])+'</nav>'
 def page(u,t,d,body,k='portada',trail=[],schema=None):
@@ -23,7 +23,7 @@ def page(u,t,d,body,k='portada',trail=[],schema=None):
  # What is on screen when the page opens is asked for at once: its main picture or, where there is none, the first four.
  if first not in body:body=re.sub(f'(<img (?!class=swap)[^>]*) {later}>',r'\1>',body,count=4)
  if u!='/404.html':pages.append(u)
- title=t+' | Zagara'
+ title='Zagara | '+t if u=='/' else t+' | Zagara' # In the tab only the first letters fit
  d={'/regalos/':'Encuentra velas para regalar, desde nudos sin perfume hasta tarros aromáticos. Elige una pieza suelta o un conjunto ya combinado.','/bodas-y-eventos/':'Descubre velas para bodas y eventos. Compara detalles para invitados, colores y diseños y consulta plazos y cantidades con Zagara.'}.get(u,d)
  stuff=[brand,{'@type':'WebSite','url':base+'/','name':'Zagara Esencias','inLanguage':'es-ES','publisher':{'@id':brand['@id']}}]
  if schema:stuff.append(schema)
@@ -31,7 +31,7 @@ def page(u,t,d,body,k='portada',trail=[],schema=None):
  kind='article' if schema and schema['@type']=='BlogPosting' else 'website'
  content=f'''<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff"><meta name="robots" content="noindex, nofollow">
 <title>{esc(title)}</title><meta name="description" content="{esc(d)}"><link rel="canonical" href="{base+u}"><meta property="og:url" content="{base+u}"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(d)}"><meta property="og:type" content="{kind}"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Zagara"><meta property="og:image" content="{jpg(k)}"><meta property="og:image:alt" content="{esc(images[k][1])}"><meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/logo.svg" as="image" crossorigin fetchpriority="high"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"><script type="application/ld+json">{dumps({'@context':'https://schema.org','@graph':stuff})}</script><script defer src="/shop.js"></script></head>{layout.format(body=body,ig=ig)}'''
+<link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/logo.svg" as="image" crossorigin fetchpriority="high"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"><script type="application/ld+json">{dumps({'@context':'https://schema.org','@graph':stuff})}</script><script defer src="/shop.js"></script></head>{layout.format(body=body,ig=ig)}'''
  f=D/'404.html' if u=='/404.html' else D/u.strip('/')/'index.html';f.parent.mkdir(exist_ok=True,parents=True);f.write_text(content)
 def stories(indices,size=(74,29)):
  return '<div class="stories">'+''.join(f'<a href="/diario/{posts[j][1]}/">{photo(posts[j][2],size)}<h3>{posts[j][0]}</h3></a>' for j in indices)+'</div>'
@@ -79,9 +79,8 @@ def options(i):
  def mark(j):return di.icon(scents[j][0]) if i in jars else f'<i style="background:{swatches[j]}"></i>' if i==2 else ''
  return f'<fieldset class="chips"><legend>{"Tamaño" if i==8 else "Color" if i==2 else "Fragancia"}</legend>'+''.join(f'<label><input type="radio" name="v" value="{j}"{"" if j else " checked"}>{mark(j)}<span>{v}{f" · {euro(option_prices[i][j])}" if i in option_prices else ""}</span></label>' for j,v in enumerate(variants[i]))+'</fieldset>'
 def waxpick(n):
- groups=[('Las fragancias de nuestras velas',[s[1] for s in scents])]+wax_scents
  start=wax_scents[n][1][0]
- return f'<label>Fragancia {n+1}<select class="waxpick">'+''.join(f'<optgroup label="{g}">'+''.join(f'<option{" selected" if x==start else ""}>{esc(x,False)}</option>' for x in names)+'</optgroup>' for g,names in groups)+'</select></label>'
+ return f'<label>Fragancia {n+1}<select class="waxpick">'+''.join(f'<optgroup label="{g}">'+''.join(f'<option{" selected" if x==start else ""}>{esc(x,False)}</option>' for x in names)+'</optgroup>' for g,names in wax_scents)+'</select></label>'
 for i,(name,slug,title,files,p,spec,d,q,answer) in enumerate(items):
  g=next(j for j in [0,1,2,7] if i in cats[j][3]);u=path(i);keys=files.split();trail=[(cat(g),cats[g][1]),(u,name)]
  # The piece first and then its photos, one beside the other
@@ -91,7 +90,7 @@ for i,(name,slug,title,files,p,spec,d,q,answer) in enumerate(items):
  if i in jars:fields+='<div id="scent" class="stack">'+''.join(f'<p{"" if j else " class=on"}>{s[3]}</p>' for j,s in enumerate(scents))+'</div>'
  buy=f'<form class="buy" onsubmit="return false">{fields}<div class="bar"><div class="qty"><button type="button" aria-label="Restar unidad" id="less">−</button><span id="amount">1</span><button type="button" aria-label="Sumar unidad" id="more">+</button></div><button type="button" id="add" class="cta">Añadir a la cesta</button></div></form>' if p and left(i)!=0 else ''
  guide=[3,9,3,2,2,2,9,11,10,0][i] if i<10 else 0
- links=[('/fragancias/','Comparar los seis aromas')] if g==1 else [(cat(7),'Elegir un quemador')] if i in [9,10] else [(cat(2),'Elegir wax melts')] if g==7 else []
+ links=[('/fragancias/','Comparar todos los aromas')] if g==1 else [(cat(7),'Elegir un quemador')] if i in [9,10] else [(cat(2),'Elegir wax melts')] if g==7 else []
  if i==5:links.append(('/tre-essenze/','Combina tres ámbar y ahorra 3,10 €'))
  links+=[('/ayuda/','Envíos, cuidados y devoluciones'),('/diario/'+posts[guide][1]+'/',posts[guide][0])]
  note='Cera blanca sin teñir.' if g==1 else 'Fotografía ilustrativa. Los seis aromas saldrán de nuestras fragancias para wax melts, que tienes más abajo.' if i==10 else ''
@@ -104,7 +103,7 @@ for i,(name,slug,title,files,p,spec,d,q,answer) in enumerate(items):
  page(u,title+' · '+name if g!=7 and len(title)+len(name)<57 else title,d.split(' Las ceras se eligen')[0],body,keys[0],trail,data)
 
 # Fragrances
-page('/fragancias/','Guía de fragancias para velas y wax melts','Compara seis fragancias de Zagara. Descubre qué distingue a la lavanda especiada de la lavanda con vainilla y qué formatos se han elaborado con cada aroma.',head('Aromas','Elige la nota que más te apetece hoy. En cada aroma encontrarás los formatos que hemos preparado con él, sujetos a disponibilidad.')+'<section class="shelf"><div class="scents">'+''.join(f'<a href="{ar(j)}"><div class="pic">{plant(j)}</div><h2>{s[1]}</h2><p>{s[3]}</p></a>' for j,s in enumerate(scents))+'</div></section>'+waxlist,'field',[('/fragancias/','Fragancias')])
+page('/fragancias/','Guía de fragancias para velas y wax melts','Los quince aromas de las velas de Zagara, del azahar de Sicilia al bosque nevado, y las fragancias de los wax melts. Compara sus notas y elige el tuyo.',head('Aromas','Quince para las velas en vaso, tarro o joyero. Las fragancias de los wax melts están más abajo.')+'<section class="shelf"><div class="scents">'+''.join(f'<a href="{ar(j)}"><div class="pic">{plant(j)}</div>{"<p class=stock>Nueva</p>" if j in new else ""}<h2>{s[1]}</h2><p>{s[3]}</p></a>' for j,s in enumerate(scents))+'</div></section>'+waxlist,'field',[('/fragancias/','Fragancias')])
 for j,(slug,name,fam,d) in enumerate(scents):
  u=ar(j);trail=[('/fragancias/','Fragancias'),(u,name)]
  body=head(name,d,crumbs(trail))+f'<section class="shelf">{grid(jars,j)}</section><section class="shelf"><h2>Compara con otros aromas</h2>{plants(j)}</section><section class="shelf"><h2>Para probar varios</h2>{grid([9,10],extra=trio)}</section>'
@@ -131,6 +130,6 @@ page('/404.html','Página no encontrada','Esta página ya no existe. Vuelve a la
 (D/'robots.txt').write_text('User-agent: *\nDisallow: /\n')
 (D/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('<url><loc>'+base+u+'</loc></url>\n' for u in pages)+'</urlset>')
 jsdata=[dict(name=t[0],url=path(i),price=t[4],photos=[mini('recorte-'+c) for c in [looks[i][0]]+['nudo-verde']*(i==2)],fit=f'--w:{looks[i][1]}%;--y:{looks[i][2]}%',label=cost(i).replace('<small>','').replace('</small>',''),stock=left(i),note=stockline(i),opts=variants.get(i,[]),prices=option_prices.get(i,[]),terms=' '.join([keywords(i),t[0],t[2],t[5],*variants.get(i,[])])) for i,t in enumerate(items)]
-(D/'shop.js').write_text('const products='+dumps(jsdata)+',scents='+dumps(scents)+',waxScents='+dumps([s[1] for s in scents]+[n for _,names in wax_scents for n in names])+',plants='+dumps([di.icon(s[0]) for s in scents])+';\n'+(S/'runtime.js').read_text()+'\n'+(S/'cart.js').read_text())
+(D/'shop.js').write_text('const products='+dumps(jsdata)+',scents='+dumps(scents)+',waxScents='+dumps([n for _,names in wax_scents for n in names])+',plants='+dumps([di.icon(s[0]) for s in scents])+';\n'+(S/'runtime.js').read_text()+'\n'+(S/'cart.js').read_text())
 (D/'style.css').write_bytes((S/'style.css').read_bytes())
 print(len(pages),'pages')

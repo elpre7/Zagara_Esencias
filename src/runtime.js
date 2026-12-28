@@ -27,9 +27,9 @@ function updateCount(){
 function restore(){
  try{
   const v=JSON.parse(localStorage.getItem('zagara6'))
-  if(Array.isArray(v?.b)&&v.b.every(valid)){
+  if(Array.isArray(v?.b)){
    basket=[]
-   for(const l of v.b){l.n=Math.min(l.n,room(basket,l.i,0));if(l.n)basket.push(l)}
+   for(const l of v.b.filter(valid)){l.n=Math.min(l.n,room(basket,l.i,0));if(l.n)basket.push(l)}
    who=who.map((_,k)=>String(v.w?.[k]||'').slice(0,160))
   }
  }catch{}
@@ -67,7 +67,7 @@ function quick(i){
  show(`<h2>${p.name}</h2><p>${i===2?'Elige el color':i===8?'Elige el tamaño':'Elige el aroma'}</p><div class="choices">${p.opts.map((o,j)=>`<button onclick="take(${i},${j})">${plant(i,j)||thumb(i,j)}<span>${o}</span><b>${money(p.prices[j]??p.price)}</b></button>`).join('')}</div>`,'short')
 }
 
-function clean(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+function clean(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’]/g,'')}
 // Typing slips: same word with one or two letters changed, missing or swapped.
 function slips(a,b){
  let old,prev=[...Array(b.length+1).keys()]
@@ -82,7 +82,7 @@ function slips(a,b){
  }
  return prev[b.length]
 }
-const vocabulary=[...new Set(clean(products.map(p=>p.terms).join(' ')+' '+scents.map(s=>s[1]).join(' ')).split(/[^a-z]+/).filter(w=>w.length>3))]
+const vocabulary=[...new Set(clean(products.map(p=>p.terms).join(' ')+' '+scents.flat().join(' ')).split(/[^a-z]+/).filter(w=>w.length>3))]
 function correct(query){
  return clean(query).split(/\s+/).map(w=>{
   if(w.length<4||vocabulary.some(v=>v.includes(w)))return w
@@ -103,7 +103,7 @@ function matches(query){
  const q=clean(query).trim().replace(/sin (olor|fragancia|perfume|aroma)s?/g,'sinperfume')
  const exact=scents.find(s=>clean(s[1]).replaceAll(',', '')===q.replaceAll(',', ''))
  const words=q.replaceAll(',', '').split(/\s+/).filter(w=>!['de','para','con','y','en','un','una'].includes(w))
- const links=[['azahar origen sicilia','/#origen','La flor de azahar y el origen de Zagara'],['regalos regalo regalar','/regalos/','Conjuntos de regalo'],['boda bodas eventos','/bodas-y-eventos/','Bodas y eventos'],['trio tre essenze descuento','/tre-essenze/','Tre Essenze, trío ámbar'],['fragancias aromas olores','/fragancias/','Guía de fragancias'],...scents.map(s=>[s[1],'/fragancias/'+s[0]+'/',s[1]])]
+ const links=[['azahar origen sicilia','/#origen','La flor de azahar y el origen de Zagara'],['regalos regalo regalar','/regalos/','Conjuntos de regalo'],['boda bodas eventos','/bodas-y-eventos/','Bodas y eventos'],['trio tre essenze descuento','/tre-essenze/','Tre Essenze, trío ámbar'],['fragancias aromas olores','/fragancias/','Guía de fragancias'],...scents.map(s=>[s.slice(1).join(' '),'/fragancias/'+s[0]+'/',s[1]])]
  let html=q?links.filter(([t])=>words.every(w=>clean(t).includes(w))).map(([,u,l])=>'<a class="line" href="'+u+'">'+l+'</a>').join(''):''
  products.forEach((p,i)=>{
   const terms=clean(p.terms).replace('sin perfume','sinperfume')
