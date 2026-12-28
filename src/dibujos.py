@@ -19,16 +19,15 @@ def vanilla(r):
  petal+=''.join(p(f'M{P(x*.16,-62)}C{P(x*.55,-110,x,-150,x*.92,-y)}') for x,y in ((0,214),(26,216),(-26,216),(54,196),(-54,196)))
  return turn(3,petal,60)+turn(3,petal)+c(r*.1)+turn(3,p(f'M{P(0,-8)}V{P(-46)}')+c(r*.02,0,-r*.2),30)
 def lavender(h):
- # Rings of small round buds along a thin stem, with two narrow leaves at its foot
+ # Rings of small round buds along a thin stem
  P=scaled(h/420);out=p(f'M0 0C{P(4,-120,-4,-200,0,-400)}')
- for q in (1,-1):out+=p(f'M{P(0,-60)}C{P(q*16,-84,q*40,-118,q*46,-168)}C{P(q*24,-146,q*6,-108,0,-60)}Z')
  def bud(y,x,a,k):return g(p(f'M0 0C{P(9*k,-3*k,11*k,-15*k,7*k,-23*k)}C{P(4*k,-28*k,-4*k,-28*k,-7*k,-23*k)}C{P(-11*k,-15*k,-9*k,-3*k,0,0)}Z'),x*h/420,-y*h/420,1,a)
  for y,k in ((192,.92),(226,1.08),(261,1.12),(296,1.06),(329,.96),(360,.82)):out+=''.join(bud(y,q*4,q*a,k) for a in (64,30) for q in (1,-1))+bud(y,0,0,k*1.04)
  return out+bud(386,0,-24,.62)+bud(386,0,24,.62)+bud(386,0,0,.8)
 def fan(h,s,k):
  # One stem, drawn once and opened like a fan
  order=sorted(range(-(k//2),k//2+1),key=lambda j:-abs(j))
- return f'<defs><g id="l">{lavender(h)}</g></defs>'+''.join(g('<use href="#l"/>',0,238,round(1-.09*abs(j),2),j*s) for j in order)
+ return f'<defs><g id="l">{lavender(h)}</g></defs>'+''.join(g('<use href="#l"/>',0,216,round(1-.09*abs(j),2),j*s) for j in order)
 def orange(r):
  a=pi/10*.85;i,o,z=r*.76,r*.84,n(r*.09)
  seg=p(f'M0 {n(-r*.14)}L{at(i,-a)}A{z} {z} 0 0 1 {at(o,-a*.74)}A{n(o)} {n(o)} 0 0 1 {at(o,a*.74)}A{z} {z} 0 0 1 {at(i,a)}Z')
@@ -47,19 +46,19 @@ def fir(h,w):
   out+=p(f'M0 {n(top)}C{u(.2,.5)} {u(.6,.82)} {d(1,.012)}C{d(.72,.02)} {d(.56,.004)} {d(.5,-.012)}C{d(.4,.022)} {d(.15,.022)} 0 {n(y)}C{d(-.15,.022)} {d(-.4,.022)} {d(-.5,-.012)}C{d(-.56,.004)} {d(-.72,.02)} {d(-1,.012)}C{u(-.6,.82)} {u(-.2,.5)} 0 {n(top)}Z')
  return out
 def blade(b,x,y,w):
- # From its foot at b to its tip, straight at first and then bending under its weight. Open at the foot
+ # From its foot at b to its tip, straight at first and then bending under its weight. Open at the foot, which the jar hides
  k=b+(x-b)*.12
- return p(f'M{n(b-w)} 0Q{n(k-w*.7)} {n(y*.72)} {x} {y}Q{n(k+w*.9)} {n(y*.66)} {n(b+w)} 0')
+ return p(f'M{n(b-w)} -30Q{n(k-w*.7)} {n(y*.72)} {x} {y}Q{n(k+w*.9)} {n(y*.66)} {n(b+w)} -30')
 def flax(x,y,r):
  P=scaled(r)
- return p(f'M{n(x*.12)} 0Q{n(x*.3)} {n(y*.7)} {x} {y}')+g(turn(5,p(f'M0 0C{P(.8,-.35,.62,-1.05,0,-1)}C{P(-.62,-1.05,-.8,-.35,0,0)}Z')+p(f'M{P(0,-.3)}V{P(-.72)}'))+c(r*.16),x,y)
+ return f'<path fill="none" d="M{n(x*.12)} -30Q{n(x*.3)} {n(y*.7)} {x} {y}"/>'+g(turn(5,p(f'M0 0C{P(.8,-.35,.62,-1.05,0,-1)}C{P(-.62,-1.05,-.8,-.35,0,0)}Z')+p(f'M{P(0,-.3)}V{P(-.72)}'))+c(r*.16),x,y)
 def drop(r):
  P=scaled(r)
  return p(f'M{P(0,-1.5)}C{P(.5,-.7,1,-.2,1,.4)}A{P(1,1)} 0 0 1 {P(-1,.4)}C{P(-1,-.2,-.5,-.7,0,-1.5)}Z')
 def meadow():
  back=[(-72,-292,-196,9),(-56,-232,-346,10),(-38,-140,-470,10),(-6,20,-530,11),(30,142,-462,10),(52,236,-336,9),(72,296,-190,9)]
  front=[(-62,-266,-104,8),(-46,-196,-262,9),(-26,-78,-404,9),(18,78,-414,9),(42,200,-248,9),(62,272,-96,8)]
- return ''.join(blade(*b) for b in back)+flax(-176,-436,36)+flax(214,-410,32)+''.join(blade(*b) for b in front)
+ return '<g stroke-linecap="butt">'+''.join(blade(*b) for b in back)+flax(-176,-436,36)+flax(214,-410,32)+''.join(blade(*b) for b in front)+'</g>'
 # Around a jar that stands in the middle of a square of 600
 scents={
  'bruma-de-vainilla':g(vanilla(252),0,-28),

@@ -5,6 +5,8 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:calc(var(--head) + 20px);-webkit-text-size-adjust:100%}
 body{margin:0;background:#fff;color:var(--ink);font:17px/1.47 Inter,Meanwhile,system-ui,sans-serif;letter-spacing:-.011em;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+/* Apple's own devices already carry its typeface, San Francisco, which spaces itself for each size. Its licence keeps it from the others. */
+@supports(font:-apple-system-body){body{font-family:-apple-system}*{letter-spacing:0!important}h1,h2{letter-spacing:-.01em!important}}
 body:has(dialog[open],:popover-open){overflow:hidden}
 img,svg{display:block;max-width:100%}
 img{height:auto}
@@ -50,10 +52,10 @@ header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-c
 #menu .icon{position:fixed;top:2px;right:calc(var(--side) - 11px)}
 
 /* Opening: the pieces in a row on the same table, the one in the middle at its full size */
-.hero{--h:max(190px,min(43svh,76vw,100svh - 430px));--g:.8;display:flex;flex-direction:column;align-items:center;min-height:calc(100svh - var(--head));padding:min(5svh,60px) 0 20px;background:var(--tile);text-align:center;overflow:clip}
-.hero h1{padding:0 20px;font-size:min(clamp(48px,6.4vw,96px),13.5svh);line-height:1.02;letter-spacing:-.04em}
+.hero{--h:max(190px,min(47svh,76vw,100svh - 392px));--g:.8;display:flex;flex-direction:column;align-items:center;min-height:calc(100svh - var(--head));padding:min(5svh,60px) 0 min(6svh,60px);background:var(--tile);text-align:center;overflow:clip}
+.hero h1{margin-top:auto;padding:0 20px;font-size:min(clamp(48px,6.4vw,96px),13.5svh);line-height:1.02;letter-spacing:-.04em}
 .hero>p{margin-top:12px;color:var(--soft);font-size:clamp(20px,1.95vw,28px);line-height:1.25;letter-spacing:-.02em}
-.lineup{position:relative;flex:1;align-self:stretch;min-height:calc(var(--h) + 36px);touch-action:pan-y}
+.lineup{position:relative;align-self:stretch;height:calc(var(--h) + 36px);margin-top:auto;touch-action:pan-y}
 .lineup,.strip,.view{user-select:none;-webkit-user-select:none;cursor:grab}
 [data-held],[data-held] *{cursor:grabbing}
 .slide{--a:max(var(--d),-1*var(--d));position:absolute;left:50%;bottom:14px;display:flex;justify-content:center;align-items:flex-end;width:var(--h);height:var(--h);margin-left:calc(var(--h)/-2);opacity:clamp(0,5 - 2*var(--a),1);transform:translateX(calc(var(--d)*var(--h)*(var(--g) - .17*clamp(0,var(--a) - 1,1)))) scale(calc(1 - .42*min(1,var(--a)) - .18*clamp(0,var(--a) - 1,1)));transform-origin:50% 100%;-webkit-touch-callout:none}
@@ -62,24 +64,19 @@ header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-c
 .stack{display:grid}
 .stack>*{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
 .stack>.on{opacity:1;visibility:visible}
-.deals{margin-top:12px}
+.deals{margin:12px 0 auto}
 .deals>div{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 20px}
 .deals p{flex-basis:100%;color:var(--soft);font-size:21px;line-height:1.3;letter-spacing:-.02em}
 .deals b{color:var(--ink);font-weight:600}
-.turns{display:flex;gap:10px;margin-top:14px}
-#dots,#pause{height:44px;border-radius:99px;background:#0c24170d}
-#dots{display:flex;padding:0 10px}
-#dots button{display:grid;place-items:center;width:26px;height:44px;transition:width .4s var(--out)}
-#dots button::before{content:"";width:8px;height:8px;border-radius:8px;background:linear-gradient(90deg,var(--ink) var(--done),#0c241759 0);transition:width .4s var(--out)}
-#dots [aria-pressed=true],#dots [aria-pressed=true]::before{width:52px}
-#dots [aria-pressed=true]::before{--done:100%;width:36px}
-@property --done{syntax:"<percentage>";inherits:false;initial-value:0%}
-.playing [aria-pressed=true]::before{animation:fill 5s linear}
-@keyframes fill{from{--done:0%}}
-.away ::before,.lineup:hover~.turns ::before,.hero:has(.slide:focus-visible,.deals :focus-visible) ::before,body:has(dialog[open]) #dots ::before{animation-play-state:paused!important}
-.play{fill:currentColor}
-.stop,.playing .play{display:none}
-.playing .stop{display:block}
+/* The piece in the middle and the scent on show stay for --t, and longer if somebody brought them. Then comes the next one,
+   which does not answer until the one before has faded away: a tap meant for that one still reaches it. */
+.live .stack>.on{animation:wait var(--t,2.5s),settle .35s}
+.hand .deals>.on{--t:8s}
+.hand #description>.on{--t:20s!important}
+@keyframes wait{to{outline-offset:0}}
+@keyframes settle{from,to{pointer-events:none}}
+.away .stack>.on{animation-play-state:paused,running}
+.live:has([data-held],:focus-visible) .stack>.on,body:has(dialog[open]) .stack>.on{animation-play-state:paused,running}
 .ribbon{display:grid;font-size:15px;text-align:center;overflow:clip}
 .ribbon p{grid-area:1/1;display:grid;place-items:center;min-height:56px;animation:say 9s infinite}
 .ribbon p+p{animation-delay:-4.5s}
@@ -408,6 +405,7 @@ textarea{width:100%;height:160px;padding:14px;border:1px solid #0c241740;border-
  .icon:hover{background:#0c241712}
  .more:hover,footer nav a:hover,.rows>a:hover,.crumb a:hover,.kinds a:hover,.stories a:hover,.scents a:hover h2{text-decoration:underline}
  #notes button:hover{color:var(--ink)}
+ .live .stack>.on:has(:is(a,button):hover){animation-play-state:paused,running}
  .chips label:not(:has(:checked)):hover{box-shadow:inset 0 0 0 1px}
  /* Under the mouse, the piece in its place */
  .swap{display:block;opacity:0;transition:opacity .45s var(--out)}
@@ -419,7 +417,7 @@ textarea{width:100%;height:160px;padding:14px;border:1px solid #0c241740;border-
 .view{view-transition-name:picture}
 ::view-transition-group(picture){animation-duration:.45s;animation-timing-function:var(--out)}
 ::view-transition-old(picture),::view-transition-new(picture){height:100%;object-fit:cover}
-/* Nothing moves by itself for whoever asks for less motion; what they start still answers */
+/* With less motion asked for, the opening and the scents still pass by themselves, because the shop wants it so. The rest only fades */
 @media(prefers-reduced-motion:reduce){
  html{scroll-behavior:auto}
  .ribbon p{animation-name:turn}

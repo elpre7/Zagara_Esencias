@@ -120,7 +120,7 @@ function searchShop(){show('<h2>Buscar en la colección</h2><input aria-label="B
 
 // Rows that move by hand. at is where they are and goal where they are heading, counted in pieces: the hand pulls them
 // along and a spring takes them to their place. size is how far apart two pieces are.
-function roller(box,{size,place,land,grab,touch}){
+function roller(box,{size,place,land,touch}){
  let speed=0,frame=0,last,drag=null,moved=false
  const r={at:0,goal:0,go(goal){r.goal=goal;if(!frame){last=performance.now();frame=requestAnimationFrame(roll)}}}
  function roll(now){
@@ -135,7 +135,7 @@ function roller(box,{size,place,land,grab,touch}){
   if(!drag)return
   if(!moved){
    if(Math.abs(e.clientX-drag.x)<7)return
-   moved=true;Object.assign(drag,{x:e.clientX,t:e.timeStamp,from:r.at});box.setPointerCapture(e.pointerId);box.setAttribute('data-held','');cancelAnimationFrame(frame);frame=0;grab?.()
+   moved=true;Object.assign(drag,{x:e.clientX,t:e.timeStamp,from:r.at});box.setPointerCapture(e.pointerId);box.setAttribute('data-held','');cancelAnimationFrame(frame);frame=0
    return
   }
   const before=r.at;r.at=drag.from-(e.clientX-drag.x)/size()
@@ -167,28 +167,28 @@ function rail(row,land=to=>to){
 }
 
 if($('.hero')){
- const hero=$('.hero'),row=$('.lineup'),slides=[...row.children],dots=[...$('#dots').children],n=slides.length
+ const hero=$('.hero'),row=$('.lineup'),slides=[...row.children],n=slides.length,aromas=$('#aromas'),notes=[...$('#notes').children],text=$('#description')
  const wrap=d=>((d+n/2)%n+n)%n-n/2
- const r=roller(row,{touch:true,size:()=>slides[0].offsetWidth*getComputedStyle(hero).getPropertyValue('--g'),place:()=>slides.forEach((s,k)=>s.style.setProperty('--d',wrap(k-r.at).toFixed(4))),grab:()=>play(false),land:(to,from)=>go(one(to,from))})
- function go(to){
-  const now=(to%n+n)%n
-  slides.forEach((s,k)=>s.inert=k!==now);dots.forEach((d,k)=>d.setAttribute('aria-pressed',k===now));pick($('.deals').children,now);r.go(to)
+ const r=roller(row,{touch:true,size:()=>slides[0].offsetWidth*getComputedStyle(hero).getPropertyValue('--g'),place:()=>slides.forEach((s,k)=>s.style.setProperty('--d',wrap(k-r.at).toFixed(4))),land:(to,from)=>go(one(to,from),true)})
+ function go(to,hand=false){hero.classList.toggle('hand',hand);pick($('.deals').children,(to%n+n)%n);r.go(to)}
+ slides.forEach((s,k)=>s.onfocus=()=>{if(s.matches(':focus-visible'))go(r.goal+wrap(k-r.goal),true)})
+ let scent=0
+ function smell(j,hand=false){
+  scent=j;aromas.classList.toggle('hand',hand);text.ariaLive=hand?'polite':'off'
+  notes.forEach((b,k)=>b.setAttribute('aria-pressed',k===j));pick(text.children,j);pick(aromas.querySelectorAll('.scent'),j)
  }
- // While they pass by themselves, the dot of the piece in the middle fills up in five seconds and then comes the next one.
- function play(on){
-  const b=$('#pause');hero.classList.toggle('playing',on)
-  b.title=on?'Parar':'Pasar solas';b.setAttribute('aria-label',b.title)
+ notes.forEach((b,j)=>b.onclick=()=>smell(j,true))
+ // The pieces and the scents pass by themselves: the stylesheet keeps the time of each one and here comes the next.
+ for(const [box,next] of [[hero,()=>go(r.goal+1)],[aromas,()=>smell((scent+1)%notes.length)]]){
+  box.classList.add('live')
+  box.addEventListener('animationend',e=>{if(e.animationName==='wait')next()})
+  new IntersectionObserver(([e])=>box.classList.toggle('away',!e.isIntersecting),{threshold:.3}).observe(box)
  }
- $('#dots').onanimationend=()=>go(r.goal+1)
- dots.forEach((b,k)=>b.onclick=()=>{play(false);go(r.goal+wrap(k-r.goal))})
- $('#pause').onclick=()=>{const on=!hero.classList.contains('playing');play(on);if(on)go(r.goal+1)}
- row.onclick=e=>{if(!e.target.closest('a')){play(false);go(r.goal+(e.clientX<innerWidth/2?-1:1))}}
- play(!calm())
- new IntersectionObserver(([e])=>hero.classList.toggle('away',!e.isIntersecting),{threshold:.3}).observe(hero)
- const notes=[...$('#notes').children]
- notes.forEach((b,j)=>b.onclick=()=>{
-  notes.forEach((o,k)=>o.setAttribute('aria-pressed',k===j));pick($('#description').children,j);pick(document.querySelectorAll('#aromas .scent'),j)
- })
+ // Whoever comes down to the text of a scent has all its time to read it.
+ new IntersectionObserver(([e])=>{
+  const wait=e.isIntersecting&&text.querySelector('.on').getAnimations().find(a=>a.animationName==='wait')
+  if(wait)wait.currentTime=0
+ },{threshold:.6}).observe(text)
 }
 if($('.strip')){
  const strip=$('.strip'),burners=rail(strip),arrows=[...$('.arrows').children]
