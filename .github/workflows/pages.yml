@@ -1,4 +1,4 @@
-name: Publicar en GitHub Pages
+name: Llevar la dirección antigua a zagara.es
 on:
   push:
     branches: [main]
@@ -19,7 +19,7 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - run: python3 -B src/pages.py "/${{ github.event.repository.name }}" _site
+      - run: python3 -B src/old.py "/${{ github.event.repository.name }}" _site
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
