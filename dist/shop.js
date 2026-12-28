@@ -120,52 +120,60 @@ function matches(query){
 }
 function searchShop(){show('<h2>Buscar en la colección</h2><input aria-label="Buscar por nombre" type="search" placeholder="Nombre, color o aroma" oninput="results(this.value)"><div id="results"></div>');results('');$('#panel input').focus()}
 
-if($('.hero')){
- // The papers roll like oranges: at is where the wheel is and goal where it is heading. A spring takes one to the other.
- const hero=$('.hero'),wheel=$('.wheel'),slides=[...wheel.children],deals=[...$('.deals').children],dots=[...$('#dots').children],n=slides.length
- const wrap=d=>((d+n/2)%n+n)%n-n/2
- let at=0,goal=0,speed=0,frame=0,last=0,timer,drag=null,seen=true,playing=true
- const place=()=>slides.forEach((s,k)=>{const d=wrap(k-at);s.style.setProperty('--d',d.toFixed(4));s.style.visibility=Math.abs(d)<1.9?'':'hidden'})
+// Papers that roll, in the opening and with the burners. at is where they are and goal where they are heading, counted in
+// papers: the hand pulls them along and a spring takes them to their place. size is how far apart two of them are.
+function roller(box,{size,place,land,grab,touch}){
+ let speed=0,frame=0,last,drag=null,moved=false
+ const r={at:0,goal:0,go(goal){r.goal=goal;if(!frame){last=performance.now();frame=requestAnimationFrame(roll)}}}
  function roll(now){
   const dt=Math.min(.03,(now-last)/1000);last=now
-  speed+=((goal-at)*44-speed*13)*dt;at+=speed*dt
-  if(Math.abs(goal-at)+Math.abs(speed)<.002){at=goal;speed=0;frame=0}else frame=requestAnimationFrame(roll)
-  place()
+  speed+=((r.goal-r.at)*44-speed*13)*dt;r.at+=speed*dt
+  if(Math.abs(r.goal-r.at)+Math.abs(speed)<.002){r.at=r.goal;speed=0;frame=0}else frame=requestAnimationFrame(roll)
+  place(!frame)
  }
- function go(to){
-  goal=to
-  const now=(goal%n+n)%n,ground=slides[now].style
-  slides.forEach((s,k)=>s.inert=k!==now);deals.forEach((d,k)=>d.className=k===now?'on':'');dots.forEach((d,k)=>d.setAttribute('aria-pressed',k===now))
-  paintPage(ground.getPropertyValue('--p'),ground.getPropertyValue('--t'))
-  if(calm()){at=goal;place()}else if(!frame){last=performance.now();frame=requestAnimationFrame(roll)}
- }
- function play(on){
-  playing=on;clearInterval(timer);$('#pause').classList.toggle('paused',!on);$('#pause').setAttribute('aria-label',on?'Pausar':'Reanudar')
-  if(on)timer=setInterval(()=>{if(seen&&!document.hidden&&!dialog.open&&!drag&&!hero.matches(':focus-within')&&!wheel.matches(':hover'))go(goal+1)},5000)
- }
- dots.forEach((b,k)=>b.onclick=()=>{play(false);go(goal+wrap(k-goal))})
- $('#pause').onclick=()=>play(!playing)
- wheel.onpointerdown=e=>{if(!e.button)drag={x:e.clientX,at,t:e.timeStamp,v:0,moved:false}}
- wheel.onpointermove=e=>{
-  if(!e.buttons)drag=null
+ box.onpointerdown=e=>{moved=false;if(!e.button&&(touch||e.pointerType==='mouse'))drag={x:e.clientX,t:e.timeStamp,v:0}}
+ box.onpointermove=e=>{
+  if(!e.buttons)drop(e)
   if(!drag)return
-  const dx=e.clientX-drag.x
-  if(!drag.moved){
-   if(Math.abs(dx)<7)return
-   Object.assign(drag,{moved:true,x:e.clientX,at});wheel.setPointerCapture(e.pointerId);cancelAnimationFrame(frame);frame=0;play(false)
+  if(!moved){
+   if(Math.abs(e.clientX-drag.x)<7)return
+   moved=true;Object.assign(drag,{x:e.clientX,t:e.timeStamp,from:r.at});box.setPointerCapture(e.pointerId);box.setAttribute('data-held','');cancelAnimationFrame(frame);frame=0;grab?.()
    return
   }
-  const before=at;at=drag.at-dx/slides[0].offsetWidth/1.2
-  drag.v=.7*drag.v+.3*(at-before)/Math.max(.004,(e.timeStamp-drag.t)/1000);drag.t=e.timeStamp;place()
+  const before=r.at;r.at=drag.from-(e.clientX-drag.x)/size()
+  drag.v=.7*drag.v+.3*(r.at-before)/Math.max(.004,(e.timeStamp-drag.t)/1000);drag.t=e.timeStamp;place()
  }
- // A finger that stops before letting go does not throw the wheel.
- const drop=e=>{if(!drag)return;const d=drag;drag=null;if(d.moved){if(e.timeStamp-d.t>90)d.v=0;speed=d.v;go(Math.max(Math.round(d.at)-1,Math.min(Math.round(d.at)+1,Math.round(at+d.v*.22))));wheel.dataset.moved=1}}
- wheel.onpointerup=drop;wheel.onpointercancel=drop
- wheel.addEventListener('click',e=>{
-  if(wheel.dataset.moved){delete wheel.dataset.moved;e.preventDefault();return}
-  if(!e.target.closest('a')){play(false);go(goal+(e.clientX<innerWidth/2?-1:1))}
- },true)
- wheel.ondragstart=()=>false
+ // A hand that stops before letting go does not throw them.
+ function drop(e){
+  if(drag&&moved){box.removeAttribute('data-held');speed=e.type==='pointercancel'||e.timeStamp-drag.t>90?0:drag.v;land(r.at+speed*.25,drag.from)}
+  drag=null
+ }
+ box.onpointerup=box.onpointercancel=drop
+ box.addEventListener('click',e=>{if(moved){moved=false;e.preventDefault();e.stopImmediatePropagation()}},true)
+ box.ondragstart=()=>false
+ return r
+}
+
+if($('.hero')){
+ const hero=$('.hero'),wheel=$('.wheel'),slides=[...wheel.children],deals=[...$('.deals').children],dots=[...$('#dots').children],n=slides.length
+ const wrap=d=>((d+n/2)%n+n)%n-n/2
+ let timer,seen=true,playing
+ const place=()=>slides.forEach((s,k)=>{const d=wrap(k-r.at);s.style.setProperty('--d',d.toFixed(4));s.style.visibility=Math.abs(d)<1.9?'':'hidden'})
+ const r=roller(wheel,{touch:true,place,size:()=>slides[0].offsetWidth*1.2,grab:()=>play(false),land:(to,from)=>go(Math.max(Math.round(from)-1,Math.min(Math.round(from)+1,Math.round(to))))})
+ function go(to){
+  const now=(to%n+n)%n,ground=slides[now].style
+  slides.forEach((s,k)=>s.inert=k!==now);deals.forEach((d,k)=>d.className=k===now?'on':'');dots.forEach((d,k)=>d.setAttribute('aria-pressed',k===now))
+  paintPage(ground.getPropertyValue('--p'),ground.getPropertyValue('--t'));r.go(to)
+ }
+ // While it plays, the papers turn and every five seconds they roll on to the next piece, unless someone is on this one.
+ function play(on){
+  const b=$('#pause');playing=on;clearInterval(timer);hero.classList.toggle('paused',!on)
+  b.title=on?'Parar las ruedas':'Hacer girar las ruedas';b.setAttribute('aria-label',b.title)
+  if(on)timer=setInterval(()=>{if(seen&&!document.hidden&&!dialog.open&&!wheel.matches(':hover')&&!hero.querySelector('.slide:focus-visible,.deals :focus-visible'))go(r.goal+1)},5000)
+ }
+ dots.forEach((b,k)=>b.onclick=()=>{play(false);go(r.goal+wrap(k-r.goal))})
+ $('#pause').onclick=()=>{play(!playing);if(playing)go(r.goal+1)}
+ wheel.onclick=e=>{if(!e.target.closest('a')){play(false);go(r.goal+(e.clientX<innerWidth/2?-1:1))}}
  place();play(!calm())
  const notes=[...$('#notes').children]
  notes.forEach((b,j)=>b.onclick=()=>{
@@ -175,7 +183,20 @@ if($('.hero')){
  })
  new IntersectionObserver(([e])=>{seen=e.isIntersecting},{threshold:.3}).observe(hero)
 }
-function slide(way){const s=$('.strip');s.scrollBy({left:way*s.clientWidth*.75,behavior:calm()?'auto':'smooth'})}
+if($('.strip')){
+ // The mouse pulls the burners along; a finger scrolls them and their papers follow.
+ const strip=$('.strip'),discs=[...strip.querySelectorAll('.disc')],left=t=>t.getBoundingClientRect().left
+ const size=()=>(left(strip.lastElementChild)-left(strip.firstElementChild))/(discs.length-1),end=()=>strip.scrollWidth-strip.clientWidth
+ const turn=x=>{const w=discs[0].offsetWidth;discs.forEach(d=>d.style.rotate=-x/w*114.59+'deg')}
+ const go=to=>r.go(Math.max(0,Math.min(end()/size(),Math.round(to))))
+ // Past the ends they give way a little and come back.
+ const r=roller(strip,{size,land:go,place(done){
+  const x=r.at*size(),at=Math.max(0,Math.min(end(),x)),over=(x-at)*.2
+  strip.style.scrollSnapType=done?'':'none';strip.scrollLeft=at;strip.style.translate=-over+'px';turn(at+over)
+ }})
+ strip.onscroll=()=>{if(!strip.style.scrollSnapType){r.at=r.goal=strip.scrollLeft/size();turn(strip.scrollLeft)}}
+ ;[...$('.arrows').children].forEach((b,k)=>b.onclick=()=>go(Math.round(r.goal)+(k?1:-1)*Math.round(strip.clientWidth/size()*.75)))
+}
 
 // Photo 0 is the piece on its paper; the others are the real photos, shown whole.
 function viewPhoto(j){

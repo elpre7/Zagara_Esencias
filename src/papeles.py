@@ -64,10 +64,10 @@ def paper(key,*layers):return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox=
 
 # Ground colours: slug of the paper -> background of the page that shows it. Light text on the dark ones.
 dark={forest,olive,cocoa}
-def burner(a,b,c,d):return lambda:(scallop(40,500,a),disc(456,b),ring(flame(c,b),24,414,.66),ring(disc(8,c),24,414,1,.5),disc(372,d))
-def six():return ''.join(f'<path fill="{c}" d="M0 0L{at(440,tau*(j-.5)/6)}A440 440 0 0 1 {at(440,tau*(j+.5)/6)}Z"/>' for j,c in enumerate((gold,olive,sand,cocoa,linen,forest)))
+def wedges(r,cs):return ''.join(f'<path fill="{c}" d="M0 0L{at(r,tau*(j-.5)/len(cs))}A{r} {r} 0 0 1 {at(r,tau*(j+.5)/len(cs))}Z"/>' for j,c in enumerate(cs))
+def burner(a,b,c,d):return lambda:(scallop(40,500,a),wedges(456,(b,c)*4),*(ring(flame(*f),24,414,.66,j,6) for f,js in (((c,b),(-1,0,1)),((b,c),(2,3,4))) for j in js),disc(372,d))
 def sixmotifs():return ''.join(f'<g transform="rotate({n(60*j+d*19)}) translate(0 -386) scale(.8)">{m[abs(d)]}</g>' for j,m in enumerate(((vanilla(cocoa,brass),blossom(cocoa,gold)),(drop(cream),tuft(gold)),(lavender(olive,moss),lavender(olive,moss)),(slice_(brass,cream),slice_(brass,cream)),(anise(cocoa,brass),lavender(cocoa,olive)),(cabin(brass,cocoa),fir(gold)))) for d in (-1,0,1))
-def jar(a,c,l):return lambda:(scallop(40,500,a),six(),sixmotifs(),disc(334,a),disc(320,c),line(302,l,6,'1 16'))
+def jar(a,c,l):return lambda:(scallop(40,500,a),wedges(440,(gold,olive,sand,cocoa,linen,forest)),sixmotifs(),disc(334,a),disc(320,c),line(302,l,6,'1 16'))
 papers={
  'rosa':(sand,lambda:(scallop(40,500,forest),line(436,gold,5),ring(blossom(cream,brass),10,384,.98),ring(sprig(gold,forest),10,384,.92,.5),disc(330,gold),scallop(30,320,cocoa))),
  'remolino':(gold,lambda:(scallop(44,500,cocoa),line(432,gold,5),ring(wave(cream),18,390,.94),line(338,gold,5),line(302,gold,6,'1 16'))),
@@ -89,11 +89,11 @@ papers={
  'canela-naranja-vainilla':(cocoa,lambda:(scallop(40,500,brass),disc(444,cream),ring(slice_(brass,cream),10,386,1.12),ring(sticks(cocoa,sand),10,386,.8,.5),disc(326,gold),line(306,cocoa,6,'1 16'))),
  'lavanda-especiada':(linen,lambda:(scallop(40,500,cocoa),line(444,brass,4),ring(lavender(sand,moss),12,386,1),ring(anise(brass,cocoa),12,386,.72,.5),disc(326,brass),line(306,cocoa,6,'1 16'))),
  'cabana-en-el-bosque':(forest,lambda:(scallop(40,500,gold),disc(444,olive),ring(cabin(brass,cocoa),14,386,.78,0,2),ring(fir(cream),14,384,.92,1,2),ring(star(gold),14,384,.5,.5),disc(326,gold),line(306,olive,6,'1 16'))),
- # Burners share the band of flames
- 'santorini':(sand,burner(brass,cocoa,gold,forest)),'libros-pastel':(gold,burner(forest,olive,gold,cocoa)),'calabaza-floral':(sand,burner(brass,forest,gold,olive)),
- 'buzon-cupido':(linen,burner(cocoa,forest,gold,olive)),'taza-cafe':(gold,burner(olive,cocoa,gold,forest)),'polo-norte':(sand,burner(brass,olive,gold,cocoa)),
- 'mermelada-uva':(gold,burner(cocoa,forest,gold,sand)),'blanco':(linen,burner(olive,forest,gold,cocoa)),'abejas-flores':(sand,burner(brass,cocoa,gold,olive)),
- 'gallinero':(gold,burner(forest,cocoa,gold,olive)),'pumpkin-spice':(sand,burner(brass,olive,gold,forest)),'corazon':(gold,burner(cocoa,olive,gold,forest))}
+ # Burners share the band of flames, in wedges so that they are seen to roll
+ 'santorini':(sand,burner(brass,cocoa,gold,forest)),'libros-pastel':(gold,burner(forest,olive,brass,cocoa)),'calabaza-floral':(sand,burner(brass,forest,gold,olive)),
+ 'buzon-cupido':(linen,burner(cocoa,forest,gold,olive)),'taza-cafe':(gold,burner(olive,cocoa,brass,forest)),'polo-norte':(sand,burner(brass,olive,gold,cocoa)),
+ 'mermelada-uva':(gold,burner(cocoa,forest,brass,sand)),'blanco':(linen,burner(olive,forest,gold,cocoa)),'abejas-flores':(sand,burner(brass,cocoa,gold,olive)),
+ 'gallinero':(gold,burner(forest,cocoa,brass,olive)),'pumpkin-spice':(sand,burner(brass,olive,gold,forest)),'corazon':(gold,burner(cocoa,olive,brass,forest))}
 slides=[ # product, width of the piece, colour of the page, paper
  (0,58,forest,lambda:sign('s0','Velas artesanales','del Mediterráneo',gold,gold,forest,cream,cocoa,blossom(forest,brass))),
  (5,46,cocoa,lambda:sign('s1','Seis aromas','a elegir',sand,sand,cocoa,cream,gold,slice_(cocoa,sand),100)),

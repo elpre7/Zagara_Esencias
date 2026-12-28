@@ -67,10 +67,12 @@ header::after,.edge::after,.ribbon::after{content:"";position:absolute;z-index:1
 
 /* Opening */
 .hero{padding-top:15px}
-.wheel{--s:min(94vw,54svh);position:relative;height:var(--s);touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
-.wheel:active{cursor:grabbing}
+.wheel{--s:min(94vw,54svh);position:relative;height:var(--s);touch-action:pan-y}
+.wheel,.strip{user-select:none;-webkit-user-select:none;cursor:grab}
+[data-held],[data-held] *{cursor:grabbing}
 .slide{position:absolute;left:50%;width:var(--s);margin-left:calc(var(--s)/-2);transform:translateX(calc(var(--d)*120%));-webkit-touch-callout:none}
-.slide .disc{transform:rotate(calc(var(--d)*137.5deg))}
+.slide .disc{transform:rotate(calc(var(--d)*137.5deg));animation:spin 20s linear infinite reverse}
+.paused .disc{animation-play-state:paused}
 .stack{display:grid}
 .stack>*{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
 .stack>.on{opacity:1;visibility:visible}
@@ -119,7 +121,7 @@ header::after,.edge::after,.ribbon::after{content:"";position:absolute;z-index:1
 .hint{font-size:15px;line-height:1.45}
 .grid+.hint{margin-top:44px;text-align:center}
 .strip{display:flex;gap:14px;margin:12px calc(var(--side)*-1) 0;padding:30px var(--side) 8px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--side);scrollbar-width:none}
-.strip .tile{flex:none;width:clamp(200px,23vw,340px);scroll-snap-align:start}
+.strip .tile{flex:none;width:clamp(200px,23vw,340px);scroll-snap-align:start;contain:layout}
 
 /* One lit flame for every unit left */
 .stock{display:flex;align-items:center;gap:5px;white-space:nowrap;width:fit-content;padding:7px 15px 7px 13px;border-radius:99px;background:#0c2417;color:#f7f2e8;font:15px/1.3 Proza,sans-serif}
@@ -419,24 +421,26 @@ textarea{width:100%;height:160px;padding:14px;border:2px solid;border-radius:18p
     and gives it back at the end, so the paper speeds up and slows down like a wheel. */
  :is(.tile,.scents,.sets,.pack) .disc{animation:spin 8s linear infinite paused;transition:transform .9s cubic-bezier(.14,.55,.32,1)}
  :is(.tile,.scents a,.sets a,.pack):hover .disc{animation-play-state:running;transform:rotate(-10deg);transition:transform .44s cubic-bezier(.33,.67,.67,1)}
+ .slide:hover .disc{animation-play-state:running}
 }
 @keyframes spin{to{rotate:1turn}}
+/* Rolling adds to the turning, and in the hand only the hand moves them */
+.strip .disc{animation-composition:add}
+[data-held] :is(.tile,.slide):hover .disc{animation-play-state:paused}
 
-/* The papers of the strip roll as it moves and the orange blossom opens as it comes into view */
+/* The orange blossom opens as it comes into view */
 @supports(animation-timeline:view()){
  .origin .paper{view-timeline:--bloom}
  .petal{animation:bloom linear both;animation-timeline:--bloom;animation-range:entry 40% cover 46%}
  @keyframes bloom{from{transform:rotate(-70deg) scale(.2)}}
- @media(prefers-reduced-motion:no-preference){.strip .disc{animation:spin 8s linear infinite paused,rolling linear both;animation-timeline:auto,view(inline);animation-composition:add}}
- @keyframes rolling{from{rotate:170deg}to{rotate:-170deg}}
 }
 /* From the shelf to its page, the paper travels */
 @view-transition{navigation:auto}
 .view>.paper{view-transition-name:paper}
 ::view-transition-group(paper){animation-duration:.45s;animation-timing-function:var(--out)}
-/* Everything stays still for whoever asks for less motion, except the paper under the mouse: they start it and they stop it */
+/* Nothing moves by itself for whoever asks for less motion. The papers still turn when they are the ones to start them. */
 @media(prefers-reduced-motion:reduce){
- :where(:not(:is(.tile,.scents,.sets,.pack) .disc)),::before,::after{scroll-behavior:auto!important;animation:none!important;transition-property:opacity,visibility,background-color,color,display,overlay!important}
+ :where(:not(:is(.tile,.scents,.sets,.pack,.slide) .disc)),::before,::after{scroll-behavior:auto!important;animation:none!important;transition-property:opacity,visibility,background-color,color,display,overlay!important}
  ::details-content{transition:none}
  dialog{opacity:0;transform:none}
  dialog[open]{opacity:1}
