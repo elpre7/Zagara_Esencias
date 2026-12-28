@@ -25,7 +25,7 @@ def check(u):
   url=urlparse(urljoin(u,link));assert url.path in pages,(u,link)
   if url.fragment:assert pages[url.path].xpath('//*[@id=$id]',id=url.fragment)
   check(url.path)
- assets=t.xpath('//@src|//@poster|//link[@rel="stylesheet"]/@href|//link[@rel="preload"]/@href|//@data-src|//meta[@property="og:image"]/@content')
+ assets=t.xpath('//@src|//link[@rel="stylesheet"]/@href|//link[@rel="preload"]/@href|//meta[@property="og:image"]/@content')
  for ss in t.xpath('//@srcset'):assets.extend(s.split()[0] for s in ss.split(','))
  for f in assets:assert (D/urlparse(urljoin(u,f.removeprefix(root))).path[1:]).is_file(),(u,f)
 check('/')

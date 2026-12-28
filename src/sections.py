@@ -33,9 +33,8 @@ def stockline(i):
 hint='<p class="hint">Sin pago en la web. Confirmamos tu pedido por WhatsApp.</p>'
 
 # Pictures. Size is the width of each one in hundredths of the screen, on phones and on computers. The densest phones ask
-# for a third less: those dots are too small to be seen. A picture is asked for later, unless it is on screen when the
-# page opens (now) or it is the main one (first).
-later,now,first='loading=lazy','','fetchpriority=high'
+# for a third less: those dots are too small to be seen. They are asked for later, except the main one of the page.
+later,first='loading=lazy','fetchpriority=high'
 def src(k):return '/img/'+images[k][0]
 def mini(k):return src(k)+'-mini.webp'
 def img(k,size,load=later,attrs='',alt=None):
@@ -52,25 +51,24 @@ def photo(k,size,load=later,attrs='',alt=None,frame=4/5):
 # The burners stand on its edge.
 def piece(cut,w,y=0,size=(43,21),load=later,attrs=''):
  return img('recorte-'+cut,(size[0]*w/100,size[1]*w/100),load,f'{attrs}class="piece{" stand" if cut.startswith("quemador") else ""}" style="--w:{w}%{f";--y:{y}%" if y else ""}" ')
-def plant(j,on=True,load=later):return f'<img class="scent{" on" if on else ""}" src="/aromas/{scents[j][0]}.svg" width="600" height="600" alt="" {load}>'
-def garden(j=0,load=later):return ''.join(plant(k,k==j,load if k==j else later) for k in range(6))
+def plant(j,on=True):return f'<img class="scent{" on" if on else ""}" src="/aromas/{scents[j][0]}.svg" width="600" height="600" alt="" {"" if on else later}>'
+def garden(j=0):return ''.join(plant(k,k==j) for k in range(6))
 def shown(i,size,load=later,attrs=''):return piece(*looks[i],size,load,attrs)
 def scented(size):return size[0]*.78,size[1]*.78 # In front of its plant, a jar is smaller
-def pic(i,size,j,load):
- if j is not None:return f'<div class="pic">{plant(j,load=load)}{shown(i,scented(size),load)}</div>'
- return f'<div class="pic">{shown(i,size,load)}{photo(places[i],size,attrs="class=swap ",alt="")}</div>'
+def pic(i,size,j):
+ if j is not None:return f'<div class="pic">{plant(j)}{shown(i,scented(size))}</div>'
+ return f'<div class="pic">{shown(i,size)}{photo(places[i],size,attrs="class=swap ",alt="")}</div>'
 
 # Products in a row. With a scent, the jars come in front of its plant and are added with it.
-def tile(i,j=None,size=(43,21),load=later):
+def tile(i,j=None,size=(43,21)):
  name,q=items[i][0],f'?aroma={scents[j][0]}' if j is not None else ''
  add=f'<button class="plus" onclick="{f"take({i},{j})" if j is not None else f"quick({i})"}" aria-label="Añadir {name} a la cesta"></button>' if items[i][4] and left(i)!=0 else ''
  spec=f'<p class="spec">{items[i][5]}</p>' if i<11 else ''
- return f'<article class="tile{" out" if left(i)==0 else ""}"><a href="{path(i)}{q}">{pic(i,size,j,load)}{stockline(i)}<h3>{name}</h3></a>{spec}<p class="price">{cost(i)}</p>{add}</article>'
+ return f'<article class="tile{" out" if left(i)==0 else ""}"><a href="{path(i)}{q}">{pic(i,size,j)}{stockline(i)}<h3>{name}</h3></a>{spec}<p class="price">{cost(i)}</p>{add}</article>'
 offer='<p class="stock offer">Oferta</p>'
 trio=f'''<article class="tile"><a href="/tre-essenze/"><div class="pic three">{piece("ambar",40)*3}</div>{offer}<h3>Tre Essenze</h3></a><p class="spec">Pack de 3 velas ámbar</p><p class="price"><s>20,70 €</s>17,60 €</p></article>'''
-# Start is how many are on screen when the page opens.
-def grid(ids,j=None,extra='',start=0):return '<div class="grid">'+''.join(tile(i,j,load=now if n<start else later) for n,i in enumerate(ids))+extra+'</div>'
-def rec(ids,title='También te puede gustar',start=0):return f'<section class="shelf"><h2>{title}</h2>{grid(ids,start=start)}</section>'
+def grid(ids,j=None,extra=''):return '<div class="grid">'+''.join(tile(i,j) for i in ids)+extra+'</div>'
+def rec(ids,title='También te puede gustar'):return f'<section class="shelf"><h2>{title}</h2>{grid(ids)}</section>'
 def head(title,text,trail=''):return f'<section class="top">{trail}<h1>{title}</h1><p>{text}</p></section>'
 
 # The ways into the shop, each one with its picture, and the six scents with their plants
@@ -82,21 +80,21 @@ def plants(own):
 
 # Gift sets: the pieces stand together, each one with its height next to the others.
 tall={0:75,2:91,3:80,5:100,7:96}
-def group(ids,load=later):
+def group(ids):
  def one(i):
   k='recorte-'+looks[i][0];h=tall[i]*{1:1.1,2:1,3:.86}[len(ids)];wide=h/100*images[k][2]/images[k][3]
-  return img(k,(48*wide,23*wide),load,f'style="--h:{h:.0f}" ')
+  return img(k,(48*wide,23*wide),attrs=f'style="--h:{h:.0f}" ')
  return '<div class="group">'+''.join(map(one,ids))+'</div>'
 def total(ids):return euro(sum(items[i][4] for i in ids))
 def anchor(name):return name.lower().replace(' ','-')
 def choose(i,text,k=0):
  return f'<label>{text}<select data-item="{i}">'+''.join(f'<option value="{n}"{" selected" if n==k else ""}>{v}</option>' for n,v in enumerate(variants[i]))+'</select></label>'
-def pack(g,load):
+def pack(g):
  name,desc,ids=g
  fields=''.join(choose(i,items[i][0]) if i in variants else f'<p data-item="{i}">{items[i][0]}. {items[i][5]}</p>' for i in ids)
- return f'<form class="pack" id="{anchor(name)}" onsubmit="addPack(this);return false">{group(ids,load)}<h3>{name}</h3><p>{desc}</p><div>{fields}</div><button class="cta">Añadir el conjunto · {total(ids)}</button><p role="status"></p></form>'
+ return f'<form class="pack" id="{anchor(name)}" onsubmit="addPack(this);return false">{group(ids)}<h3>{name}</h3><p>{desc}</p><div>{fields}</div><button class="cta">Añadir el conjunto · {total(ids)}</button><p role="status"></p></form>'
 def third(j):
- return f'<div class="third"><div class="pic">{garden(j,now)}{shown(5,scented((30,28)),now)}</div>{choose(5,f"Ámbar {j+1}",j)}</div>'
+ return f'<div class="third"><div class="pic">{garden(j)}{shown(5,scented((30,28)),first)}</div>{choose(5,f"Ámbar {j+1}",j)}</div>'
 
 marks=['bruma-de-vainilla','canela-naranja-vainilla','corazon','gota','cabana-en-el-bosque']
 waxlist='<section class="shelf"><h2>Todas las fragancias. <span>Para tus wax melts.</span></h2><p class="lead">También puedes pedirlos con las seis fragancias de las velas. Elige la tuya en la ficha de <a href="/wax-melts/ceras-aromaticas/">Caja Pétalos</a>.</p><div class="waxes">'+''.join(f'<div>{di.icon(m)}<h3>{g}</h3><ul>{"".join(f"<li>{esc(n,False)}</li>" for n in names)}</ul></div>' for m,(g,names) in zip(marks,wax_scents))+'</div></section>'

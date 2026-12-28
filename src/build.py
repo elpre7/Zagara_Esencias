@@ -20,6 +20,8 @@ def page(u,t,d,body,k='portada',trail=[],schema=None):
  assert u not in pages
  k=cards.get(k,k)
  body=body.replace(' €','\u00a0€')
+ # What is on screen when the page opens is asked for at once: its main picture or, where there is none, the first four.
+ if first not in body:body=re.sub(f'(<img (?!class=swap)[^>]*) {later}>',r'\1>',body,count=4)
  if u!='/404.html':pages.append(u)
  title=t+' | Zagara'
  d={'/regalos/':'Encuentra velas para regalar, desde nudos sin perfume hasta tarros aromáticos. Elige una pieza suelta o un conjunto ya combinado.','/bodas-y-eventos/':'Descubre velas para bodas y eventos. Compara detalles para invitados, colores y diseños y consulta plazos y cantidades con Zagara.'}.get(u,d)
@@ -31,14 +33,14 @@ def page(u,t,d,body,k='portada',trail=[],schema=None):
 <title>{esc(title)}</title><meta name="description" content="{esc(d)}"><link rel="canonical" href="{base+u}"><meta property="og:url" content="{base+u}"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(d)}"><meta property="og:type" content="{kind}"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Zagara"><meta property="og:image" content="{jpg(k)}"><meta property="og:image:alt" content="{esc(images[k][1])}"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"><script type="application/ld+json">{dumps({'@context':'https://schema.org','@graph':stuff})}</script><script defer src="/shop.js"></script></head>{layout.format(body=body,ig=ig)}'''
  f=D/'404.html' if u=='/404.html' else D/u.strip('/')/'index.html';f.parent.mkdir(exist_ok=True,parents=True);f.write_text(content)
-def stories(indices,size=(74,29),start=0):
- return '<div class="stories">'+''.join(f'<a href="/diario/{posts[j][1]}/">{photo(posts[j][2],size,now if n<start else later)}<h3>{posts[j][0]}</h3></a>' for n,j in enumerate(indices))+'</div>'
+def stories(indices,size=(74,29)):
+ return '<div class="stories">'+''.join(f'<a href="/diario/{posts[j][1]}/">{photo(posts[j][2],size)}<h3>{posts[j][0]}</h3></a>' for j in indices)+'</div>'
 
 # Home. The pieces of the opening stand in a row on the same table: --d is how far each one is from the middle and --a that distance without its sign.
 stars=[(0,1),(5,.97),(7,.98),(1,.97),(2,1)] # product and height
 def slide(n,i,k):
  d=n if n<3 else n-5;cut='recorte-'+looks[i][0];wide=k*images[cut][2]/images[cut][3]
- return f'<a class="slide" href="{path(i)}" draggable="false" style="--d:{d};--k:{k}">{img(cut,(76*wide,29*wide),now if n else first)}</a>'
+ return f'<a class="slide" href="{path(i)}" draggable="false" style="--d:{d};--k:{k}">{img(cut,(76*wide,29*wide),'' if n else first)}</a>'
 def deal(n,i):
  verb={5:'Elegir aroma',2:'Elegir color'}.get(i,'Añadir a la cesta')
  return f'<div{"" if n else " class=on"}><p><b>{items[i][0]}</b> {cost(i)}</p><button class="cta" onclick="quick({i})">{verb}</button>{a(path(i),"Ver la vela","more")}</div>'
@@ -65,8 +67,8 @@ page('/','Velas artesanales, aromáticas y decorativas','Velas artesanales, figu
 for j,(slug,title,d,ids) in enumerate(cats):
  u=cat(j);trail=[(u,title)]
  body=head(title,d,crumbs(trail))
- if j==4:body+='<section class="shelf"><h2>Conjuntos. <span>Los precios no incluyen el envío.</span></h2><div class="packs">'+''.join(pack(g,now if n<2 else later) for n,g in enumerate(gifts))+'</div></section>'
- body+='<section class="shelf">'+('<h2>Por separado</h2>' if j==4 else '')+grid(sorted(ids,key=lambda i:left(i)==0),extra=trio if j==1 else '',start=0 if j==4 else 4)+hint+'</section>'
+ if j==4:body+='<section class="shelf"><h2>Conjuntos. <span>Los precios no incluyen el envío.</span></h2><div class="packs">'+''.join(map(pack,gifts))+'</div></section>'
+ body+='<section class="shelf">'+('<h2>Por separado</h2>' if j==4 else '')+grid(sorted(ids,key=lambda i:left(i)==0),extra=trio if j==1 else '')+hint+'</section>'
  if j==2:body+=waxlist+rec([14,12,15,22],'Elige el quemador')
  if j==7:body+=rec([9,10],'Elige la cera')
  page(u,title,d,body+f'<section class="shelf"><h2>Sigue mirando</h2>{kinds(j)}</section>',pc(ids[0]),trail,{'@type':'ItemList','itemListElement':[{'@type':'ListItem','position':n+1,'url':base+path(i),'name':items[i][0]} for n,i in enumerate(ids)]})
@@ -83,7 +85,7 @@ def waxpick(n):
 for i,(name,slug,title,files,p,spec,d,q,answer) in enumerate(items):
  g=next(j for j in [0,1,2,7] if i in cats[j][3]);u=path(i);keys=files.split();trail=[(cat(g),cats[g][1]),(u,name)]
  # The piece first and then its photos, one beside the other
- view=f'<div class="view" tabindex="0" role="region" aria-label="Fotos de {name}"><div class="pic">{garden(load=now) if i in jars else ""}{shown(i,scented((90,44)) if i in jars else (90,44),first,"id=photo ")}</div>{"".join(photo(k,(90,44)) for k in keys)}</div>'
+ view=f'<div class="view" tabindex="0" role="region" aria-label="Fotos de {name}"><div class="pic">{garden() if i in jars else ""}{shown(i,scented((90,44)) if i in jars else (90,44),first,"id=photo ")}</div>{"".join(photo(k,(90,44)) for k in keys)}</div>'
  thumbs='<div class="thumbs">'+''.join(f'<button aria-label="{alt}" aria-pressed="{str(n==0).lower()}"><img alt="" width="64" height="64" src="{mini(k)}"></button>' for n,(alt,k) in enumerate([(name,'recorte-'+looks[i][0])]+[(images[k][1],k) for k in keys]))+'</div>'
  fields=options(i)+('<div class="picks">'+''.join(map(waxpick,range(4)))+'</div>' if i==9 else '')
  if i in jars:fields+='<div id="scent" class="stack">'+''.join(f'<p{"" if j else " class=on"}>{s[3]}</p>' for j,s in enumerate(scents))+'</div>'
@@ -102,14 +104,14 @@ for i,(name,slug,title,files,p,spec,d,q,answer) in enumerate(items):
  page(u,title+' · '+name if g!=7 and len(title)+len(name)<57 else title,d.split(' Las ceras se eligen')[0],body,keys[0],trail,data)
 
 # Fragrances
-page('/fragancias/','Guía de fragancias para velas y wax melts','Compara seis fragancias de Zagara. Descubre qué distingue a la lavanda especiada de la lavanda con vainilla y qué formatos se han elaborado con cada aroma.',head('Aromas','Elige la nota que más te apetece hoy. En cada aroma encontrarás los formatos que hemos preparado con él, sujetos a disponibilidad.')+'<section class="shelf"><div class="scents">'+''.join(f'<a href="{ar(j)}"><div class="pic">{plant(j,load=later if j else now)}</div><h2>{s[1]}</h2><p>{s[3]}</p></a>' for j,s in enumerate(scents))+'</div></section>'+waxlist,'field',[('/fragancias/','Fragancias')])
+page('/fragancias/','Guía de fragancias para velas y wax melts','Compara seis fragancias de Zagara. Descubre qué distingue a la lavanda especiada de la lavanda con vainilla y qué formatos se han elaborado con cada aroma.',head('Aromas','Elige la nota que más te apetece hoy. En cada aroma encontrarás los formatos que hemos preparado con él, sujetos a disponibilidad.')+'<section class="shelf"><div class="scents">'+''.join(f'<a href="{ar(j)}"><div class="pic">{plant(j)}</div><h2>{s[1]}</h2><p>{s[3]}</p></a>' for j,s in enumerate(scents))+'</div></section>'+waxlist,'field',[('/fragancias/','Fragancias')])
 for j,(slug,name,fam,d) in enumerate(scents):
  u=ar(j);trail=[('/fragancias/','Fragancias'),(u,name)]
- body=head(name,d,crumbs(trail))+f'<section class="shelf">{grid(jars,j,start=4)}</section><section class="shelf"><h2>Compara con otros aromas</h2>{plants(j)}</section><section class="shelf"><h2>Para probar varios</h2>{grid([9,10],extra=trio)}</section>'
+ body=head(name,d,crumbs(trail))+f'<section class="shelf">{grid(jars,j)}</section><section class="shelf"><h2>Compara con otros aromas</h2>{plants(j)}</section><section class="shelf"><h2>Para probar varios</h2>{grid([9,10],extra=trio)}</section>'
  page(u,name+' · Aroma '+fam.lower(),d,body,pc(jars[0]),trail)
 
 # Journal and help
-page('/diario/','Diario Mediterráneo · Ideas y cuidados para velas','Ideas para decorar la mesa, elegir fragancias y regalar velas. Descubre las historias del taller de Zagara y la inspiración que llega de Sicilia.',head('Diario Mediterráneo','Desde la mesa de casa hasta el taller. Ideas para escoger una vela y disfrutar de sus pequeños detalles.')+f'<section class="shelf all">{stories(range(len(posts)),(43,29),4)}</section>','IMG_2575',[('/diario/','Diario')])
+page('/diario/','Diario Mediterráneo · Ideas y cuidados para velas','Ideas para decorar la mesa, elegir fragancias y regalar velas. Descubre las historias del taller de Zagara y la inspiración que llega de Sicilia.',head('Diario Mediterráneo','Desde la mesa de casa hasta el taller. Ideas para escoger una vela y disfrutar de sus pequeños detalles.')+f'<section class="shelf all">{stories(range(len(posts)),(43,29))}</section>','IMG_2575',[('/diario/','Diario')])
 for j,(title,slug,k,ids,d,h,b,h2,b2) in enumerate(posts):
  u='/diario/'+slug+'/';trail=[('/diario/','Diario'),(u,title)]
  refs={4:('https://www.treccani.it/vocabolario/zagara/','Treccani · Zàgara'),5:('https://candles.org/candle-safety-tips/','National Candle Association · Seguridad'),1:('https://candles.org/elements-of-a-candle/wax/','National Candle Association · Ceras')}
@@ -124,7 +126,7 @@ page('/ayuda/','Ayuda, envíos y contacto','Cómo hacer un pedido en Zagara por 
 
 trail=[(cat(1),cats[1][1]),('/tre-essenze/','Tre Essenze')]
 page('/tre-essenze/','Tre Essenze · Trío de velas ámbar','Combina tres velas ámbar de 100 ml con las fragancias que elijas y ahorra un 15 % en la cesta.',head('Tre Essenze','Elige tres aromas. Puedes repetir tu favorito.',crumbs(trail))+f'<form class="trio" onsubmit="addPack(this);return false">{"".join(map(third,range(3)))}<div class="deal"><p>Pack de 3 velas ámbar</p><p class="price"><s>20,70 €</s>17,60 €</p><p class="stock offer">Oferta −15 %</p><button class="cta">Añadir el pack a la cesta</button><p role="status"></p></div></form>'+rec([5,9,3,4],'Para probar primero'),'trio',trail)
-page('/404.html','Página no encontrada','Esta página ya no existe. Vuelve a la colección de Zagara.',head('Esta vela se ha apagado','No encontramos la página que buscas. Puedes volver al inicio o mirar la selección del taller.')+rec([0,5,2,3],'Selección del taller',4))
+page('/404.html','Página no encontrada','Esta página ya no existe. Vuelve a la colección de Zagara.',head('Esta vela se ha apagado','No encontramos la página que buscas. Puedes volver al inicio o mirar la selección del taller.')+rec([0,5,2,3],'Selección del taller'))
 
 (D/'robots.txt').write_text('User-agent: *\nDisallow: /\n')
 (D/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('<url><loc>'+base+u+'</loc></url>\n' for u in pages)+'</urlset>')
