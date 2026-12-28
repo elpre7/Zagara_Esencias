@@ -105,7 +105,6 @@ header::after,.edge::after,.ribbon::after{content:"";position:absolute;z-index:1
 .tile{display:flex;flex-direction:column;width:calc((100% - (var(--c) - 1)*var(--g))/var(--c));text-align:center}
 .tile a{display:block;text-decoration:none}
 .tile .paper{transition:transform .2s var(--out)}
-.tile .disc{transition:transform .8s var(--out)}
 .tile a:active .paper{transform:scale(.97)}
 .tile h3{margin-top:12px}
 .spec{font-size:15px;line-height:1.35;margin-top:5px}
@@ -144,7 +143,6 @@ header::after,.edge::after,.ribbon::after{content:"";position:absolute;z-index:1
 .scents a{display:grid;grid-template-columns:min(31vw,170px) 1fr;align-items:center;gap:18px;padding:22px var(--side);text-decoration:none}
 .scents h3{font-size:clamp(28px,2.7vw,42px)}
 .scents p{margin-top:8px;font-size:16px;line-height:1.45}
-.scents .disc{transition:transform .8s var(--out)}
 .waxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:36px 24px;margin-top:44px}
 .waxes ul{list-style:none;margin-top:10px}
 .waxes .motif{width:64px;margin:0 0 12px -6px}
@@ -413,20 +411,27 @@ textarea{width:100%;height:160px;padding:14px;border:2px solid;border-radius:18p
 @keyframes rollin{from{transform:translateX(70%) rotate(150deg)}}
 @media(hover:hover) and (pointer:fine){
  .cta:not(:disabled):hover,.plus:hover{transform:scale(1.04)}
- .tile a:hover .disc,.scents a:hover .disc{transform:rotate(36deg)}
  .tags a:hover{background:#101c3d;color:#fff}
  #menu a:hover,footer nav a:hover,.rows>a:hover,.crumb a:hover{text-decoration:underline}
  #notes button:hover{opacity:1}
  .ribbon:hover span{animation-play-state:paused}
 }
 
+/* With the mouse on a product, its paper keeps turning around it. The transform takes the speed off at the start
+   and gives it back at the end, so the paper speeds up and slows down like a wheel. */
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ :is(.tile,.scents,.sets,.pack) .disc{animation:spin 8s linear infinite paused;transition:transform .9s cubic-bezier(.14,.55,.32,1)}
+ :is(.tile,.scents a,.sets a,.pack):hover .disc{animation-play-state:running;transform:rotate(-10deg);transition:transform .44s cubic-bezier(.33,.67,.67,1)}
+}
+@keyframes spin{to{rotate:1turn}}
+
 /* The papers of the strip roll as it moves and the orange blossom opens as it comes into view */
 @supports(animation-timeline:view()){
  .origin .paper{view-timeline:--bloom}
  .petal{animation:bloom linear both;animation-timeline:--bloom;animation-range:entry 40% cover 46%}
  @keyframes bloom{from{transform:rotate(-70deg) scale(.2)}}
- .strip .disc{animation:rolling linear both;animation-timeline:view(inline)}
- @keyframes rolling{from{transform:rotate(170deg)}to{transform:rotate(-170deg)}}
+ .strip .disc{animation:spin 8s linear infinite paused,rolling linear both;animation-timeline:auto,view(inline);animation-composition:add}
+ @keyframes rolling{from{rotate:170deg}to{rotate:-170deg}}
 }
 /* From the shelf to its page, the paper travels */
 @view-transition{navigation:auto}
