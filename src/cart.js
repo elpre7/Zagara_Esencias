@@ -44,16 +44,23 @@ function cart(){
  }).join('')
  if(!total){show('<h2>Tu cesta</h2><p>Tu cesta está vacía.</p><button class="cta" onclick="dialog.close();location.href=\'/#velas\'">Ver la colección</button>','short');return}
  show(`<h2>Tu cesta</h2>${progress(total)}${rows}${discount?`<p class="saving">${discount}</p>`:''}<a href="${url}">${hintText}</a>
-<div class="asks"><label>Tu nombre<input id="who0" maxlength="60" autocomplete="name"></label>
-<label>Tu email<input id="who3" type="email" maxlength="160" autocomplete="email"></label>
-<label>Dirección de entrega (con código postal y localidad)<textarea id="who1" rows="2" maxlength="160" autocomplete="street-address"></textarea></label>
+<div class="asks"><label>Tu nombre<input id="who0" required maxlength="60" autocomplete="name"><small>Escribe tu nombre</small></label>
+<label>Tu email<input id="who3" type="email" required pattern=".+@.+[.].+" maxlength="160" autocomplete="email"><small>Escribe un email válido</small></label>
+<label>Dirección de entrega (con código postal y localidad)<textarea id="who1" rows="2" required maxlength="160" autocomplete="street-address"></textarea><small>Escribe tu dirección</small></label>
 <label>¿Para cuándo lo necesitas? (opcional)<input id="who2" maxlength="60"></label></div>
 ${total>FREE?'':'<p>Envío según destino dentro de la península. Gratis en pedidos de más de 50 € tras descuentos.</p>'}<p class="hint">Sin pago en la web. Confirmamos tu pedido por WhatsApp.</p><p class="hint">Zagara usa tus datos solo para tu pedido. Puedes pedir verlos, corregirlos o borrarlos. <a href="/ayuda/#datos">Datos personales</a></p><button class="link" id="copy">Copiar resumen</button><div role="status" id="status"></div>
 <div class="pay"><p>Subtotal sin envío <b>${money(total)}</b></p><a class="cta" id="order" target="_blank" rel="noopener">Pedir por WhatsApp</a></div>`)
- who.forEach((v,k)=>{$('#who'+k).value=v;$('#who'+k).oninput=e=>{who[k]=e.target.value;save()}})
+ who.forEach((v,k)=>{const field=$('#who'+k);field.value=v.trim();field.oninput=()=>{who[k]=field.value;save()};field.onchange=()=>field.value=field.value.trim()})
  const summary=()=>['Hola, me gustaría hacer este pedido:',...basket.map(l=>l.n+' × '+label(l)+' · '+money(l.n*price(l))),discount,'Subtotal sin envío · '+money(total),total>FREE&&'Envío gratis',...['Nombre','Dirección','Fecha','Email'].map((q,k)=>who[k].trim()&&q+' · '+who[k].trim().replace(/[\s,]*\n\s*/g,', '))].filter(Boolean).join('\n')
- $('#order').onclick=()=>{$('#order').href='https://wa.me/34614432264?text='+encodeURIComponent(summary())}
+ // An order needs a name, an email and an address. The first one missing gets the cursor, and each one says what it lacks.
+ const ready=()=>{
+  const missing=$('.asks :invalid')
+  if(!missing)return true
+  $('.asks').className='asks tried'
+  missing.focus({preventScroll:true});missing.parentNode.scrollIntoView({behavior:calm()?'auto':'smooth'})
+ }
+ $('#order').onclick=e=>{if(ready())$('#order').href='https://wa.me/34614432264?text='+encodeURIComponent(summary());else e.preventDefault()}
  $('#order').href='https://wa.me/34614432264'
- $('#copy').onclick=async()=>{const s=summary()
+ $('#copy').onclick=async()=>{if(!ready())return;const s=summary()
  try{await navigator.clipboard.writeText(s);$('#status').textContent='Resumen copiado. Todavía no se ha enviado.';$('#status').innerHTML+='<p><a href="https://www.instagram.com/zagara_esencias/">Abrir Instagram para pegar el resumen</a></p>'}catch{let t=document.createElement('textarea');t.value=s;t.readOnly=true;$('#status').replaceChildren(t);t.select()}}
 }

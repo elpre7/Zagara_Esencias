@@ -4,7 +4,7 @@ const storage=a=>({setItem:(k,v)=>a[k]=v,getItem:k=>a[k]})
 function open(id,code,search=''){
  const els={},sel=s=>els[s]??={children:[],dataset:{id:String(id)},value:'0',src:'',srcset:'',elements:{v:{value:'0'}},showModal(){this.open=true},focus(){},addEventListener(){},setAttribute(){},removeAttribute(){},querySelectorAll:()=>[],style:{setProperty(){}},getBoundingClientRect:()=>({left:0})}
  sel('.thumbs').children=sel('.view').children=[0,1,2].map(()=>({setAttribute(){},getBoundingClientRect:()=>({left:0})}))
- sel('#panel').textContent='';let querySelector=s=>s==='.hero'||s==='.strip'?null:sel(s)
+ sel('#panel').textContent='';let querySelector=s=>['.hero','.strip','.asks :invalid'].includes(s)?null:sel(s)
  const picks=['Lavanda','Sandía','Vainilla','Eucalipto'].map(value=>({value,parentNode:{}})),querySelectorAll=s=>id===9&&s==='.waxpick'?picks:[]
  vm.runInNewContext(fs.readFileSync('dist/shop.js','utf8')+'\n'+code,{assert,URL,URLSearchParams,localStorage:storage(local),document:{querySelector,querySelectorAll},window:{addEventListener(){},matchMedia:()=>({matches:true})},location:{search},performance:{now:()=>0},requestAnimationFrame(){},fs,console})
 }
@@ -73,6 +73,10 @@ open(1,`$('#add').onclick();who=['Ana & Luis','Calle Real 5, 2.º A,\\n36201 Vig
 const url=new URL($('#order').href);assert.equal(url.host+url.pathname,'wa.me/34614432264')
 const text=url.searchParams.get('text');for(const part of ['1 × Remolino de Seda','4,90','Nombre · Ana & Luis','Dirección · Calle Real 5, 2.º A, 36201 Vigo','Email · ana@correo.es'])assert(text.includes(part),part)
 assert(!text.includes('Envío gratis'));assert(!text.includes('Regalo'));assert(!text.includes('Fecha'));basket[0]={i:0,j:0,s:'',n:4};cart();$('#order').onclick();assert(new URL($('#order').href).searchParams.get('text').includes('Envío gratis'));console.log('WhatsApp order OK')`)
+// Without the data the order neither opens nor is copied
+open(1,`$('#add').onclick();const find=document.querySelector,done=[],chat=$('#order').href
+document.querySelector=s=>s==='.asks :invalid'?{focus(){done.push('focus')},parentNode:{scrollIntoView(){done.push('scroll')}}}:find(s)
+$('#order').onclick({preventDefault(){done.push('stop')}});$('#copy').onclick();assert.equal(done.join(),'focus,scroll,stop,focus,scroll');assert.equal($('#order').href,chat);assert(!$('#status').textContent);console.log('Order without data OK')`)
 local={}
 open(7,`for(let k=0;k<12;k++)$('#more').onclick();$('#add').onclick();assert.equal(basket[0].n,10);assert(panel.innerHTML.includes(full))
 adjust(0,1);assert.equal(basket[0].n,10);update();assert($('#add').disabled);assert.equal($('#add').textContent,'Ya tienes 10 en la cesta');adjust(0,-1);assert(!panel.innerHTML.includes(full));update();assert(!$('#add').disabled);adjust(0,1)

@@ -335,6 +335,11 @@ dialog.short{height:auto}
 .saving{font-weight:600}
 .asks{display:grid;gap:14px}
 .asks textarea{height:auto;line-height:1.35;resize:none}
+.asks label{scroll-margin-top:88px}
+.asks small{display:none;align-items:center;gap:6px;margin-top:8px;font-size:14px}
+.asks small::before{content:"!";width:16px;border-radius:99px;background:var(--ink);color:#fff;font-size:12px;font-weight:600;line-height:16px;text-align:center}
+.tried :invalid:not(:focus){border-color:var(--ink);box-shadow:0 0 0 1px}
+.tried :invalid+small{display:flex}
 .pay{position:sticky;bottom:0;margin-inline:-20px;padding:14px 20px calc(16px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--rule)}
 .pay p{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
 .pay b{font-size:24px;font-weight:600}
