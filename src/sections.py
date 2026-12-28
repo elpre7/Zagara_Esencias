@@ -80,7 +80,7 @@ def pack(g,slug):
 def third(j):
  return f'<div class="third tint" style="{tint(pa.ground(scents[j][0]))}">{medal(5,(38,30),True,paper=scents[j][0])}{choose(5,f"Ámbar {j+1}",j)}</div>'
 
-marks=[pa.blossom(pa.pink,pa.red),pa.slice_(pa.orange,pa.cream),pa.heart(pa.red),pa.drop(pa.sky),pa.fir(pa.grass)]
+marks=[pa.blossom(pa.cocoa,pa.gold),pa.slice_(pa.brass,pa.linen),pa.heart(pa.cocoa),pa.drop(pa.olive),pa.fir(pa.forest)]
 waxlist='<section class="shelf"><h2>Todas las fragancias para wax melts</h2><p class="lead">También puedes pedirlos con las seis fragancias de las velas. Elige la tuya en la ficha de <a href="/wax-melts/ceras-aromaticas/">Caja Pétalos</a>.</p><div class="waxes">'+''.join(f'<div>{motif(m)}<h3>{g}</h3><ul>{"".join(f"<li>{esc(n,False)}</li>" for n in names)}</ul></div>' for m,(g,names) in zip(marks,wax_scents))+'</div></section>'
 helptext="""<article class="reading"><h1>Ayuda y contacto</h1>
 <p class="lead">Prepara tu cesta y envíanos el pedido por WhatsApp. En la web no se realizan cobros. Te confirmamos la disponibilidad, el envío y el importe final antes de preparar nada.</p>

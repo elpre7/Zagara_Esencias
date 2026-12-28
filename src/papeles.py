@@ -1,7 +1,8 @@
 # Round papers, like the printed tissue that used to wrap Sicilian oranges: a scalloped edge, a band of motifs and a plain centre for the piece.
 from math import sin,cos,pi,tau
-blue,orange,lemon,leaf,red,pink,sky,white,ink='#23409f','#f58220','#ffd23e','#1f6b4a','#cf2e3e','#f6b3c1','#a8d5ea','#ffffff','#101c3d'
-lilac,violet,cinnamon,pine,cream,grass,honey,rose='#bfaee6','#5b479b','#8a3f22','#1d4a37','#ffe9a8','#b5dc9b','#e6a349','#d94f72'
+# The inks are those of the brand: the green and gold of its logo, and the olive, chocolate, sand and cream of its catalogue.
+forest,olive,cocoa,gold,sand,linen,cream='#0c2417','#3d4a1f','#4a3426','#ebe0a6','#e2d9bf','#efe8dc','#f7f2e8'
+brass,moss='#e2b95a','#8c945c' # the gold of the labels and a lighter print of the olive
 def n(v):return ('%.1f'%v).rstrip('0').rstrip('.') if abs(v)>.05 else '0'
 def at(r,a):return n(r*sin(a))+' '+n(-r*cos(a))
 def disc(r,c,x=0,y=0):return f'<circle{f" cx={chr(34)}{n(x)}{chr(34)}" if x else ""}{f" cy={chr(34)}{n(y)}{chr(34)}" if y else ""} r="{n(r)}" fill="{c}"/>'
@@ -46,7 +47,7 @@ def cabin(c,o):return fill(c,'M0-42L46-4H34V38H-34V-4H-46ZM16-40H28V-16L16-26Z')
 def braid(k,r,h,c,o,w):
  # Two ribbons that cross over and under around the ring
  def arc(phase):return 'M'+'L'.join(at(r+h*sin(q/12*pi-pi/2+phase),pi/k*(q/12-.5)) for q in range(13))
- both=lambda p,q:''.join(f'<path fill="none" stroke="{s}" stroke-width="{z}" d="{arc(f)}"/>' for f in (p,q) for s,z in ((o,w*1.8),(c,w)))
+ both=lambda p,q:''.join(f'<path fill="none" stroke="{s}" stroke-width="{z}" stroke-linecap="{e}" d="{arc(f)}"/>' for f in (p,q) for s,z,e in ((o,w*1.8,'butt'),(c,w,'round')))
  ring.count+=1;i=f'{ring.key}{ring.count}'
  a=f'<g id="{i}">{both(0,pi)}<g transform="rotate({n(180/k)})">{both(0,pi)}</g></g>'
  return a+''.join(f'<use href="#{i}" transform="rotate({n(360*j/k)})"/>' for j in range(1,k))
@@ -61,54 +62,54 @@ def sign(key,top,bottom,edge,band,text,rim,centre,spot,size=92):
  return paper(key,scallop(40,500,edge),disc(446,band),line(454,rim,4) if edge==band else '',disc(350,rim) if rim!=centre else '',scallop(30,338,centre),arcs(top,bottom,text,size,key,spot))
 def paper(key,*layers):return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-500 -500 1000 1000">{"".join(layers)}</svg>'
 
-# Ground colours: slug of the paper -> background of the page that shows it. White text on the dark ones.
-dark={blue,leaf,red,violet,pine}
-def burner(a,b,c,d):return lambda:(scallop(40,500,a),disc(456,b),ring(flame(c,a),24,414,.66),ring(disc(8,c),24,414,1,.5),disc(372,d))
-def six():return ''.join(f'<path fill="{c}" d="M0 0L{at(440,tau*(j-.5)/6)}A440 440 0 0 1 {at(440,tau*(j+.5)/6)}Z"/>' for j,c in enumerate((rose,leaf,violet,cinnamon,lilac,pine)))
-def sixmotifs():return ''.join(f'<g transform="rotate({n(60*j+d*19)}) translate(0 -386) scale(.8)">{m[abs(d)]}</g>' for j,m in enumerate(((vanilla(white,lemon),blossom(pink,white)),(drop(white),tuft(grass)),(lavender(lilac,white),lavender(lilac,white)),(slice_(orange,cream),slice_(orange,cream)),(anise(orange,violet),lavender(violet,white)),(cabin(honey,pine),fir(grass)))) for d in (-1,0,1))
+# Ground colours: slug of the paper -> background of the page that shows it. Light text on the dark ones.
+dark={forest,olive,cocoa}
+def burner(a,b,c,d):return lambda:(scallop(40,500,a),disc(456,b),ring(flame(c,b),24,414,.66),ring(disc(8,c),24,414,1,.5),disc(372,d))
+def six():return ''.join(f'<path fill="{c}" d="M0 0L{at(440,tau*(j-.5)/6)}A440 440 0 0 1 {at(440,tau*(j+.5)/6)}Z"/>' for j,c in enumerate((gold,olive,sand,cocoa,linen,forest)))
+def sixmotifs():return ''.join(f'<g transform="rotate({n(60*j+d*19)}) translate(0 -386) scale(.8)">{m[abs(d)]}</g>' for j,m in enumerate(((vanilla(cocoa,brass),blossom(cocoa,gold)),(drop(cream),tuft(gold)),(lavender(olive,moss),lavender(olive,moss)),(slice_(brass,cream),slice_(brass,cream)),(anise(cocoa,brass),lavender(cocoa,olive)),(cabin(brass,cocoa),fir(gold)))) for d in (-1,0,1))
 def jar(a,c,l):return lambda:(scallop(40,500,a),six(),sixmotifs(),disc(334,a),disc(320,c),line(302,l,6,'1 16'))
 papers={
- 'rosa':(orange,lambda:(scallop(40,500,blue),line(436,white,5),ring(blossom(white,orange),10,384,.98),ring(sprig(lemon,blue),10,384,.92,.5),disc(330,white),scallop(30,320,orange))),
- 'remolino':(lemon,lambda:(scallop(44,500,pink),disc(444,blue),line(432,pink,5),ring(wave(white),18,390,.94),line(338,pink,5),disc(322,pink),line(302,white,6,'1 16'))),
- 'nudo':(pink,lambda:(scallop(40,500,leaf),disc(440,lemon),braid(16,386,30,leaf,lemon,15),disc(330,leaf),line(310,lemon,6,'1 16'))),
- 'nudo-menta':(lemon,lambda:(scallop(40,500,red),disc(440,pink),braid(16,386,30,red,pink,15),disc(330,red),line(310,pink,6,'1 16'))),
- 'esencia':(lemon,jar(orange,lemon,orange)),
- 'joyero':(sky,jar(blue,sky,blue)),
- 'ambar':(leaf,jar(lemon,pink,red)),
- 'perlas':(sky,lambda:(scallop(32,500,red),ring(pearl(pink,white),28,420,.78),ring(pearl(white,pink),28,360,.64,.5),disc(322,pink),line(302,red,6,'1 16'))),
- 'jardin':(blue,lambda:(scallop(40,500,pink),disc(442,red),ring(rosette(pink,red),12,386,1),ring(leaf_(white,red,72,17),12,386,.86,.5),disc(324,pine),line(304,pink,6,'1 16'))),
- 'abeto':(sky,lambda:(scallop(40,500,leaf),line(438,white,5),ring(fir(white),14,384,.92),ring(star(lemon),14,384,.84,.5),disc(326,red),line(306,white,6,'1 16'))),
- 'caja':(lemon,lambda:(scallop(40,500,red),disc(442,sky),ring(heart(red),12,386,.9),ring(hoop(white),12,386,.8,.5,2),ring(cloud(blue),12,386,.9,1.5,2),disc(330,blue),line(310,sky,6,'1 16'))),
- 'scopri':(pink,lambda:(scallop(40,500,orange),line(438,white,5),ring(slice_(lemon,white),18,386,.98),disc(328,white),disc(314,blue))),
- 'tre-essenze':(cream,jar(red,cream,red)),
+ 'rosa':(sand,lambda:(scallop(40,500,forest),line(436,gold,5),ring(blossom(cream,brass),10,384,.98),ring(sprig(gold,forest),10,384,.92,.5),disc(330,gold),scallop(30,320,cocoa))),
+ 'remolino':(gold,lambda:(scallop(44,500,cocoa),line(432,gold,5),ring(wave(cream),18,390,.94),line(338,gold,5),line(302,gold,6,'1 16'))),
+ 'nudo':(linen,lambda:(scallop(40,500,olive),disc(440,gold),braid(16,386,30,olive,gold,15),disc(330,olive),line(310,gold,6,'1 16'))),
+ 'nudo-menta':(gold,lambda:(scallop(40,500,cocoa),disc(440,sand),braid(16,386,30,cocoa,sand,15),disc(330,cocoa),line(310,sand,6,'1 16'))),
+ 'esencia':(cocoa,jar(brass,olive,gold)),
+ 'joyero':(gold,jar(forest,forest,gold)),
+ 'ambar':(forest,jar(brass,gold,cocoa)),
+ 'perlas':(linen,lambda:(scallop(32,500,cocoa),ring(pearl(cream,sand),28,420,.78),ring(pearl(brass,gold),28,360,.64,.5),disc(322,forest),line(302,gold,6,'1 16'))),
+ 'jardin':(gold,lambda:(scallop(40,500,olive),disc(442,forest),ring(rosette(gold,forest),12,386,1),ring(leaf_(moss,forest,72,17),12,386,.86,.5),disc(324,olive),line(304,gold,6,'1 16'))),
+ 'abeto':(sand,lambda:(scallop(40,500,forest),line(438,cream,5),ring(fir(cream),14,384,.92),ring(star(brass),14,384,.84,.5),disc(326,olive),line(306,cream,6,'1 16'))),
+ 'caja':(linen,lambda:(scallop(40,500,cocoa),disc(442,sand),ring(heart(cocoa),12,386,.9),ring(hoop(cream),12,386,.8,.5,2),ring(cloud(olive),12,386,.9,1.5,2),disc(330,cocoa),line(310,sand,6,'1 16'))),
+ 'scopri':(gold,lambda:(scallop(40,500,olive),line(438,cream,5),ring(slice_(gold,olive),18,386,.98),disc(328,gold),disc(314,cocoa))),
+ 'tre-essenze':(sand,jar(cocoa,cream,cocoa)),
  # Papers of the six fragrances
- 'bruma-de-vainilla':(pink,lambda:(scallop(40,500,white),disc(444,rose),ring(vanilla(white,lemon),9,386,1.06),ring(pods(cream),9,386,.76,.5),disc(326,cream),line(306,rose,6,'1 16'))),
- 'rocio-silvestre':(grass,lambda:(scallop(40,500,white),disc(444,leaf),ring(tuft(grass),14,386,.86),ring(drop(white),14,376,.62,.5),disc(326,white),line(306,leaf,6,'1 16'))),
- 'lavanda-y-vainilla':(lilac,lambda:(scallop(40,500,cream),disc(444,violet),ring(lavender(lilac,cream),14,386,.98),ring(vanilla(white,lemon),14,386,.56,.5),disc(326,lilac),line(306,white,6,'1 16'))),
- 'canela-naranja-vainilla':(orange,lambda:(scallop(40,500,lemon),disc(444,cinnamon),ring(slice_(orange,cream),10,386,1.12),ring(sticks(honey,cinnamon),10,386,.8,.5),disc(326,lemon),line(306,cinnamon,6,'1 16'))),
- 'lavanda-especiada':(violet,lambda:(scallop(40,500,orange),disc(444,lilac),ring(lavender(violet,leaf),12,386,1),ring(anise(cinnamon,orange),12,386,.72,.5),disc(326,orange),line(306,white,6,'1 16'))),
- 'cabana-en-el-bosque':(pine,lambda:(scallop(40,500,honey),disc(444,leaf),ring(cabin(honey,cinnamon),14,386,.78,0,2),ring(fir(grass),14,384,.92,1,2),ring(star(lemon),14,384,.5,.5),disc(326,honey),line(306,cream,6,'1 16'))),
+ 'bruma-de-vainilla':(gold,lambda:(scallop(40,500,cocoa),line(444,gold,4),ring(vanilla(cream,brass),9,386,1.06),ring(pods(gold),9,386,.76,.5),disc(326,gold),line(306,cocoa,6,'1 16'))),
+ 'rocio-silvestre':(olive,lambda:(scallop(40,500,gold),disc(444,forest),ring(tuft(moss),14,386,.86),ring(drop(cream),14,376,.62,.5),disc(326,gold),line(306,olive,6,'1 16'))),
+ 'lavanda-y-vainilla':(sand,lambda:(scallop(40,500,olive),line(444,sand,4),ring(lavender(cream,moss),14,386,.98),ring(vanilla(gold,brass),14,386,.56,.5),disc(326,sand),line(306,olive,6,'1 16'))),
+ 'canela-naranja-vainilla':(cocoa,lambda:(scallop(40,500,brass),disc(444,cream),ring(slice_(brass,cream),10,386,1.12),ring(sticks(cocoa,sand),10,386,.8,.5),disc(326,gold),line(306,cocoa,6,'1 16'))),
+ 'lavanda-especiada':(linen,lambda:(scallop(40,500,cocoa),line(444,brass,4),ring(lavender(sand,moss),12,386,1),ring(anise(brass,cocoa),12,386,.72,.5),disc(326,brass),line(306,cocoa,6,'1 16'))),
+ 'cabana-en-el-bosque':(forest,lambda:(scallop(40,500,gold),disc(444,olive),ring(cabin(brass,cocoa),14,386,.78,0,2),ring(fir(cream),14,384,.92,1,2),ring(star(gold),14,384,.5,.5),disc(326,gold),line(306,olive,6,'1 16'))),
  # Burners share the band of flames
- 'santorini':(blue,burner(orange,lemon,red,sky)),'libros-pastel':(pink,burner(leaf,pink,white,blue)),'calabaza-floral':(lemon,burner(red,sky,white,blue)),
- 'buzon-cupido':(red,burner(lemon,blue,pink,sky)),'taza-cafe':(leaf,burner(lemon,red,lemon,pink)),'polo-norte':(red,burner(sky,blue,white,lemon)),
- 'mermelada-uva':(orange,burner(leaf,lemon,white,orange)),'blanco':(grass,burner(blue,sky,white,red)),'abejas-flores':(lemon,burner(blue,orange,lemon,leaf)),
- 'gallinero':(sky,burner(red,pink,white,leaf)),'pumpkin-spice':(pink,burner(blue,leaf,lemon,sky)),'corazon':(orange,burner(red,pink,red,blue))}
+ 'santorini':(sand,burner(brass,cocoa,gold,forest)),'libros-pastel':(gold,burner(forest,olive,gold,cocoa)),'calabaza-floral':(sand,burner(brass,forest,gold,olive)),
+ 'buzon-cupido':(linen,burner(cocoa,forest,gold,olive)),'taza-cafe':(gold,burner(olive,cocoa,gold,forest)),'polo-norte':(sand,burner(brass,olive,gold,cocoa)),
+ 'mermelada-uva':(gold,burner(cocoa,forest,gold,sand)),'blanco':(linen,burner(olive,forest,gold,cocoa)),'abejas-flores':(sand,burner(brass,cocoa,gold,olive)),
+ 'gallinero':(gold,burner(forest,cocoa,gold,olive)),'pumpkin-spice':(sand,burner(brass,olive,gold,forest)),'corazon':(gold,burner(cocoa,olive,gold,forest))}
 slides=[ # product, width of the piece, colour of the page, paper
- (0,58,orange,lambda:sign('s0','Velas artesanales','del Mediterráneo',blue,blue,white,white,lemon,blossom(white,orange))),
- (5,46,pink,lambda:sign('s1','Seis aromas','a elegir',red,red,white,pink,lemon,slice_(orange,cream),100)),
- (7,46,blue,lambda:sign('s2','Luz para','tu hogar',pink,red,white,pink,pine,rosette(pink,red),104)),
- (1,43,lemon,lambda:sign('s3','Pliegues','de seda',pink,blue,white,pink,pink,blossom(pink,blue),104)),
- (2,44,sky,lambda:sign('s4','En crema','o verde agua',leaf,leaf,white,lemon,red,leaf_(lemon,leaf,88,24),98))]
+ (0,58,forest,lambda:sign('s0','Velas artesanales','del Mediterráneo',gold,gold,forest,cream,cocoa,blossom(forest,brass))),
+ (5,46,cocoa,lambda:sign('s1','Seis aromas','a elegir',sand,sand,cocoa,cream,gold,slice_(cocoa,sand),100)),
+ (7,46,olive,lambda:sign('s2','Luz para','tu hogar',brass,cocoa,gold,brass,forest,rosette(gold,cocoa),104)),
+ (1,43,forest,lambda:sign('s3','Pliegues','de seda',brass,olive,cream,brass,cocoa,blossom(cream,brass),104)),
+ (2,44,cocoa,lambda:sign('s4','En crema','o verde agua',gold,olive,gold,gold,forest,leaf_(gold,olive,88,24),98))]
 def azahar():
  # The flower that names the shop, in the place of a piece. Half of each petal and leaf is in shade, as in two-ink printing.
- petal=fill(white,'M0 0C26-22 40-66 28-104C22-124 8-134-2-134C-14-134-28-122-32-102C-40-64-24-22 0 0Z')+fill('#dfe6f7','M0 0C26-22 40-66 28-104C22-124 8-134-2-134C14-108 12-50 0 0Z')
- green=fill(grass,'M0-40C-28-64-28-122 0-160C28-122 28-64 0-40Z')+fill('#8cc47a','M0-40C28-64 28-122 0-160Z')+draw(leaf,2.4,'M0-48V-142')
- stamens=''.join(f'<g transform="rotate({n(22.5*j+6)})">{draw(white,5,f"M0-14V-{y}")}{disc(6.4,c,0,-y-4)}</g>' for j in range(16) for y,c in (((46,orange),(54,lemon))[j%2],))
- return f'<g transform="scale(2.12)"><g transform="rotate(36)">{turn(5,green)}</g>{turn(5,f"<g class={chr(34)}petal{chr(34)}>{petal}</g>")}{disc(38,"#dfe6f7")}{stamens}{disc(17,grass)}{disc(8,leaf)}</g>'
-frame=lambda:paper('f',scallop(40,500,orange),disc(446,lemon),disc(338,leaf),arcs('Zàgara','flor de azahar',ink,100,'f',blossom(white,orange)),azahar())
-icon=lambda:paper('i',scallop(14,500,blue),f'<g transform="translate(0 20) scale(7.4)">{blossom(white,orange)}</g>')
+ petal=fill(cream,'M0 0C26-22 40-66 28-104C22-124 8-134-2-134C-14-134-28-122-32-102C-40-64-24-22 0 0Z')+fill(sand,'M0 0C26-22 40-66 28-104C22-124 8-134-2-134C14-108 12-50 0 0Z')
+ green=fill(moss,'M0-40C-28-64-28-122 0-160C28-122 28-64 0-40Z')+fill('#79814b','M0-40C28-64 28-122 0-160Z')+draw(forest,2.4,'M0-48V-142')
+ stamens=''.join(f'<g transform="rotate({n(22.5*j+6)})">{draw(cream,5,f"M0-14V-{y}")}{disc(6.4,c,0,-y-4)}</g>' for j in range(16) for y,c in (((46,cocoa),(54,brass))[j%2],))
+ return f'<g transform="scale(2.12)"><g transform="rotate(36)">{turn(5,green)}</g>{turn(5,f"<g class={chr(34)}petal{chr(34)}>{petal}</g>")}{disc(38,sand)}{stamens}{disc(17,moss)}{disc(8,forest)}</g>'
+frame=lambda:paper('f',scallop(40,500,brass),disc(446,gold),disc(338,forest),arcs('Zàgara','flor de azahar',forest,100,'f',blossom(forest,brass)),azahar())
+icon=lambda:paper('i',scallop(14,500,forest),f'<g transform="translate(0 20) scale(7.4)">{blossom(gold,forest)}</g>')
 def svg(k):
  ring.count=0;ring.key='m'
  return paper(k,*papers[k][1]())
 def ground(k):return papers[k][0]
-def on(c):return white if c in dark else ink
+def on(c):return cream if c in dark else forest

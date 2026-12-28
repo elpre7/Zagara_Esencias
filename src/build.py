@@ -13,7 +13,7 @@ for k in pa.papers:(D/f'papeles/{k}.svg').write_text(pa.svg(k))
 (D/'icon.svg').write_text(pa.icon())
 pages=[]
 def crumbs(trail):return '<nav class="crumb" aria-label="Ruta de navegación">'+' / '.join(a(x,v) for x,v in [('/','Inicio')]+trail[:-1])+'</nav>'
-def page(u,t,d,body,k='rose',trail=[],schema=None,ground=pa.white):
+def page(u,t,d,body,k='rose',trail=[],schema=None,ground=pa.cream):
  assert u not in pages
  body=body.replace(' €','\u00a0€')
  if u!='/404.html':pages.append(u)
@@ -42,7 +42,7 @@ def deal(n,i):
  return f'<div{"" if n else " class=on"}><a href="{path(i)}">{items[i][0]}</a><strong>{cost(i)}</strong><button class="cta" onclick="quick({i})">{verb}</button></div>'
 hero=f'''<section class="hero tint"><h1 class="sr">Velas artesanales inspiradas en el Mediterráneo</h1><div class="wheel">{''.join(slide(n,i,w,g,f) for n,(i,w,g,f) in enumerate(pa.slides))}</div><div class="deals stack">{''.join(deal(n,s[0]) for n,s in enumerate(pa.slides))}</div>
 <div class="turns"><div id="dots">{''.join(f'<button aria-pressed="{str(n==0).lower()}" aria-label="Mostrar {items[s[0]][0]}"></button>' for n,s in enumerate(pa.slides))}</div><button id="pause" class="icon" aria-label="Pausar"><svg viewBox="0 0 24 24"><path class="play" d="M8 5l11 7-11 7Z"/><path class="stop" d="M8 5v14M16 5v14"/></svg></button></div></section>'''
-flower=motif(pa.blossom(pa.lemon,pa.red))
+flower=motif(pa.blossom(pa.cocoa,pa.gold))
 offer=f'<i>Tre Essenze, −15 % en tres ámbar</i>{flower}<i>Envío gratis en pedidos de más de 50 €</i>{flower}'
 ribbon=f'<aside class="ribbon" aria-label="Promociones"><span>{offer}</span>'+f'<span aria-hidden="true">{offer}</span>'*5+'</aside>'
 shelf=f'''<section class="shelf" id="velas"><h2>La colección</h2>{tags([(cat(j),l) for j,l in [(0,'Escultóricas'),(1,'En recipiente'),(3,'Sin aroma'),(2,'Wax melts'),(5,'Navidad'),(6,'Bodas')]])}{grid([0,5,2,7,3,1,4,6,8,9],extra=trio+tile(10))}{hint}</section>'''
@@ -59,7 +59,7 @@ page('/','Velas artesanales, aromáticas y decorativas','Velas artesanales, figu
  +f'<section class="shelf"><div class="row"><h2>Diario Mediterráneo</h2>{a("/diario/","Ver el diario")}</div>{stories([3,0,4])}</section>'+workshop,ground=pa.slides[0][2])
 
 # Categories: the piece that opens each one and the colour of the page
-bands=[(0,pa.orange),(5,pa.leaf),(9,pa.lemon),(2,pa.pink),(4,pa.lilac),(8,pa.sky),(0,pa.cream),(20,pa.blue)]
+bands=[(0,pa.sand),(5,pa.forest),(9,pa.gold),(2,pa.sand),(4,pa.gold),(8,pa.olive),(0,pa.linen),(20,pa.olive)]
 for j,(slug,title,d,ids) in enumerate(cats):
  u=cat(j);star,ground=bands[j];trail=[(u,title)]
  body=band(title,d,ground,medal(star,(60,32),True),crumbs(trail))
@@ -124,7 +124,7 @@ page('/ayuda/','Ayuda, envíos y contacto','Cómo hacer un pedido en Zagara por 
 
 trail=[(cat(1),cats[1][1]),('/tre-essenze/','Tre Essenze')]
 page('/tre-essenze/','Tre Essenze · Trío de velas ámbar','Combina tres velas ámbar de 100 ml con las fragancias que elijas y ahorra un 15 % en la cesta.',f'<section class="intro">{crumbs(trail)}<h1>Tre Essenze</h1><p>Elige tres aromas. Puedes repetir tu favorito.</p></section><form class="trio" onsubmit="addPack(this);return false">{"".join(map(third,range(3)))}<div class="deal"><p>Pack de 3 velas ámbar</p><p class="price"><s>20,70 €</s>17,60 €</p><span>Oferta −15 %</span><button class="cta">Añadir el pack a la cesta</button><p role="status"></p></div></form>'+rec([5,9,3,4],'Para probar primero'),pc(5),trail)
-page('/404.html','Página no encontrada','Esta página ya no existe. Vuelve a la colección de Zagara.',band('Esta vela se ha apagado','No encontramos la página que buscas. Puedes volver al inicio o mirar la selección del taller.',pa.lemon,medal(1,(60,32),True))+rec([0,5,2,3],'Selección del taller'),ground=pa.lemon)
+page('/404.html','Página no encontrada','Esta página ya no existe. Vuelve a la colección de Zagara.',band('Esta vela se ha apagado','No encontramos la página que buscas. Puedes volver al inicio o mirar la selección del taller.',pa.gold,medal(1,(60,32),True))+rec([0,5,2,3],'Selección del taller'),ground=pa.gold)
 
 (D/'robots.txt').write_text('User-agent: *\nDisallow: /\n')
 (D/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('<url><loc>'+base+u+'</loc></url>\n' for u in pages)+'</urlset>')
