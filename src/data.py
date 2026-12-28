@@ -99,7 +99,7 @@ stock={'santorini':0,'blanco':0,'abejas-flores':0,'polo-norte':1,'buzon-cupido':
 cats.append(('quemadores','Quemadores para wax melts','De una casita de cúpula azul a un tarro de mermelada. Elige un quemador y combínalo con tus aromas favoritos. Las ceras se venden aparte.',list(range(11,len(items)))))
 # Paper and cut-out photo of each product, with its width as a percentage of the paper and how much it moves up or down.
 looks=[('rosa','rosa',56,0),('remolino','remolino',45,0),('nudo','nudo',48,-5),('esencia','esencia',49,0),('joyero','joyero',82,0),('ambar','ambar',49,0),('perlas','perlas',80,0),('jardin','jardin',48,-2),('abeto','abeto',62,0),('caja','caja',61,0),('scopri','ceras',58,0)]
-looks+=[(b[1],'quemador-'+b[1],68,-11.4) for b in burners]
+looks+=[(b[1],'quemador-'+b[1],74.8,-9.8) for b in burners]
 # Colour of the wax in each option of the knot
 swatches=['#f1dfb0','#6cbfa8']
 gifts=[

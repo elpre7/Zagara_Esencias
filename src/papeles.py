@@ -63,7 +63,7 @@ def paper(key,*layers):return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox=
 
 # Ground colours: slug of the paper -> background of the page that shows it. White text on the dark ones.
 dark={blue,leaf,red,violet,pine}
-def burner(a,b,c,d):return lambda:(scallop(40,500,a),disc(440,b),ring(flame(c,a),18,388,.88),ring(disc(9,c),18,388,1,.5),disc(330,d),line(312,white,6,'1 16'))
+def burner(a,b,c,d):return lambda:(scallop(40,500,a),disc(456,b),ring(flame(c,a),24,414,.66),ring(disc(8,c),24,414,1,.5),disc(372,d))
 def six():return ''.join(f'<path fill="{c}" d="M0 0L{at(440,tau*(j-.5)/6)}A440 440 0 0 1 {at(440,tau*(j+.5)/6)}Z"/>' for j,c in enumerate((rose,leaf,violet,cinnamon,lilac,pine)))
 def sixmotifs():return ''.join(f'<g transform="rotate({n(60*j+d*19)}) translate(0 -386) scale(.8)">{m[abs(d)]}</g>' for j,m in enumerate(((vanilla(white,lemon),blossom(pink,white)),(drop(white),tuft(grass)),(lavender(lilac,white),lavender(lilac,white)),(slice_(orange,cream),slice_(orange,cream)),(anise(orange,violet),lavender(violet,white)),(cabin(honey,pine),fir(grass)))) for d in (-1,0,1))
 def jar(a,c,l):return lambda:(scallop(40,500,a),six(),sixmotifs(),disc(334,a),disc(320,c),line(302,l,6,'1 16'))

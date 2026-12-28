@@ -59,7 +59,7 @@ page('/','Velas artesanales, aromáticas y decorativas','Velas artesanales, figu
  +f'<section class="shelf"><div class="row"><h2>Diario Mediterráneo</h2>{a("/diario/","Ver el diario")}</div>{stories([3,0,4])}</section>'+workshop,ground=pa.slides[0][2])
 
 # Categories: the piece that opens each one and the colour of the page
-bands=[(0,pa.orange),(5,pa.leaf),(9,pa.lemon),(2,pa.pink),(4,pa.lilac),(8,pa.sky),(0,pa.cream),(14,pa.red)]
+bands=[(0,pa.orange),(5,pa.leaf),(9,pa.lemon),(2,pa.pink),(4,pa.lilac),(8,pa.sky),(0,pa.cream),(20,pa.blue)]
 for j,(slug,title,d,ids) in enumerate(cats):
  u=cat(j);star,ground=bands[j];trail=[(u,title)]
  body=band(title,d,ground,medal(star,(60,32),True),crumbs(trail))
@@ -84,7 +84,7 @@ for i,(name,slug,title,files,p,spec,d,q,answer) in enumerate(items):
  g=next(j for j in [0,1,2,7] if i in cats[j][3]);u=path(i);keys=files.split();trail=[(cat(g),cats[g][1]),(u,name)]
  look=scents[0][0] if i in jars else looks[i][0]
  ground=pa.ground(look)
- thumbs='' if g==7 else f'<div class="thumbs"><button onclick="viewPhoto(0)" aria-label="{name}" aria-pressed="true"><img alt="" width="64" height="64" src="{src("recorte-"+looks[i][1])}-{images["recorte-"+looks[i][1]][4][0]}.webp"></button>'+''.join(f'<button onclick="viewPhoto({n+1})" aria-label="{images[k][1]}" aria-pressed="false" data-src="{src(k)}-{images[k][4][1]}.webp"><img alt="" width="64" height="64" src="{src(k)}-440.webp"></button>' for n,k in enumerate(keys))+'</div>'
+ thumbs=f'<div class="thumbs"><button onclick="viewPhoto(0)" aria-label="{name}" aria-pressed="true"><img alt="" width="64" height="64" src="{src("recorte-"+looks[i][1])}-{images["recorte-"+looks[i][1]][4][0]}.webp"></button>'+''.join(f'<button onclick="viewPhoto({n+1})" aria-label="{images[k][1]}" aria-pressed="false" data-src="{src(k)}-{images[k][4][1]}.webp"><img alt="" width="64" height="64" src="{src(k)}-440.webp"></button>' for n,k in enumerate(keys))+'</div>'
  fields=options(i)+('<div class="picks">'+''.join(map(waxpick,range(4)))+'</div>' if i==9 else '')
  if i in jars:fields+='<div id="scent" class="stack">'+''.join(f'<p{"" if j else " class=on"}>{s[3]}</p>' for j,s in enumerate(scents))+'</div>'
  buy=f'<form class="buy" onsubmit="return false">{fields}<div class="bar"><div class="qty"><button type="button" aria-label="Restar unidad" id="less">−</button><span id="amount">1</span><button type="button" aria-label="Sumar unidad" id="more">+</button></div><button type="button" id="add" class="cta">Añadir a la cesta</button></div></form>' if p and left(i)!=0 else ''
