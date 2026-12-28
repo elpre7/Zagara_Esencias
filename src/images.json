@@ -60,4 +60,15 @@
 "recorte-quemador-pumpkin-spice": ["quemador-pumpkin-spice-recorte", "Quemador · Vaso de café en tonos naranja y crema", 920, 790, [430, 640, 920]],
 "recorte-quemador-corazon": ["quemador-corazon-recorte", "Quemador · Corazón de líneas curvas en blanco", 920, 996, [370, 660, 920]],
 "portada": ["portada", "Nudo Eterno, Rosa de Azahar y Ámbar", 1200, 630, []],
-"trio": ["tre-essenze", "Tre Essenze, tres velas Ámbar", 1200, 630, []]}
+"trio": ["tre-essenze", "Tre Essenze, tres velas Ámbar", 1200, 630, []],
+"escena-rosa": ["vela-rosas-escena", "Pétalos de Rosa de Azahar sobre hierba al sol", 840, 1050, [420, 640, 840]],
+"escena-remolino": ["vela-remolino-escena", "Remolino de Seda en marfil con la mecha de algodón", 640, 800, [420, 640]],
+"escena-nudo": ["vela-nudo-crema-escena", "Vela Nudo Eterno color crema sobre fondo claro", 640, 800, [420, 640]],
+"escena-esencia": ["vela-vaso-escena", "Vaso de cristal transparente con cera blanca y sello Zagara", 840, 1050, [420, 640, 840]],
+"escena-joyero": ["vela-joyero-escena", "Joyero de cristal estriado con la tapa a un lado", 840, 1050, [420, 640, 840]],
+"escena-ambar": ["tarro-ambar-escena", "Tarro ámbar de Zagara con tapa dorada al amanecer", 840, 1050, [420, 640, 840]],
+"escena-perlas": ["velas-perlas-escena", "Tres velas de perlas en tonos claros junto al belén", 840, 1050, [420, 640, 840]],
+"escena-jardin": ["vela-jardin-escena", "Vela encendida con rosas en relieve", 640, 800, [420, 640]],
+"escena-abeto": ["abetos-escena", "Abetos blancos de cera con pliegues", 840, 1050, [420, 640, 840]],
+"escena-caja": ["caja-petalos-escena", "Caja Pétalos abierta con wax melts de cuatro colores", 840, 1050, [420, 640, 840]],
+"escena-ceras": ["wax-melts-escena", "Ceras aromáticas turquesas y blancas sobre hojas de otoño", 840, 1050, [420, 640, 840]]}

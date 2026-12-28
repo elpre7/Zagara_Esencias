@@ -57,7 +57,9 @@ def shown(i,size,load=later,attrs=''):return piece(*looks[i],size,load,attrs)
 def scented(size):return size[0]*.78,size[1]*.78 # In front of its plant, a jar is smaller
 def pic(i,size,j):
  if j is not None:return f'<div class="pic">{plant(j)}{shown(i,scented(size))}</div>'
- return f'<div class="pic">{shown(i,size)}{photo(places[i],size,attrs="class=swap ",alt="")}</div>'
+ # Under the mouse, the photo it was cut from, framed so that the piece stays where it is and only the ground changes
+ cut=looks[i][0];place='escena-'+cut
+ return f'<div class="pic">{shown(i,size)}{photo(place if place in images else cut,size,attrs="class=swap ",alt="")}</div>'
 
 # Products in a row. With a scent, the jars come in front of its plant and are added with it.
 def tile(i,j=None,size=(43,21)):
