@@ -66,12 +66,12 @@ open(9,`assert.equal(basket.length,2);adjust(0,-1);assert.equal(basket.length,1)
 local={zagara6:JSON.stringify({b:[{i:9,j:0,s:'<img>',n:1}]})}
 open(9,`assert.equal(basket.length,0)`)
 // A fragrance that is no longer made leaves the basket, and the rest stays as it was
-local={zagara6:JSON.stringify({b:[{i:9,j:0,s:'Higo y sándalo + Sandía + Vainilla + Eucalipto',n:1},{i:5,j:5,s:'',n:2}]})}
-open(9,`assert.equal(basket.map(l=>l.n+' '+label(l)).join(),'2 Ámbar · Cabaña en el bosque');console.log('Wax melt scents, typing slips and saved baskets OK')`)
+local={zagara6:JSON.stringify({b:[{i:9,j:0,s:'Higo y sándalo + Sandía + Vainilla + Eucalipto',n:1},{i:5,j:5,s:'',n:2}],w:['Ana','Calle Real 5','12 de mayo']})}
+open(9,`assert.equal(basket.map(l=>l.n+' '+label(l)).join(),'2 Ámbar · Cabaña en el bosque');assert.equal(who.join('|'),'Ana|Calle Real 5|12 de mayo|');console.log('Wax melt scents, typing slips and saved baskets OK')`)
 local={}
-open(1,`$('#add').onclick();who=['Ana & Luis','Calle Real 5, 2.º A,\\n36201 Vigo',' '];save();restore();cart();$('#order').onclick()
+open(1,`$('#add').onclick();who=['Ana & Luis','Calle Real 5, 2.º A,\\n36201 Vigo',' ','ana@correo.es'];save();restore();cart();$('#order').onclick()
 const url=new URL($('#order').href);assert.equal(url.host+url.pathname,'wa.me/34614432264')
-const text=url.searchParams.get('text');for(const part of ['1 × Remolino de Seda','4,90','Nombre · Ana & Luis','Dirección · Calle Real 5, 2.º A, 36201 Vigo'])assert(text.includes(part),part)
+const text=url.searchParams.get('text');for(const part of ['1 × Remolino de Seda','4,90','Nombre · Ana & Luis','Dirección · Calle Real 5, 2.º A, 36201 Vigo','Email · ana@correo.es'])assert(text.includes(part),part)
 assert(!text.includes('Envío gratis'));assert(!text.includes('Regalo'));assert(!text.includes('Fecha'));basket[0]={i:0,j:0,s:'',n:4};cart();$('#order').onclick();assert(new URL($('#order').href).searchParams.get('text').includes('Envío gratis'));console.log('WhatsApp order OK')`)
 local={}
 open(7,`for(let k=0;k<12;k++)$('#more').onclick();$('#add').onclick();assert.equal(basket[0].n,10);assert(panel.innerHTML.includes(full))

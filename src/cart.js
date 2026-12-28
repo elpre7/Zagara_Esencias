@@ -13,7 +13,7 @@ function adjust(k,n){
  added&&='changed'
  line.n+=Math.min(n,room(basket,line.i,line.n))
  if(line.n<1)basket.splice(k,1)
- if(!basket.length){who=['','',''];filled=0}
+ if(!basket.length){who=who.map(()=>'');filled=0}
  save();cart();panel.scrollTop=y
  if(line.n>0)$(`[data-step="${k}${n>0?'+':'-'}"]`).focus({preventScroll:true})
 }
@@ -45,12 +45,13 @@ function cart(){
  if(!total){show('<h2>Tu cesta</h2><p>Tu cesta está vacía.</p><button class="cta" onclick="dialog.close();location.href=\'/#velas\'">Ver la colección</button>','short');return}
  show(`<h2>Tu cesta</h2>${progress(total)}${rows}${discount?`<p class="saving">${discount}</p>`:''}<a href="${url}">${hintText}</a>
 <div class="asks"><label>Tu nombre<input id="who0" maxlength="60" autocomplete="name"></label>
+<label>Tu email<input id="who3" type="email" maxlength="160" autocomplete="email"></label>
 <label>Dirección de entrega (con código postal y localidad)<textarea id="who1" rows="2" maxlength="160" autocomplete="street-address"></textarea></label>
 <label>¿Para cuándo lo necesitas? (opcional)<input id="who2" maxlength="60"></label></div>
 ${total>FREE?'':'<p>Envío según destino dentro de la península. Gratis en pedidos de más de 50 € tras descuentos.</p>'}<p class="hint">Sin pago en la web. Confirmamos tu pedido por WhatsApp.</p><p class="hint">Zagara usa tus datos solo para tu pedido. Puedes pedir verlos, corregirlos o borrarlos. <a href="/ayuda/#datos">Datos personales</a></p><button class="link" id="copy">Copiar resumen</button><div role="status" id="status"></div>
 <div class="pay"><p>Subtotal sin envío <b>${money(total)}</b></p><a class="cta" id="order" target="_blank" rel="noopener">Pedir por WhatsApp</a></div>`)
  who.forEach((v,k)=>{$('#who'+k).value=v;$('#who'+k).oninput=e=>{who[k]=e.target.value;save()}})
- const summary=()=>['Hola, me gustaría hacer este pedido:',...basket.map(l=>l.n+' × '+label(l)+' · '+money(l.n*price(l))),discount,'Subtotal sin envío · '+money(total),total>FREE&&'Envío gratis',...['Nombre','Dirección','Fecha'].map((q,k)=>who[k].trim()&&q+' · '+who[k].trim().replace(/[\s,]*\n\s*/g,', '))].filter(Boolean).join('\n')
+ const summary=()=>['Hola, me gustaría hacer este pedido:',...basket.map(l=>l.n+' × '+label(l)+' · '+money(l.n*price(l))),discount,'Subtotal sin envío · '+money(total),total>FREE&&'Envío gratis',...['Nombre','Dirección','Fecha','Email'].map((q,k)=>who[k].trim()&&q+' · '+who[k].trim().replace(/[\s,]*\n\s*/g,', '))].filter(Boolean).join('\n')
  $('#order').onclick=()=>{$('#order').href='https://wa.me/34614432264?text='+encodeURIComponent(summary())}
  $('#order').href='https://wa.me/34614432264'
  $('#copy').onclick=async()=>{const s=summary()

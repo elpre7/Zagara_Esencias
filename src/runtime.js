@@ -7,7 +7,8 @@ const MAX=10,full='Máximo 10 de cada vela'
 const units=(lines,i)=>lines.reduce((sum,l)=>sum+(l.i===i?l.n:0),0)
 const room=(lines,i,n)=>Math.min((products[i].stock??99)-n,i<9?MAX-units(lines,i):99)
 // Basket line: i product, j option, s wax melt scents, n units.
-let basket=[],who=['','',''],added=null
+// The email goes last in who, so the baskets already saved keep each answer in its place.
+let basket=[],who=['','','',''],added=null
 const price=l=>products[l.i].prices[l.j]??products[l.i].price
 const label=l=>[products[l.i].name,products[l.i].opts[l.j],l.s].filter(Boolean).join(' · ')
 const scentCount=i=>i===9?4:0
