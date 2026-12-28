@@ -20,7 +20,7 @@ def check(u):
  assert size(D/t.xpath('//meta[@property="og:image"]/@content')[0].removeprefix(root+'/'))==(1200,630),u
  assert 'noindex' in t.xpath('//meta[@name="robots"]/@content')[0]
  titles.add(title);metas.add(meta)
- assert t.xpath('//script[@src="https://cloud.umami.is/script.js"][@defer][@data-website-id][@data-exclude-hash="true"]/@data-domains')==['zagara.es'],u
+ assert t.xpath('//script[@src="https://cloud.umami.is/script.js"][@defer][@data-website-id][@data-exclude-hash="true"][@data-salt-rotation="daily"]/@data-domains')==['zagara.es'],u
  assert t.xpath('//link[@rel="canonical"]/@href|//meta[@property="og:url"]/@content')==[root+u]*2
  for obj in json.loads(t.xpath('//script[@type="application/ld+json"]/text()')[0])['@graph']:
   types[obj['@type']]=types.get(obj['@type'],0)+1

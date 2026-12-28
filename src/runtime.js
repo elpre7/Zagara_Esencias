@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s),dialog=$('dialog'),panel=$('#panel')
 const money=n=>(n/100).toLocaleString('es-ES',{style:'currency',currency:'EUR'})
 const FREE=5000
-// Umami counts visits and orders. Never send it a name, an email, an address, a date or an order number.
+// Umami counts visits and orders. Never send it a name, an email, an address, a date, an order number or what the order costs.
 // When it fails or is blocked, the shop goes on.
 function track(name,data){try{window.umami?.track(name,data)?.catch?.(()=>{})}catch{}}
 // Products 0 to 8 are candles: up to 10 of each one, adding up its colours and scents.

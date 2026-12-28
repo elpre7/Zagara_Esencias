@@ -2,7 +2,7 @@ const products=[{"name": "Rosa de Azahar", "url": "/velas/vela-rosas-artesanal/"
 const $=s=>document.querySelector(s),dialog=$('dialog'),panel=$('#panel')
 const money=n=>(n/100).toLocaleString('es-ES',{style:'currency',currency:'EUR'})
 const FREE=5000
-// Umami counts visits and orders. Never send it a name, an email, an address, a date or an order number.
+// Umami counts visits and orders. Never send it a name, an email, an address, a date, an order number or what the order costs.
 // When it fails or is blocked, the shop goes on.
 function track(name,data){try{window.umami?.track(name,data)?.catch?.(()=>{})}catch{}}
 // Products 0 to 8 are candles: up to 10 of each one, adding up its colours and scents.
@@ -306,8 +306,7 @@ window.addEventListener('pageshow',event=>{
 
 function amberCount(){return units(basket,5)}
 function savings(n){return Math.floor(n/3)*310}
-const subtotal=()=>basket.reduce((s,l)=>s+l.n*price(l),0)-savings(amberCount())
-const summed=()=>({unidades:basket.reduce((s,l)=>s+l.n,0),importe:subtotal()/100})
+const summed=()=>({unidades:basket.reduce((s,l)=>s+l.n,0)})
 function openCart(){track('abrir_cesta',summed());cart()}
 function addPack(form){
  const next=basket.map(l=>({...l}))
@@ -346,7 +345,9 @@ function progress(total){
  return `<div class="line free${now<100?'':before<100?' full lit':' full'}" style="--now:${now};--before:${before}"><div><svg viewBox="0 0 84 84" aria-hidden="true"><linearGradient id="gold" x1="1" x2="0" y2="1"><stop stop-color="#efcf83"/><stop offset="1" stop-color="#d29a35"/></linearGradient><circle cx="42" cy="42" r="37.5"/><circle cx="42" cy="42" r="37.5" pathLength="100" stroke="url(#gold)"/></svg><i></i></div><p>${now<100?'Te faltan <b>'+money(FREE+1-total)+'</b> para el envío gratis':'<b>Envío gratis</b> en este pedido'}</p></div>`
 }
 function cart(){
- const total=subtotal(),count=amberCount(),off=savings(count),missing=3-count%3
+ let total=basket.reduce((s,l)=>s+l.n*price(l),0)
+ const count=amberCount(),off=savings(count),missing=3-count%3
+ total-=off
  const discount=off?'Tre Essenze · −15 % en '+Math.floor(count/3)*3+' ámbar · −'+money(off):''
  const [hintText,url]=count%3&&count+missing<=MAX?['Te falta'+(missing===1?' una ámbar':'n dos ámbar')+' para el 15 % en el trío',products[5].url]:suggestion()
  const rows=basket.map((l,k)=>{
