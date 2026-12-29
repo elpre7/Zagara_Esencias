@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('nod
 let local={},sent=[]
 const storage=a=>({setItem:(k,v)=>a[k]=v,getItem:k=>a[k]})
 function open(id,code,search=''){
- const els={},sel=s=>els[s]??={children:[],dataset:{id:String(id)},value:'0',src:'',srcset:'',elements:{v:{value:'0'}},showModal(){this.open=true},focus(){},addEventListener(){},setAttribute(){},removeAttribute(){},querySelectorAll:()=>[],style:{setProperty(){}},getBoundingClientRect:()=>({left:0})}
+ const els={},sel=s=>els[s]??={children:[],dataset:{id:String(id)},value:'0',src:'',srcset:'',elements:{v:{value:'0'}},showModal(){this.open=true},focus(){},addEventListener(){},setAttribute(){},removeAttribute(){},setCustomValidity(v){this.wrong=v},querySelectorAll:()=>[],style:{setProperty(){}},getBoundingClientRect:()=>({left:0})}
  sel('.thumbs').children=sel('.view').children=[0,1,2].map(()=>({setAttribute(){},getBoundingClientRect:()=>({left:0})}))
  sel('#panel').textContent='';let querySelector=s=>['.hero','.strip','.asks :invalid'].includes(s)?null:sel(s)
  const picks=['Lavanda','Sandía','Vainilla','Eucalipto'].map(value=>({value,parentNode:{}})),querySelectorAll=s=>id===9&&s==='.waxpick'?picks:[]
@@ -83,6 +83,20 @@ for(const cp of ['07001','35001','38001','51001','52001'])assert(away(cp),cp)
 for(const cp of ['28013','08001','36201','50001','07',''])assert(!away(cp),cp)
 const write=v=>{$('#who4').value=v;$('#who4').oninput();return $('#far').textContent}
 assert.equal(write('28013'),'');assert(write('07001').includes('península'));assert.equal(write('28013'),'');restore();assert.equal(who[4],'28013');console.log('Postcode OK')`)
+// Each field takes only what it is for, with an example in grey
+local={}
+open(1,`$('#add').onclick();const tag=k=>new RegExp('<(?:input|textarea) id="who'+k+'"[^>]*>').exec(panel.innerHTML)[0],fits=k=>{const r=new RegExp('^(?:'+/pattern="([^"]+)"/.exec(tag(k))[1]+')$','v');return v=>r.test(v)}
+for(const k of [0,1,3,4])assert(/ placeholder="[^"]+"/.test(tag(k)),String(k))
+for(const ok of ['Inés Alcázar Vega','Ana & Luis','Mª José Ruiz '])assert(fits(0)(ok),ok);for(const no of ['Pedo',' Ana ','   '])assert(!fits(0)(no),no)
+for(const ok of ['ana@correo.es','a.b+c@mail.correo.com'])assert(fits(3)(ok),ok);for(const no of ['ana','ana@','ana@correo','@correo.es','ana@correo.','ana@correo.e'])assert(!fits(3)(no),no)
+const type=(k,v)=>{const f=$('#who'+k);f.value=v;f.oninput();return f}
+for(const ok of ['Calle Real 5, Vigo','Cortijo El Olivar s/n, Carmona','C/ Sol, S/N, Lugo'])assert.equal(type(1,ok).wrong,'',ok);for(const no of ['','caca','caca 5','Calle Real, Vigo'])assert(type(1,no).wrong,no)
+assert.equal(type(4,'28 7a94').value,'28794');assert.equal(type(4,'287941').value,'28794');assert.equal(who[4],'28794')
+assert(tag(2).includes('type="date" min="'+today()+'"'));assert(/^20\\d\\d-\\d\\d-\\d\\d$/.test(today()))
+const text=()=>{$('#order').onclick();return new URL($('#order').href).searchParams.get('text')}
+type(2,'2099-05-12');assert(text().includes('Fecha · martes, 12 de mayo de 2099'),text());type(2,'');assert(!text().includes('Fecha'))
+for(const [old,kept] of [['12 de mayo',''],['el sábado',''],['2020-05-12',''],[today(),today()],['2099-05-12','2099-05-12']]){who[2]=old;cart();assert.equal(who[2],kept,old)}
+console.log('Fields OK')`)
 // Without the data the order neither opens nor is copied
 open(1,`$('#add').onclick();const find=document.querySelector,done=[],chat=$('#order').href
 document.querySelector=s=>s==='.asks :invalid'?{focus(){done.push('focus')},parentNode:{scrollIntoView(){done.push('scroll')}}}:find(s)
@@ -113,7 +127,7 @@ open(12,`products.forEach((p,i)=>{
 // Umami hears what is added, from where and after how long on screen, and what is ordered. Never who orders nor the order number
 local={};sent.length=0
 open(1,`let t=0;performance.now=()=>t
-const last=()=>JSON.stringify(sent.at(-1)),who1=['Ana Ruiz','Calle Real 5','12 de mayo','ana@correo.es','36201']
+const last=()=>JSON.stringify(sent.at(-1)),who1=['Ana Ruiz','Calle Real 5','2099-05-12','ana@correo.es','36201']
 t=9000;document.hidden=true;document.visibilitychange();t=60000;document.hidden=false;document.visibilitychange();t=63400
 $('#more').onclick();$('#add').onclick();assert.equal(last(),'["anadir_cesta",{"producto":"Remolino de Seda","unidades":2,"origen":"ficha","segundos":12}]')
 t=90000;window.pageshow({persisted:true});t=95000;$('#add').onclick();assert(last().includes('"segundos":5}'),last())

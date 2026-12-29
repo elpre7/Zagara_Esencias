@@ -213,7 +213,7 @@ if($('.hero')){
   notes.forEach((b,k)=>b.setAttribute('aria-pressed',k===j));pick(text.children,j);pick(aromas.querySelectorAll('.scent'),j)
  }
  notes.forEach((b,j)=>b.onclick=()=>smell(j,true))
- const pieces=ring($('.lineup'),{back:2.5,near:one,size:()=>$('.slide').offsetWidth*getComputedStyle(hero).getPropertyValue('--g'),turn(j,hand){hero.classList.toggle('hand',hand);pick($('.deals').children,j)}})
+ const pieces=ring($('.lineup'),{back:$('.lineup').children.length/2,near:one,size:()=>$('.slide').offsetWidth*getComputedStyle(hero).getPropertyValue('--g'),turn(j,hand){hero.classList.toggle('hand',hand);pick($('.deals').children,j)}})
  const burners=ring(strip,{back:4,size:()=>strip.children[0].offsetWidth+parseFloat(getComputedStyle(strip).columnGap),turn(j,hand){shelf.classList.toggle('hand',hand);pick(strip.children,j)}})
  pick(strip.children,0)
  // Pieces, scents and burners pass by themselves: the stylesheet keeps the time of each one and here comes the next.
@@ -337,6 +337,11 @@ function suggestion(){
 }
 // Balearic and Canary Islands, Ceuta and Melilla: a whole postcode from there is right, but orders stay within the peninsula.
 const away=code=>/^(07|35|38|51|52)\d{3}$/.test(code)
+// An address a parcel can reach: a number, or s/n where there is none, and more than a couple of words around it.
+const reachable=a=>/\d|\bs\/?n\b/i.test(a)&&a.trim().split(/\s+/).length>2
+// The date is kept as the calendar gives it, 2027-05-12, and told in words.
+const today=()=>new Date().toLocaleDateString('sv')
+const spoken=d=>d&&new Date(d+'T12:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'})
 // Free shipping: a ring that closes as the basket grows, around a flame. It keeps a gap until the order gets there.
 let filled=0
 function progress(total){
@@ -355,18 +360,30 @@ function cart(){
   return `<div class="line${added===[l.i,l.j,l.s].join()?' new':''}">${thumb(l.i,l.j)}<div><b>${p.name}</b><span>${plant(l.i,l.j)}${p.opts[l.j]||l.s}</span>${p.note}<div class="qty"><button aria-label="Restar unidad" data-step="${k}-" onclick="adjust(${k},-1)">−</button><span>${l.n}</span><button aria-label="Sumar unidad" aria-disabled="${top}" data-step="${k}+" onclick="adjust(${k},1)">+</button></div>${top&&l.i<9?'<p class="hint">'+full+'</p>':''}</div><div><strong>${money(price(l)*l.n)}</strong><button class="remove" onclick="adjust(${k},-99)">Quitar</button></div></div>`
  }).join('')
  if(!total){show('<h2>Tu cesta</h2><p>Tu cesta está vacía.</p><button class="cta" onclick="dialog.close();location.href=\'/#velas\'">Ver la colección</button>','short');return}
+ // Baskets from before the calendar kept the date in free words. Those, and a day gone by, start over.
+ if(!/^\d{4}-\d\d-\d\d$/.test(who[2])||who[2]<today())who[2]=''
  show(`<h2>Tu cesta</h2>${progress(total)}${rows}${discount?`<p class="saving">${discount}</p>`:''}<a href="${url}">${hintText}</a>
-<div class="asks"><label>Tu nombre<input id="who0" required maxlength="60" autocomplete="name"><small>Escribe tu nombre</small></label>
-<label>Tu email<input id="who3" type="email" required pattern=".+@.+[.].+" maxlength="160" autocomplete="email"><small>Escribe un email válido</small></label>
-<label>Dirección de entrega (calle, número y localidad)<textarea id="who1" rows="2" required maxlength="160" autocomplete="street-address"></textarea><small>Escribe tu dirección</small></label>
-<div><label>Código postal<input id="who4" required inputmode="numeric" pattern="(0[1-9]|[1-4][0-9]|5[0-2])[0-9]{3}" maxlength="5" autocomplete="postal-code"><small>Escribe un código postal de 5 cifras</small></label><p id="far" role="status"></p></div>
-<label>¿Para cuándo lo necesitas? (opcional)<input id="who2" maxlength="60"></label></div>
+<div class="asks"><label>Tu nombre y apellidos<input id="who0" required pattern=".*\\S\\s+\\S.*" maxlength="80" autocomplete="name" placeholder="Inés Alcázar Vega"><small>Escribe tu nombre y apellidos</small></label>
+<label>Tu email<input id="who3" type="email" required pattern=".+@.+[.][^.]{2,}" maxlength="160" autocomplete="email" placeholder="ines@ejemplo.es"><small>Escribe un email como ines@ejemplo.es</small></label>
+<label>Dirección de entrega (calle, número y localidad)<textarea id="who1" rows="2" required maxlength="160" autocomplete="street-address" placeholder="Calle del Azahar 12, 2.º B, Sevilla"></textarea><small>Escribe calle, número (o s/n) y localidad</small></label>
+<div><label>Código postal<input id="who4" required inputmode="numeric" pattern="(0[1-9]|[1-4][0-9]|5[0-2])[0-9]{3}" autocomplete="postal-code" placeholder="41003"><small>Escribe un código postal de 5 cifras</small></label><p id="far" role="status"></p></div>
+<label>¿Para cuándo lo necesitas? (opcional)<input id="who2" type="date" min="${today()}"><small>Elige una fecha a partir de hoy</small></label></div>
 ${total>FREE?'':'<p>Envío según destino dentro de la península. Gratis en pedidos de más de 50 € tras descuentos.</p>'}<p class="hint">Sin pago en la web. Confirmamos tu pedido por WhatsApp.</p><p class="hint">Zagara usa tus datos solo para tu pedido. Puedes pedir verlos, corregirlos o borrarlos. <a href="/privacidad/">Privacidad</a> · <a href="/terminos/">Términos y condiciones</a></p><button class="link" id="copy">Copiar resumen</button><div role="status" id="status"></div>
 <div class="pay"><p>Subtotal sin envío <b>${money(total)}</b></p><a class="cta" id="order" target="_blank" rel="noopener">Pedir por WhatsApp</a></div>`)
- const far=()=>$('#far').textContent=away(who[4].trim())?'Solo enviamos dentro de la península. No llegamos a Baleares, Canarias, Ceuta ni Melilla.':''
- far()
- who.forEach((v,k)=>{const field=$('#who'+k);field.value=v.trim();field.oninput=()=>{who[k]=field.value;save();far()};field.onchange=()=>field.value=field.value.trim()})
- const summary=()=>['Hola, me gustaría hacer este pedido:','Pedido · '+orderNumber(),...basket.map(l=>l.n+' × '+label(l)+' · '+money(l.n*price(l))),discount,'Subtotal sin envío · '+money(total),total>FREE&&'Envío gratis',...[['Nombre',0],['Dirección',1],['Código postal',4],['Fecha',2],['Email',3]].map(([q,k])=>who[k].trim()&&q+' · '+who[k].trim().replace(/[\s,]*\n\s*/g,', '))].filter(Boolean).join('\n')
+ const check=()=>{
+  $('#far').textContent=away(who[4].trim())?'Solo enviamos dentro de la península. No llegamos a Baleares, Canarias, Ceuta ni Melilla.':''
+  $('#who1').setCustomValidity(reachable(who[1])?'':'?')
+  $('#who2').className=who[2]?'':'blank'
+ }
+ // Writing a value back moves the cursor and empties a half-written date, so only when it changes.
+ who.forEach((v,k)=>{
+  const field=$('#who'+k),write=v=>{if(field.value!==v)field.value=v}
+  field.value=v.trim()
+  field.oninput=()=>{if(k===4)write(field.value.replace(/\D/g,'').slice(0,5));who[k]=field.value;save();check()}
+  field.onchange=()=>write(field.value.trim())
+ })
+ check()
+ const summary=()=>['Hola, me gustaría hacer este pedido:','Pedido · '+orderNumber(),...basket.map(l=>l.n+' × '+label(l)+' · '+money(l.n*price(l))),discount,'Subtotal sin envío · '+money(total),total>FREE&&'Envío gratis',...[['Nombre',who[0]],['Dirección',who[1]],['Código postal',who[4]],['Fecha',spoken(who[2])],['Email',who[3]]].map(([q,v])=>v.trim()&&q+' · '+v.trim().replace(/[\s,]*\n\s*/g,', '))].filter(Boolean).join('\n')
  // An order needs a name, an email, an address and its postcode. The first one missing gets the cursor, and each one says what it lacks.
  const ready=()=>{
   const missing=$('.asks :invalid')

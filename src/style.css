@@ -335,6 +335,10 @@ dialog.short{height:auto}
 .saving{font-weight:600}
 .asks{display:grid;gap:14px}
 .asks textarea{height:auto;line-height:1.35;resize:none}
+.asks ::placeholder,.asks .blank{color:#737c77;opacity:1}
+/* iPhones centre the date and let it grow past its column */
+.asks [type=date]{-webkit-appearance:none;appearance:none}
+.asks ::-webkit-date-and-time-value{text-align:left}
 #far{margin-top:8px;font-size:14px}
 #far:empty{margin:0}
 .asks label{scroll-margin-top:88px}
@@ -342,6 +346,9 @@ dialog.short{height:auto}
 .asks small::before{content:"!";width:16px;border-radius:99px;background:var(--ink);color:#fff;font-size:12px;font-weight:600;line-height:16px;text-align:center}
 .tried :invalid:not(:focus){border-color:var(--ink);box-shadow:0 0 0 1px}
 .tried :invalid+small{display:flex}
+/* What is written wrong says so on leaving the field. Apart from the rule above, for browsers without :user-invalid */
+.asks :user-invalid:not(:focus){border-color:var(--ink);box-shadow:0 0 0 1px}
+.asks :user-invalid+small{display:flex}
 .pay{position:sticky;bottom:0;margin-inline:-20px;padding:14px 20px calc(16px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--rule)}
 .pay p{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
 .pay b{font-size:24px;font-weight:600}

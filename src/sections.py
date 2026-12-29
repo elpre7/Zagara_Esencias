@@ -102,7 +102,7 @@ waxlist='<section class="shelf"><h2>Todas las fragancias. <span>Para tus wax mel
 helptext="""<article class="reading"><h1>Ayuda y contacto</h1>
 <p class="lead">Prepara tu cesta y envíanos el pedido por WhatsApp. En la web no se realizan cobros. Te confirmamos la disponibilidad, el envío y el importe final antes de preparar nada.</p>
 <a class="cta" href="https://wa.me/34614432264">Escribir por WhatsApp</a>
-<h2>¿Cómo hago un pedido?</h2><p>En la cesta, pulsa «Pedir por WhatsApp» y envía el mensaje que aparece escrito. Si prefieres Instagram, copia el resumen y pégalo en un mensaje a <a href="https://www.instagram.com/zagara_esencias/">@zagara_esencias</a>. Rellena tu nombre, tu email, la dirección con su código postal y para cuándo lo necesitas. No incluyas datos de pago.</p>
+<h2>¿Cómo hago un pedido?</h2><p>En la cesta, pulsa «Pedir por WhatsApp» y envía el mensaje que aparece escrito. Si prefieres Instagram, copia el resumen y pégalo en un mensaje a <a href="https://www.instagram.com/zagara_esencias/">@zagara_esencias</a>. Rellena tu nombre y apellidos, tu email, la dirección con su código postal y para cuándo lo necesitas. No incluyas datos de pago.</p>
 <h2>Materiales y cuidados</h2><p>Las velas en recipiente llevan cera blanca sin teñir. Consulta la composición y las instrucciones específicas de cada pieza. Coloca la vela sobre una base estable y resistente al calor, lejos de objetos inflamables, niños y animales. Nunca la dejes encendida sin vigilancia.</p>
 <div class="rows"><a href="/terminos/">Términos, envíos y devoluciones</a><a href="/privacidad/">Privacidad</a></div></article>"""
 
@@ -115,7 +115,7 @@ terms="""<article class="reading"><h1>Términos y condiciones</h1>
 <div class="rows"><a href="/privacidad/">Privacidad</a><a href="/ayuda/">Ayuda y contacto</a></div></article>"""
 privacy="""<article class="reading"><h1>Privacidad</h1>
 <p class="lead">Zagara usa tus datos solo para tu pedido. Puedes pedir verlos, corregirlos o borrarlos.</p>
-<h2>Qué datos usamos</h2><p>Zagara Esencias usa tu nombre, teléfono, email, dirección y la fecha que nos des solo para preparar, enviar y atender tu pedido. La base legal es el contrato de compra, y sin esos datos no podemos cumplirlo.</p>
+<h2>Qué datos usamos</h2><p>Zagara Esencias usa tu nombre y apellidos, teléfono, email, dirección y la fecha que nos des solo para preparar, enviar y atender tu pedido. La base legal es el contrato de compra, y sin esos datos no podemos cumplirlo.</p>
 <h2>Con quién los compartimos</h2><p>Solo los compartimos con la empresa de transporte, o si la ley nos obliga. Los guardamos mientras dure el pedido y el tiempo que exija la ley. El mensaje nos llega por WhatsApp o Instagram, que aplican sus propias condiciones.</p>
 <h2>Tus derechos</h2><p><a href="https://wa.me/34614432264">Escríbenos por WhatsApp</a> para ver, corregir, borrar o llevarte tus datos, o para limitar su uso u oponerte. También puedes reclamar ante la <a href="https://www.aepd.es/">Agencia Española de Protección de Datos</a>.</p>
 <h2>Visitas</h2><p>Contamos las visitas con Umami, sin cookies. Vemos qué páginas se abren, desde qué país y tipo de dispositivo, y cuántas piezas se añaden a la cesta o se piden. Umami usa tu dirección IP y los datos de tu navegador para distinguir unas visitas de otras, con un código que cambia cada día, y para calcular el lugar aproximado. No guarda la IP en esas estadísticas. No le enviamos tu nombre, teléfono, email, dirección, fecha, número de pedido ni importe.</p>

@@ -44,12 +44,12 @@ def stories(indices,size=(74,29)):
  return '<div class="stories">'+''.join(f'<a href="/diario/{posts[j][1]}/">{photo(posts[j][2],size)}<h3>{posts[j][0]}</h3></a>' for j in indices)+'</div>'
 
 # Home. The pieces of the opening stand in a row on the same table: --d is how far each one is from the middle and --a that distance without its sign.
-stars=[(0,1),(5,.97),(7,.98),(1,.97),(2,1)] # product and height
+stars=[(0,1),(5,.97),(7,.98),(3,.92),(1,.97),(2,1)] # product and height
 def slide(n,i,k):
- d=n if n<3 else n-5;cut='recorte-'+looks[i][0];wide=k*images[cut][2]/images[cut][3]
+ d=n if n<len(stars)/2 else n-len(stars);cut='recorte-'+looks[i][0];wide=k*images[cut][2]/images[cut][3]
  return f'<a class="slide" href="{path(i)}" draggable="false" style="--d:{d};--k:{k}">{img(cut,(76*wide,29*wide),'' if n else first)}</a>'
 def deal(n,i):
- verb={5:'Elegir aroma',2:'Elegir color'}.get(i,'Añadir a la cesta')
+ verb={3:'Elegir aroma',5:'Elegir aroma',2:'Elegir color'}.get(i,'Añadir a la cesta')
  return f'<div{"" if n else " class=on"}><p><b>{items[i][0]}</b> {cost(i)}</p><button class="cta" onclick="quick({i})">{verb}</button>{a(path(i),"Ver la vela","more")}</div>'
 hero=f'''<section class="hero"><h1>Velas hechas a&nbsp;mano</h1><p>Inspiradas en el Mediterráneo</p><div class="lineup">{''.join(slide(n,*s) for n,s in enumerate(stars))}</div><div class="deals stack">{''.join(deal(n,s[0]) for n,s in enumerate(stars))}</div></section>'''
 ribbon=f'<aside class="ribbon" aria-label="Promociones"><p>{a("/tre-essenze/","Tre Essenze: tres velas ámbar por 17,60 €","more")}</p><p>Envío gratis en pedidos de más de 50 €</p></aside>'

@@ -212,7 +212,7 @@ if($('.hero')){
   notes.forEach((b,k)=>b.setAttribute('aria-pressed',k===j));pick(text.children,j);pick(aromas.querySelectorAll('.scent'),j)
  }
  notes.forEach((b,j)=>b.onclick=()=>smell(j,true))
- const pieces=ring($('.lineup'),{back:2.5,near:one,size:()=>$('.slide').offsetWidth*getComputedStyle(hero).getPropertyValue('--g'),turn(j,hand){hero.classList.toggle('hand',hand);pick($('.deals').children,j)}})
+ const pieces=ring($('.lineup'),{back:$('.lineup').children.length/2,near:one,size:()=>$('.slide').offsetWidth*getComputedStyle(hero).getPropertyValue('--g'),turn(j,hand){hero.classList.toggle('hand',hand);pick($('.deals').children,j)}})
  const burners=ring(strip,{back:4,size:()=>strip.children[0].offsetWidth+parseFloat(getComputedStyle(strip).columnGap),turn(j,hand){shelf.classList.toggle('hand',hand);pick(strip.children,j)}})
  pick(strip.children,0)
  // Pieces, scents and burners pass by themselves: the stylesheet keeps the time of each one and here comes the next.
