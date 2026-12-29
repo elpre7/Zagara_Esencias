@@ -88,7 +88,10 @@ for(const no of ['','2801','280130','00100','53000','99999','2801A','28 01'])ass
 for(const cp of ['07001','35001','38001','51001','52001'])assert(away(cp),cp)
 for(const cp of ['28013','08001','36201','50001','07',''])assert(!away(cp),cp)
 const write=v=>{$('#who4').value=v;$('#who4').oninput();return $('#far').textContent}
-assert.equal(write('28013'),'Madrid');assert(write('07001').includes('península'));assert.equal(write('24004'),'León');assert.equal(write('2400'),'')
+assert.equal(write('28013'),'Madrid');const said=write('07001');assert(said.startsWith('No enviamos a Baleares'));assert.equal($('#lack').textContent,'Solo enviamos dentro de la península')
+for(const cp of ['35001','38001','51001','52001']){write(cp);assert($('#who4').wrong,cp);assert.equal($('#who4+small').textContent,'');assert.equal($('#far').className,'no')}
+write('41003');assert.equal($('#who4').wrong,'');assert.equal($('#lack').textContent,'')
+assert.equal(write('24004'),'León');assert.equal(write('2400'),'')
 assert.equal(provinces.length,52);for(const [cp,name] of [['01001','Álava'],['15001','A Coruña'],['26001','La Rioja'],['35001','Las Palmas'],['41003','Sevilla'],['48001','Bizkaia'],['50001','Zaragoza'],['52006','Melilla'],['00245',''],['53000',''],['2801','']])assert.equal(province(cp),name,cp)
 for(const [cp,says,kind] of [['00245','no existe','wrong'],['99999','no existe','wrong'],['245','5 cifras',''],['28013','','']]){write(cp);assert($('#who4+small').textContent.includes(says),cp);assert.equal($('#who4').className,kind,cp)}
 restore();assert.equal(who[4],'28013');console.log('Postcode OK')`)

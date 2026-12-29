@@ -359,7 +359,9 @@ dialog.short{height:auto}
 #far.ok::before{content:"✓ ";font-weight:600}
 #far:empty{margin:0}
 .asks small{display:none;align-items:center;gap:6px;margin-top:8px;font-size:14px}
-.asks small::before{content:"!";width:16px;border-radius:99px;background:var(--ink);color:#fff;font-size:12px;font-weight:600;line-height:16px;text-align:center}
+.asks small:empty{display:none!important}
+#far.no{display:flex;gap:6px;font-weight:500;line-height:1.3}
+.asks small::before,#far.no::before{flex:none;height:16px;content:"!";width:16px;border-radius:99px;background:var(--ink);color:#fff;font-size:12px;font-weight:600;line-height:16px;text-align:center}
 .tried :invalid:not(:focus){border-color:var(--ink);box-shadow:0 0 0 1px}
 .tried :invalid+small{display:flex}
 /* What is written wrong says so on leaving the field. Apart from the rule above, for browsers without :user-invalid */

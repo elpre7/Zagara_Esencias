@@ -32,7 +32,7 @@ function suggestion(){
 // The first two digits of a postcode are its province, from 01 to 52. Its name beside the code shows a slip at once.
 const provinces='Álava,Albacete,Alicante,Almería,Ávila,Badajoz,Baleares,Barcelona,Burgos,Cáceres,Cádiz,Castellón,Ciudad Real,Córdoba,A Coruña,Cuenca,Girona,Granada,Guadalajara,Gipuzkoa,Huelva,Huesca,Jaén,León,Lleida,La Rioja,Lugo,Madrid,Málaga,Murcia,Navarra,Ourense,Asturias,Palencia,Las Palmas,Pontevedra,Salamanca,Santa Cruz de Tenerife,Cantabria,Segovia,Sevilla,Soria,Tarragona,Teruel,Toledo,Valencia,Valladolid,Bizkaia,Zamora,Zaragoza,Ceuta,Melilla'.split(',')
 const province=code=>/^\d{5}$/.test(code)&&provinces[code.slice(0,2)-1]||''
-// Balearic and Canary Islands, Ceuta and Melilla: a whole postcode from there is right, but orders stay within the peninsula.
+// Balearic and Canary Islands, Ceuta and Melilla: orders stay within the peninsula, so a postcode from there stops them.
 const away=code=>/^(07|35|38|51|52)\d{3}$/.test(code)
 // An address a parcel can reach: a number, or s/n where there is none, and more than a couple of words around it.
 const reachable=a=>/\d|\bs\/?n\b/i.test(a)&&a.trim().split(/\s+/).length>2
@@ -100,15 +100,16 @@ ${total>FREE?'':'<p>Envío según destino dentro de la península. Gratis en ped
  const names=['nombre','dirección','','email','código postal']
  const check=()=>{
   const code=who[4].trim(),place=province(code),far=away(code),whole=code.length===5
-  $('#far').textContent=far?'Solo enviamos dentro de la península. No llegamos a Baleares, Canarias, Ceuta ni Melilla.':place
-  $('#far').className=place&&!far?'ok':''
-  $('#who4+small').textContent=whole?'Ese código postal no existe':'Escribe las 5 cifras del código postal'
+  $('#far').textContent=far?'No enviamos a '+place:place
+  $('#far').className=far?'no':place&&'ok'
+  $('#who4').setCustomValidity(far?'?':'')
+  $('#who4+small').textContent=far?'':whole?'Ese código postal no existe':'Escribe las 5 cifras del código postal'
   $('#who4').className=whole&&!place?'wrong':''
   $('#who1').setCustomValidity(reachable(who[1])?'':'?')
   $('#who2').textContent=spoken(who[2],'short')||'Elige un día';$('#who2').className=who[2]?'':'blank'
   const lack=[...document.querySelectorAll('.asks :invalid')].map(f=>names[f.id.at(-1)])
   $('#order').setAttribute('aria-disabled',lack.length>0)
-  $('#lack').textContent=lack.length>3?'Completa tus datos para pedir':lack.length?'Completa tu '+new Intl.ListFormat('es').format(lack):''
+  $('#lack').textContent=far?'Solo enviamos dentro de la península':lack.length>3?'Completa tus datos para pedir':lack.length?'Completa tu '+new Intl.ListFormat('es').format(lack):''
  }
  // Writing a value back moves the cursor, so only when it changes.
  who.forEach((v,k)=>{
