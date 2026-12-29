@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('nod
 let local={},sent=[]
 const storage=a=>({setItem:(k,v)=>a[k]=v,getItem:k=>a[k]})
 function open(id,code,search=''){
- const els={},sel=s=>els[s]??={children:[],dataset:{id:String(id)},value:'0',src:'',srcset:'',elements:{v:{value:'0'}},showModal(){this.open=true},focus(){},addEventListener(){},setAttribute(){},removeAttribute(){},setCustomValidity(v){this.wrong=v},querySelectorAll:()=>[],style:{setProperty(){}},getBoundingClientRect:()=>({left:0})}
+ const els={},sel=s=>els[s]??={children:[],dataset:{id:String(id)},value:'0',src:'',srcset:'',elements:{v:{value:'0'}},showModal(){this.open=true},focus(){},addEventListener(){},setAttribute(){},removeAttribute(){},scrollIntoView(){},setCustomValidity(v){this.wrong=v},querySelectorAll:()=>[],style:{setProperty(){}},getBoundingClientRect:()=>({left:0})}
  sel('.thumbs').children=sel('.view').children=[0,1,2].map(()=>({setAttribute(){},getBoundingClientRect:()=>({left:0})}))
  sel('#panel').textContent='';let querySelector=s=>['.hero','.strip','.asks :invalid'].includes(s)?null:sel(s)
  const picks=['Lavanda','Sandía','Vainilla','Eucalipto'].map(value=>({value,parentNode:{}})),querySelectorAll=s=>id===9&&s==='.waxpick'?picks:[]
@@ -29,6 +29,12 @@ send('down',500);for(let x=490;x>=370;x-=10)send('move',x);assert.equal(spot.toF
 send('down',500);for(let x=480;x>=400;x-=20)send('move',x);send('up',400);assert.equal(settle(),6)
 send('down',500);send('move',480);send('move',420);box.onpointermove({type:'pointermove',buttons:0,timeStamp:t+=200});assert.equal(settle(),7)
 console.log('Rows moved by hand OK')`)
+// What a row measures in the stylesheet has to be there: without it every piece lands on the same spot
+{const css=fs.readFileSync('dist/style.css','utf8'),js=fs.readFileSync('dist/shop.js','utf8')
+for(const [row,rule] of [['ring(strip','.strip{'],["ring($('.lineup')",'.hero{']]){
+ const used=js.split(row)[1].split('turn(')[0].match(/getPropertyValue\('(--\w+)'\)/)
+ assert(used&&css.split('\n').some(l=>l.trim().startsWith(rule)&&l.includes(used[1]+':')),row)
+}}
 local={}
 open(5,`
 const fields=[0,1,2].map(value=>({dataset:{item:5},value}))
@@ -82,7 +88,10 @@ for(const no of ['','2801','280130','00100','53000','99999','2801A','28 01'])ass
 for(const cp of ['07001','35001','38001','51001','52001'])assert(away(cp),cp)
 for(const cp of ['28013','08001','36201','50001','07',''])assert(!away(cp),cp)
 const write=v=>{$('#who4').value=v;$('#who4').oninput();return $('#far').textContent}
-assert.equal(write('28013'),'');assert(write('07001').includes('península'));assert.equal(write('28013'),'');restore();assert.equal(who[4],'28013');console.log('Postcode OK')`)
+assert.equal(write('28013'),'Madrid');assert(write('07001').includes('península'));assert.equal(write('24004'),'León');assert.equal(write('2400'),'')
+assert.equal(provinces.length,52);for(const [cp,name] of [['01001','Álava'],['15001','A Coruña'],['26001','La Rioja'],['35001','Las Palmas'],['41003','Sevilla'],['48001','Bizkaia'],['50001','Zaragoza'],['52006','Melilla'],['00245',''],['53000',''],['2801','']])assert.equal(province(cp),name,cp)
+for(const [cp,says,kind] of [['00245','no existe','wrong'],['99999','no existe','wrong'],['245','5 cifras',''],['28013','','']]){write(cp);assert($('#who4+small').textContent.includes(says),cp);assert.equal($('#who4').className,kind,cp)}
+restore();assert.equal(who[4],'28013');console.log('Postcode OK')`)
 // Each field takes only what it is for, with an example in grey
 local={}
 open(1,`$('#add').onclick();const tag=k=>new RegExp('<(?:input|textarea) id="who'+k+'"[^>]*>').exec(panel.innerHTML)[0],fits=k=>{const r=new RegExp('^(?:'+/pattern="([^"]+)"/.exec(tag(k))[1]+')$','v');return v=>r.test(v)}
@@ -92,11 +101,28 @@ for(const ok of ['ana@correo.es','a.b+c@mail.correo.com'])assert(fits(3)(ok),ok)
 const type=(k,v)=>{const f=$('#who'+k);f.value=v;f.oninput();return f}
 for(const ok of ['Calle Real 5, Vigo','Cortijo El Olivar s/n, Carmona','C/ Sol, S/N, Lugo'])assert.equal(type(1,ok).wrong,'',ok);for(const no of ['','caca','caca 5','Calle Real, Vigo'])assert(type(1,no).wrong,no)
 assert.equal(type(4,'28 7a94').value,'28794');assert.equal(type(4,'287941').value,'28794');assert.equal(who[4],'28794')
-assert(tag(2).includes('type="date" min="'+today()+'"'));assert(/^20\\d\\d-\\d\\d-\\d\\d$/.test(today()))
+assert(/^20\\d\\d-\\d\\d-\\d\\d$/.test(today()))
+const day=value=>$('#grid').onclick({target:{closest:()=>({value})}})
 const text=()=>{$('#order').onclick();return new URL($('#order').href).searchParams.get('text')}
-type(2,'2099-05-12');assert(text().includes('Fecha · martes, 12 de mayo de 2099'),text());type(2,'');assert(!text().includes('Fecha'))
+day('2099-05-12');assert(text().includes('Fecha · martes, 12 de mayo de 2099'),text());assert.equal($('#who2').textContent,'mar, 12 de mayo de 2099');$('#none').onclick();assert(!text().includes('Fecha'));assert.equal($('#who2').textContent,'Elige un día')
 for(const [old,kept] of [['12 de mayo',''],['el sábado',''],['2020-05-12',''],[today(),today()],['2099-05-12','2099-05-12']]){who[2]=old;cart();assert.equal(who[2],kept,old)}
 console.log('Fields OK')`)
+// The calendar: whole months, no day gone by to pick and none of the months before
+local={}
+open(1,`$('#add').onclick();const RealDate=Date;Date=class extends RealDate{constructor(...a){a.length?super(...a):super(2026,11,29,23,30)}}
+const box=$('#days'),days=()=>[...$('#grid').innerHTML.matchAll(/value="([^"]+)"[^>]*?tabindex="(-?\\d)"([^>]*)>(\\d+)</g)].map(m=>({value:m[1],stop:m[2]==='0',off:m[3].includes('disabled'),now:m[3].includes('aria-current'),n:Number(m[4])}))
+box.hidden=true;$('#grid').style.setProperty=(k,v)=>box.first=v;const unfold=()=>{box.hidden=true;$('#who2').onclick()}
+unfold();assert.equal(box.hidden,false);assert.equal(days().length,31);assert.equal(days().filter(d=>!d.off).map(d=>d.n).join(),'29,30,31');assert.equal(days().find(d=>d.now).n,29);assert.equal(days().find(d=>d.stop).n,29);assert.equal(box.first,2);assert.equal($('#before').disabled,true);assert.equal($('#month').textContent,'diciembre de 2026')
+$('#after').onclick();assert.equal($('#month').textContent,'enero de 2027');assert.equal(days().length,31);assert(days().every(d=>!d.off));assert.equal(box.first,5);assert.equal($('#before').disabled,false)
+$('#after').onclick();assert.equal(days().length,28);assert.equal(box.first,1);$('#before').onclick();$('#before').onclick();assert.equal($('#before').disabled,true)
+const key=(value,key)=>$('#grid').onkeydown({key,target:{value},preventDefault(){}})
+key('2026-12-31','ArrowRight');assert.equal(days().find(d=>d.stop).value,'2027-01-01');key('2027-01-02','ArrowUp');assert.equal(days().find(d=>d.stop).value,'2027-01-01');key('2027-01-05','ArrowUp');assert.equal(days().find(d=>d.stop).value,'2026-12-29')
+$('#grid').onclick({target:{closest:()=>({value:'2027-01-14'})}});assert.equal(box.hidden,true);assert.equal(who[2],'2027-01-14');unfold();assert.equal($('#month').textContent,'enero de 2027');assert($('#grid').innerHTML.includes('aria-label="jueves, 14 de enero de 2027" aria-pressed="true"'))
+$('#who2').onclick();assert.equal(box.hidden,true);console.log('Calendar OK')`)
+// The button waits for the data and says which are missing
+local={}
+open(1,`const all=document.querySelectorAll,lack=ids=>{document.querySelectorAll=s=>s==='.asks :invalid'?ids.map(k=>({id:'who'+k})):all(s);let off;$('#order').setAttribute=(k,v)=>off=v;cart();return off+' '+$('#lack').textContent}
+$('#add').onclick();assert.equal(lack([0,3,1,4]),'true Completa tus datos para pedir');assert.equal(lack([3,1,4]),'true Completa tu email, dirección y código postal');assert.equal(lack([4]),'true Completa tu código postal');assert.equal(lack([]),'false ');console.log('Order button OK')`)
 // Without the data the order neither opens nor is copied
 open(1,`$('#add').onclick();const find=document.querySelector,done=[],chat=$('#order').href
 document.querySelector=s=>s==='.asks :invalid'?{focus(){done.push('focus')},parentNode:{scrollIntoView(){done.push('scroll')}}}:find(s)

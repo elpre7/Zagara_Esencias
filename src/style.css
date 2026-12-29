@@ -31,7 +31,7 @@ main{overflow-x:clip}
 /* Buttons */
 .cta{display:inline-block;min-height:48px;padding:12px 24px;border-radius:99px;background:var(--ink);color:#fff;font-weight:500;line-height:24px;text-align:center;text-decoration:none;transition:transform .12s ease-out,background-color .2s}
 .cta:active,.plus:active,.icon:active,.kinds a:active img,.chips label:active,.choices button:active{transform:scale(.97)}
-.cta:disabled{background:var(--rule);color:var(--soft);cursor:default}
+.cta:disabled,.cta[aria-disabled=true]{background:var(--rule);color:var(--soft);cursor:default}
 .more{display:inline-flex;align-items:center;gap:8px;min-height:44px;text-decoration:none}
 .more::after,.rows>a::after,summary::after{content:"";flex:none;width:8px;height:8px;border:solid;border-width:1.6px 1.6px 0 0;transform:rotate(45deg)}
 .icon{display:grid;place-items:center;position:relative;flex:none;width:44px;height:44px;border-radius:50%;transition:transform .12s ease-out,background-color .2s,opacity .2s}
@@ -183,9 +183,9 @@ h2+.kinds{justify-content:flex-start;margin-top:40px}
 .pack>div:not(.group){flex:1;display:grid;align-content:start;gap:12px;margin:18px 0 24px}
 .pack [role=status]:empty,.deal [role=status]:empty{display:none}
 [role=status]{margin-top:12px}
-label{display:block;font-size:14px;font-weight:500}
-select,input,.asks textarea{display:block;width:100%;min-height:52px;margin-top:6px;padding:12px 16px;border:1px solid #0c241740;border-radius:14px;background:#fff;font-size:17px;font-weight:400}
-select{appearance:none;-webkit-appearance:none;padding-right:38px;text-overflow:ellipsis;background:linear-gradient(45deg,#0000 47%,currentColor 47% 60%,#0000 60%) calc(100% - 22px) 50%/7px 7px no-repeat,linear-gradient(-45deg,#0000 47%,currentColor 47% 60%,#0000 60%) calc(100% - 17px) 50%/7px 7px no-repeat,#fff}
+label,#when{display:block;font-size:14px;font-weight:500}
+select,input,.asks textarea,#who2{display:block;width:100%;min-height:52px;margin-top:6px;padding:12px 16px;border:1px solid #0c241740;border-radius:14px;background:#fff;font-size:17px;font-weight:400}
+select,#who2{appearance:none;-webkit-appearance:none;padding-right:38px;text-overflow:ellipsis;background:linear-gradient(45deg,#0000 47%,currentColor 47% 60%,#0000 60%) calc(100% - 22px) 50%/7px 7px no-repeat,linear-gradient(-45deg,#0000 47%,currentColor 47% 60%,#0000 60%) calc(100% - 17px) 50%/7px 7px no-repeat,#fff}
 
 /* The emblem of the brand brought to life: a real candle between two branches of orange blossom. Its light reaches the story. */
 #origen{display:grid;gap:52px;margin-top:var(--gap);padding:var(--gap) var(--side);background:var(--ink);color:var(--light)}
@@ -309,7 +309,7 @@ dialog[open]::backdrop{opacity:1}
 @starting-style{dialog[open]{transform:translateY(100%)}dialog[open]::backdrop{opacity:0}}
 dialog.short{height:auto}
 .close{position:absolute;z-index:2;top:16px;right:16px;background:#edeae3}
-#panel{height:100%;max-height:94dvh;padding:0 20px;overflow-y:auto;overscroll-behavior:contain}
+#panel{height:100%;max-height:94dvh;padding:0 20px;overflow-y:auto;overscroll-behavior:contain;scroll-padding:88px 0 176px}
 #panel>h2{position:sticky;z-index:1;top:0;margin:0 -20px;padding:22px 76px 14px 20px;background:#fff;font-size:28px}
 #panel>*+*{margin-top:18px}
 #panel>h2+*{margin-top:6px}
@@ -336,23 +336,41 @@ dialog.short{height:auto}
 .asks{display:grid;gap:14px}
 .asks textarea{height:auto;line-height:1.35;resize:none}
 .asks ::placeholder,.asks .blank{color:#737c77;opacity:1}
-/* iPhones centre the date and let it grow past its column */
-.asks [type=date]{-webkit-appearance:none;appearance:none}
-.asks ::-webkit-date-and-time-value{text-align:left}
+#who2{line-height:1.3;text-align:left}
+/* The calendar unfolds under its question. On a short screen it takes the room of the button while it is open */
+#days{margin-top:8px;padding:6px 8px 10px;border:1px solid #0c241740;border-radius:14px;scroll-margin-top:88px;animation:unfold .25s var(--out)}
+@keyframes unfold{from{opacity:0;translate:0 -6px}}
+#days>div:first-child{display:flex;align-items:center}
+#month{flex:1;padding-left:12px;font-weight:600}
+#month::first-letter{text-transform:uppercase}
+#days .icon::before{content:"";width:9px;height:9px;border:solid;border-width:1.8px 1.8px 0 0;transform:translateX(-2px) rotate(45deg)}
+#before::before{scale:-1 1}
+#days .icon:disabled{opacity:.25;cursor:default}
+#days [aria-hidden],#grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+#days span{color:var(--soft);font-size:12px;line-height:24px}
+#grid button{position:relative;height:42px;font-size:16px}
+#grid :first-child{grid-column-start:var(--first)}
+#grid :disabled{color:#0c241759;cursor:default}
+#grid [aria-pressed=true]{background:radial-gradient(circle closest-side,var(--ink) 96%,#0000);color:#fff;font-weight:600}
+#grid [aria-current]::after{content:"";position:absolute;left:50%;bottom:5px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor}
+#none{margin-left:12px}
+@media(max-height:640px){#panel:has(#days:not([hidden])){scroll-padding-bottom:12px}#panel:has(#days:not([hidden])) .pay{position:static}}
 #far{margin-top:8px;font-size:14px}
+#far.ok::before{content:"✓ ";font-weight:600}
 #far:empty{margin:0}
-.asks label{scroll-margin-top:88px}
 .asks small{display:none;align-items:center;gap:6px;margin-top:8px;font-size:14px}
 .asks small::before{content:"!";width:16px;border-radius:99px;background:var(--ink);color:#fff;font-size:12px;font-weight:600;line-height:16px;text-align:center}
 .tried :invalid:not(:focus){border-color:var(--ink);box-shadow:0 0 0 1px}
 .tried :invalid+small{display:flex}
 /* What is written wrong says so on leaving the field. Apart from the rule above, for browsers without :user-invalid */
 .asks :user-invalid:not(:focus){border-color:var(--ink);box-shadow:0 0 0 1px}
-.asks :user-invalid+small{display:flex}
+.asks :user-invalid+small,.wrong+small{display:flex}
 .pay{position:sticky;bottom:0;margin-inline:-20px;padding:14px 20px calc(16px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--rule)}
 .pay p{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
 .pay b{font-size:24px;font-weight:600}
 .pay .cta{display:block}
+.pay #lack{display:block;margin:8px 0 0;text-align:center}
+.pay #lack:empty{display:none}
 #panel>.pay:last-child{margin-bottom:0}
 textarea{width:100%;height:160px;padding:14px;border:1px solid #0c241740;border-radius:14px;background:none}
 [type=search]{padding:14px 0;border:0;border-bottom:1px solid var(--rule);border-radius:0;font-size:22px;outline:0}
@@ -425,9 +443,10 @@ textarea{width:100%;height:160px;padding:14px;border:1px solid #0c241740;border-
  .pay{margin-inline:-28px;padding-inline:28px}
 }
 @media(hover:hover) and (pointer:fine){
- .cta:not(:disabled):hover{background:#21402f}
+ .cta:not(:disabled,[aria-disabled=true]):hover{background:#21402f}
  .plus:hover{transform:scale(1.08)}
- .icon:hover{background:#0c241712}
+ .icon:not(:disabled):hover{background:#0c241712}
+ #grid button:not(:disabled,[aria-pressed=true]):hover{background:radial-gradient(circle closest-side,var(--rule) 96%,#0000)}
  .more:hover,footer :is(nav,p) a:hover,.rows>a:hover,.crumb a:hover,.kinds a:hover,.stories a:hover,.scents a:hover h2{text-decoration:underline}
  #notes button:hover{color:var(--ink)}
  .live .stack>.on:has(:is(a,button):hover),#description>.on:hover{animation-play-state:paused,running}
@@ -446,7 +465,7 @@ textarea{width:100%;height:160px;padding:14px;border:1px solid #0c241740;border-
 @media(prefers-reduced-motion:reduce){
  html{scroll-behavior:auto}
  .ribbon p{animation-name:turn}
- .free *,.line.new{animation:none!important}
+ .free *,.line.new,#days{animation:none!important}
  dialog{opacity:0;transform:none!important;transition-property:opacity,display,overlay}
  dialog[open]{opacity:1}
  @starting-style{dialog[open]{opacity:0}}
