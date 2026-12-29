@@ -186,6 +186,11 @@ $('#waxbox').querySelectorAll=()=>chosen(['Lavanda','Sandía','Vainilla','Eucali
 basket=[{i:5,j:0,s:'',n:2},{i:17,j:0,s:'',n:1}];cart();assert(offered());assert(panel.innerHTML.includes('para el 15 %'));basket=[{i:0,j:0,s:'',n:1}];cart();assert(!offered());basket=[{i:9,j:0,s:'Lavanda + Sandía + Vainilla + Eucalipto',n:1}];cart();assert(!offered());assert(panel.innerHTML.includes('¿Necesitas un quemador?'))
 for(const p of products.slice(11)){const html=fs.readFileSync('dist'+p.url+'index.html','utf8');assert.equal(html.includes('id="extra"'),p.stock!==0,p.name);assert(!/id="extra"[^>]*checked/.test(html))}
 console.log('Waxes with the burner OK')`)
+// What sending costs and how it is paid is said beside the button of each piece and again in the basket, with the same words
+local={}
+open(1,`$('#add').onclick();for(const text of [shipping,paying])assert(panel.innerHTML.includes(text)&&text.length>40,text)
+for(const p of products){const html=fs.readFileSync('dist'+p.url+'index.html','utf8').replaceAll('\u00a0',' ');for(const text of [shipping,paying])assert(html.includes(text),p.name)}
+basket[0].n=10;basket.push({i:0,j:0,s:'',n:1});cart();assert(!panel.innerHTML.includes(shipping));assert(panel.innerHTML.includes(paying));console.log('Shipping and payment OK')`)
 // The order number lasts as long as the basket, also after opening the shop again
 local={}
 open(1,`$('#add').onclick();const text=()=>{$('#order').onclick();return new URL($('#order').href).searchParams.get('text')},id=()=>/^Pedido · (Z-\\d{4}-[2-9A-HJ-NP-Z]{4})$/m.exec(text())[1]

@@ -31,6 +31,10 @@ def stockline(i):
  if n is None:return ''
  return f'<p class="stock{"" if n else " none"}">'+'<i></i>'*(n or 1)+('Agotado<span> temporalmente</span>' if n==0 else 'Solo queda 1' if n==1 else f'Solo quedan {n}')+'</p>'
 hint='<p class="hint">Sin pago en la web. Confirmamos tu pedido por WhatsApp.</p>'
+# What sending costs, when it arrives and how it is paid, said beside the buttons to add and to order
+def both(xs):return ', '.join(xs[:-1])+' y '+xs[-1] if len(xs)>1 else xs[0]
+shipping=(f'Envío {delivery} dentro de la península.' if delivery else 'Envío según destino dentro de la península.')+' Gratis en pedidos de más de 50 € tras descuentos.'
+paying='Sin pago en la web. '+(f'Llega {arrival}. ' if arrival else '')+'Por WhatsApp te confirmamos '+both(['la disponibilidad']+['el plazo']*(not arrival)+['el envío']*(not delivery))+f', y {payment}.'
 
 # Pictures. Size is the width of each one in hundredths of the screen, on phones and on computers. The densest phones ask
 # for a third less: those dots are too small to be seen. They are asked for later, except the main one of the page.
@@ -103,16 +107,18 @@ helptext="""<article class="reading"><h1>Ayuda y contacto</h1>
 <p class="lead">Prepara tu cesta y envíanos el pedido por WhatsApp. En la web no se realizan cobros. Te confirmamos la disponibilidad, el envío y el importe final antes de preparar nada.</p>
 <a class="cta" href="https://wa.me/34614432264">Escribir por WhatsApp</a>
 <h2>¿Cómo hago un pedido?</h2><p>En la cesta, pulsa «Pedir por WhatsApp» y envía el mensaje que aparece escrito. Si prefieres Instagram, copia el resumen y pégalo en un mensaje a <a href="https://www.instagram.com/zagara_esencias/">@zagara_esencias</a>. Rellena tu nombre y apellidos, tu email, la dirección con su código postal y para cuándo lo necesitas. No incluyas datos de pago.</p>
+<h2>¿Cómo se paga?</h2><p>No pagas en la web. Cuando te confirmamos el pedido, PAGO por WhatsApp.</p>
 <h2>Materiales y cuidados</h2><p>Las velas en recipiente llevan cera blanca sin teñir. Consulta la composición y las instrucciones específicas de cada pieza. Coloca la vela sobre una base estable y resistente al calor, lejos de objetos inflamables, niños y animales. Nunca la dejes encendida sin vigilancia.</p>
-<div class="rows"><a href="/terminos/">Términos, envíos y devoluciones</a><a href="/privacidad/">Privacidad</a></div></article>"""
+<div class="rows"><a href="/terminos/">Términos, envíos y devoluciones</a><a href="/privacidad/">Privacidad</a></div></article>""".replace('PAGO',payment)
 
 # Waiting for the owner, and never to be made up. Who sells (name, NIF, address and email) goes at the top of both pages.
 # The terms also have to say whether the prices include VAT, and the line about the moulded candles may change.
 terms="""<article class="reading"><h1>Términos y condiciones</h1>
 <p class="lead">En la web no se realizan cobros. Te confirmamos la disponibilidad, el envío y el importe final antes de preparar nada.</p>
-<h2>Disponibilidad, preparación y envío</h2><p>Enviamos dentro de la península. El envío es gratis si el subtotal tras los descuentos supera los 50 €. Hasta 50 € inclusive, el coste depende del destino. Consulta la disponibilidad y el plazo de elaboración. Máximo 10 unidades de cada vela por pedido.</p>
+<h2>Disponibilidad, preparación y envío</h2><p>Enviamos dentro de la península. El envío es gratis si el subtotal tras los descuentos supera los 50 €. Hasta 50 € inclusive, COSTE. CUANDO Máximo 10 unidades de cada vela por pedido.</p>
+<h2>Pago</h2><p>No pagas en la web. Cuando te confirmamos el pedido y su importe final, PAGO por WhatsApp.</p>
 <h2>Cambios, devoluciones y roturas</h2><p>Tienes 14 días naturales desde que recibes el pedido para pedir la devolución por WhatsApp. Envíanos las piezas sin usar en los 14 días siguientes. El envío de la devolución lo paga el cliente.</p><p>Te devolvemos el importe en un máximo de 14 días desde tu aviso.</p><p>No aceptamos devoluciones de las velas de molde (las figuras decorativas, sin vaso) ni de las piezas hechas a medida. Si algo llega roto o equivocado, mándanos una foto por WhatsApp y lo solucionamos.</p>
-<div class="rows"><a href="/privacidad/">Privacidad</a><a href="/ayuda/">Ayuda y contacto</a></div></article>"""
+<div class="rows"><a href="/privacidad/">Privacidad</a><a href="/ayuda/">Ayuda y contacto</a></div></article>""".replace('PAGO',payment).replace('COSTE','cuesta '+delivery if delivery else 'el coste depende del destino').replace('CUANDO',f'Llega {arrival}. Consulta la disponibilidad.' if arrival else 'Consulta la disponibilidad y el plazo de elaboración.')
 privacy="""<article class="reading"><h1>Privacidad</h1>
 <p class="lead">Zagara usa tus datos solo para tu pedido. Puedes pedir verlos, corregirlos o borrarlos.</p>
 <h2>Qué datos usamos</h2><p>Zagara Esencias usa tu nombre y apellidos, teléfono, email, dirección y la fecha que nos des solo para preparar, enviar y atender tu pedido. La base legal es el contrato de compra, y sin esos datos no podemos cumplirlo.</p>

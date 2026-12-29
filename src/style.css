@@ -293,6 +293,7 @@ legend{margin-bottom:10px;font-weight:600}
 .qty [aria-disabled=true]{opacity:.35;cursor:default}
 body:has(.bar) footer{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 .info .hint{margin-top:18px}
+.info .hint+.hint{margin-top:6px}
 .rows{margin-top:26px}
 .rows>*{display:block;border-top:1px solid var(--rule)}
 .rows>:last-child{border-bottom:1px solid var(--rule)}

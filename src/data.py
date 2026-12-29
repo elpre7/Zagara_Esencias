@@ -106,6 +106,10 @@ for name,slug,p,d in burners:
  items.append((name,slug,'Quemador para wax melts · '+name,' '.join(views),p,'Quemador para cera aromática',
   d+'. Las ceras se eligen aparte. Consulta las medidas antes de elegirlo.',
   '¿Qué incluye?','El precio corresponde al quemador. Las ceras y los accesorios de la fotografía no están incluidos. Sigue las instrucciones del fabricante para este modelo.'))
+# Buying: what is not decided stays empty, and then the shop says that it is told by WhatsApp. Never to be made up.
+delivery='' # What sending costs up to 50 €, such as '4,90 €'
+arrival='' # When it arrives, such as 'en 3 a 5 días laborables'
+payment='acordamos contigo la forma de pago' # No closed list for now: any way that suits both
 # Units left, by slug. Products that are not here have no limit. To restock, delete the entry.
 stock={'santorini':0,'blanco':0,'abejas-flores':0,'polo-norte':1,'buzon-cupido':1,'taza-cafe':1,'corazon':1,'calabaza-floral':2,'libros-pastel':3}
 cats.append(('quemadores','Quemadores para wax melts','De una casita de cúpula azul a un tarro de mermelada. Elige un quemador y combínalo con tus aromas favoritos. Las ceras se venden aparte.',list(range(11,len(items)))))

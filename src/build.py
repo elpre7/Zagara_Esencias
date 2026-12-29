@@ -110,7 +110,7 @@ for i,(name,slug,title,files,p,spec,d,q,answer) in enumerate(items):
  note='Cera blanca sin teñir.' if g==1 else 'Fotografía ilustrativa. Los seis aromas saldrán de nuestras fragancias para wax melts, que tienes más abajo.' if i==10 else ''
  picks={0:[2,7,1,6],2:[0,6,3,1],9:[18,11,14,10,12,15],10:[11,18,9,5,14,12]}.get(i,[9,10,11,18,22,14,12] if g==7 else [5,3,4,10,2] if g==1 else [0,2,1,6,7])
  body=f'''{crumbs(trail)}<article class="product" data-id="{i}"><div class="photos">{view}{thumbs}</div>
-<div class="info"><h1>{name}</h1><p class="subtitle">{title if g!=7 else spec}</p><div class="price"><strong id="price">{cost(i)}</strong>{stockline(i)}</div><p>{d}</p>{buy}<p class="hint">Sin pago en la web. Confirmamos por WhatsApp la disponibilidad, el plazo y el envío.</p>{a(wa("Hola, quiero consultar "+name),'Consultar por WhatsApp','more')}
+<div class="info"><h1>{name}</h1><p class="subtitle">{title if g!=7 else spec}</p><div class="price"><strong id="price">{cost(i)}</strong>{stockline(i)}</div><p>{d}</p>{buy}<p class="hint">{paying}</p><p class="hint">{shipping}</p>{a(wa("Hola, quiero consultar "+name),'Consultar por WhatsApp','more')}
 <div class="rows"><details open><summary>{q}</summary><p>{answer}</p></details>{f"<details open><summary>{spec}</summary><p>{note}</p></details>" if note else ""}{''.join(a(*l) for l in links)}</div></div></article>'''+(waxlist if i in [9,10] else '')+rec([n for n in picks if n!=i and left(n)!=0][:4])
  data={'@type':'Product','name':name+' · '+title,'url':base+u,'description':d,'category':cats[g][1],'image':[jpg(k) for k in keys],'brand':{'@type':'Brand','name':'Zagara'}}
  if i==2:data['color']=variants[i]
@@ -146,7 +146,7 @@ page('/404.html','Página no encontrada','Esta página ya no existe. Vuelve a la
 (D/'robots.txt').write_text(f'User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n')
 (D/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('<url><loc>'+base+u+'</loc></url>\n' for u in pages)+'</urlset>')
 jsdata=[dict(name=t[0],url=path(i),price=t[4],photos=[mini('recorte-'+c) for c in [looks[i][0]]+['nudo-verde']*(i==2)],fit=f'--w:{looks[i][1]}%;--y:{looks[i][2]}%',label=cost(i).replace('<small>','').replace('</small>',''),stock=left(i),note=stockline(i),opts=variants.get(i,[]),prices=option_prices.get(i,[]),terms=' '.join([keywords(i),t[0],t[2],t[5],*variants.get(i,[])])) for i,t in enumerate(items)]
-(D/'shop.js').write_text('const products='+dumps(jsdata)+',scents='+dumps(scents)+',waxGroups='+dumps(wax_scents)+',plants='+dumps([di.icon(s[0]) for s in scents])+';\n'+(S/'runtime.js').read_text()+'\n'+(S/'cart.js').read_text())
+(D/'shop.js').write_text('const products='+dumps(jsdata)+',scents='+dumps(scents)+',waxGroups='+dumps(wax_scents)+',plants='+dumps([di.icon(s[0]) for s in scents])+',shipping='+dumps(shipping)+',paying='+dumps(paying)+';\n'+(S/'runtime.js').read_text()+'\n'+(S/'cart.js').read_text())
 (D/'catalogo-meta.csv').write_text(catalogue(jpg))
 (D/'style.css').write_bytes((S/'style.css').read_bytes())
 print(len(pages),'pages')
