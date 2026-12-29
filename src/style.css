@@ -128,11 +128,11 @@ h2+.kinds{justify-content:flex-start;margin-top:40px}
 .out .pic{opacity:.5}
 .hint{font-size:14px;line-height:1.45}
 .grid+.hint{margin-top:44px}
-/* The burners go round: all of them stand in the first place, and from there each one moves --d places */
-.strip{--g:14px;display:flex;gap:var(--g);margin:clamp(28px,3.2vw,46px) calc(var(--side)*-1) 0;padding:0 var(--side);overflow-x:auto;scrollbar-width:none}
-.strip .tile{flex:none;width:clamp(230px,24vw,302px)}
-.live .strip{display:grid;justify-content:start;overflow:clip visible;touch-action:pan-y}
-.live .strip>*{grid-area:1/1;transform:translateX(calc(var(--d)*(100% + var(--g))));will-change:transform}
+/* The burners go round: all of them stand in the first place, and from there each one moves --d places. They are born so,
+   because a row that changes when the script arrives counts as a jump of the page. Without scripts, a finger scrolls them. */
+.strip{--g:14px;display:grid;justify-content:start;margin:clamp(28px,3.2vw,46px) calc(var(--side)*-1) 0;padding:0 var(--side);overflow:clip visible;touch-action:pan-y}
+.strip .tile{grid-area:1/1;width:clamp(230px,24vw,302px);transform:translateX(calc(var(--d)*(100% + var(--g))));will-change:transform}
+@media(scripting:none){.strip{display:flex;gap:var(--g);overflow-x:auto;scrollbar-width:none}.strip .tile{flex:none;transform:none}}
 
 /* One lit flame for every unit left */
 .stock{display:flex;align-items:center;gap:5px;width:fit-content;padding:7px 14px 7px 12px;border-radius:99px;background:var(--ink);color:var(--light);font-size:14px;line-height:1.3;white-space:nowrap}
