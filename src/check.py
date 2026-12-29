@@ -1,6 +1,6 @@
 from lxml import html,etree
 from pathlib import Path
-import json,re
+import csv,json,re
 from urllib.parse import urlparse,urljoin
 D=Path('dist')
 pages={'/'+f.relative_to(D).as_posix()[:-10]:html.fromstring(f.read_bytes().decode()) for f in D.rglob('index.html')}
@@ -44,3 +44,10 @@ print('Reached',len(seen),'unique pages',types)
 # GitHub Pages serves the site under a folder, so a selector such as [href="/..."] never matches there.
 assert not re.search(r'\[\w+="/',Path('dist/style.css').read_text())
 print('meta range',min(map(len,metas)),max(map(len,metas)))
+# Meta reads this file on its own: a mistake here reaches WhatsApp without anyone seeing it
+with (D/'catalogo-meta.csv').open(newline='') as f:rows=list(csv.DictReader(f))
+assert rows and len({r['id'] for r in rows})==len(rows) and {r['link'] for r in rows}=={'https://wa.me/message/LGC57TFN4HZMI1'}
+for r in rows:
+ assert r['title'] and r['description'] and r['availability'] in ('in stock','out of stock') and re.fullmatch(r'[1-9]\d*\.\d\d EUR',r['price']),r['id']
+ for u in [r['image_link'],*filter(None,r['additional_image_link'].split(','))]:assert u.startswith(root+'/img/') and min(size(D/u.removeprefix(root+'/')))>=500,(r['id'],u)
+print('Catalogue for Meta',len(rows),'products')
