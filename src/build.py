@@ -96,7 +96,7 @@ def waxpick(n):
 for i,(name,slug,title,files,p,spec,d,q,answer) in enumerate(items):
  g=next(j for j in [0,1,2,7] if i in cats[j][3]);u=path(i);keys=files.split();trail=[(cat(g),cats[g][1]),(u,name)]
  # The piece first and then its photos, one beside the other
- view=f'<div class="view" tabindex="0" role="region" aria-label="Fotos de {name}"><div class="pic">{garden() if i in jars else ""}{shown(i,scented((90,44)) if i in jars else (90,44),first,"id=photo ")}</div>{"".join(photo(k,(90,44)) for k in keys)}</div>'
+ view=f'<div class="view" tabindex="0" role="region" aria-label="Fotos de {name}"><div class="pic"><div class="stage">{garden() if i in jars else ""}{shown(i,scented((90,44)) if i in jars else (90,44),first,"id=photo ")}</div></div>{"".join(photo(k,(90,44)) for k in keys)}</div>'
  thumbs='<div class="thumbs">'+''.join(f'<button aria-label="{alt}" aria-pressed="{str(n==0).lower()}"><img alt="" width="64" height="64" src="{mini(k)}"></button>' for n,(alt,k) in enumerate([(name,'recorte-'+looks[i][0])]+[(images[k][1],k) for k in keys]))+'</div>'
  fields=options(i)+('<div class="picks">'+''.join(map(waxpick,range(4)))+'</div>' if i==9 else '')
  # The waxes are offered beside the burner, never chosen beforehand: an extra that comes ticked is not allowed
