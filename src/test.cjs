@@ -209,6 +209,7 @@ visit(text);assert.equal(JSON.stringify(basket),was);assert(panel.innerHTML.incl
 visit('vela-espiral..3');assert.equal(JSON.stringify(basket),was);assert(panel.innerHTML.includes('ya tienes otra cesta'));$('#stay').onclick();assert.equal(JSON.stringify(basket),was)
 visit('vela-espiral..3');$('#use').onclick();assert.equal(basket.map(l=>l.n+' '+label(l)).join(),'3 Remolino de Seda');assert.equal(who[0],'Ana Ruiz')
 basket=[];visit('vela-espiral..3_santorini..1_no-existe..1');assert.equal(basket.length,1);assert(panel.innerHTML.includes('Ya no queda todo'))
+basket=[];visit('vela-espiral..2_santorini..1_vela-rosas-artesanal..1');panel.innerHTML='';visit('vela-rosas-artesanal..1_santorini..1_vela-espiral..2');assert(!panel.innerHTML.includes('otra cesta'));assert(panel.innerHTML.includes('Ya no queda todo'))
 basket=[];visit('vela-espiral..50_taza-cafe..9');assert.equal(basket.map(l=>l.n).join(),'10,1');assert(panel.innerHTML.includes('Ya no queda todo'))
 basket=[];for(const bad of ['santorini..1','vela-nudo-decorativa..1','vela-nudo-decorativa.rojo.1','ceras-aromaticas..1.lavanda','vela-espiral..-1','vela-espiral..1e9x','__','.'])visit(bad),assert.equal(basket.length,0,bad)
 panel.innerHTML='';for(const bad of ['<img src=x>','%E0%A4%A','']){location.hash='#cesta='+bad;comeBack()}assert.equal(panel.innerHTML,'');console.log('Basket in a link OK')`)

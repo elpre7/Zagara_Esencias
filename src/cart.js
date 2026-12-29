@@ -32,7 +32,7 @@ function suggestion(){
 // The basket also fits in a link, to come back to it another day or on another phone. After the # go the pieces, each with its
 // option, its units and its scents, and never who orders. Browsers keep that part to themselves: no server gets it.
 const plain=s=>clean(s).replace(/[^a-z0-9]+/g,'-'),ident=p=>p.url.split('/').at(-2)
-const packed=()=>basket.map(l=>[ident(products[l.i]),plain(products[l.i].opts[l.j]||''),l.n,...l.s?l.s.split(' + ').map(plain):[]].join('.')).join('_')
+const packed=(lines=basket)=>lines.map(l=>[ident(products[l.i]),plain(products[l.i].opts[l.j]||''),l.n,...l.s?l.s.split(' + ').map(plain):[]].join('.')).join('_')
 function unpacked(text){
  const lines=[]
  for(const part of text.split('_')){
@@ -50,8 +50,9 @@ function comeBack(){
  const lines=unpacked(text),had=text.split('_').reduce((sum,part)=>sum+Number(part.split('.')[2]||0),0),less=lines.reduce((sum,l)=>sum+l.n,0)<had
  const use=()=>{basket=lines;added=null;save();cart(less&&'Ya no queda todo lo que guardaste. Esta es la cesta con lo disponible.');update?.()}
  if(!lines.length)return show('<h2>Cesta guardada</h2><p>Las piezas de esta cesta ya no están disponibles.</p><button class="cta" onclick="dialog.close();location.href=\'/#velas\'">Ver la colección</button>','short')
- if(!basket.length||packed()===text)return use()
- show(`<h2>Cesta guardada</h2><p>En este navegador ya tienes otra cesta. Elige con cuál sigues.</p><ul>${lines.map(l=>`<li>${l.n} × ${label(l)}</li>`).join('')}</ul><button class="cta" id="use">Abrir la cesta guardada</button><button class="link" id="stay">Seguir con la que tengo</button>`,'short')
+ const same=(a,b)=>a.split('_').sort().join()===b.split('_').sort().join()
+ if(!basket.length||same(packed(),packed(lines)))return use()
+ show(`<h2>Cesta guardada</h2><p>En este navegador ya tienes otra cesta. Elige con cuál sigues.</p><ul>${lines.map(l=>`<li>${l.n} × ${label(l)}</li>`).join('')}</ul><button class="cta" id="use">Abrir la cesta guardada</button><p><button class="link" id="stay">Seguir con la que tengo</button></p>`,'short')
  $('#use').onclick=use;$('#stay').onclick=()=>cart()
 }
 // The first two digits of a postcode are its province, from 01 to 52. Its name beside the code shows a slip at once.
