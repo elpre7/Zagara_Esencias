@@ -128,6 +128,12 @@ h2+.kinds{justify-content:flex-start;margin-top:40px}
 .out .pic{opacity:.5}
 .hint{font-size:14px;line-height:1.45}
 .grid+.hint{margin-top:44px}
+/* What goes with a piece and what looks like it, two and two: one below the other or, with room, side by side */
+@media(min-width:640px){
+ .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;padding:0 var(--side)}
+ .duo .shelf{padding-inline:0}
+ .duo .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
 /* The burners go round: all of them stand in the first place, and from there each one moves --d places. They are born so,
    because a row that changes when the script arrives counts as a jump of the page. Without scripts, a finger scrolls them. */
 .strip{--g:14px;display:grid;justify-content:start;margin:clamp(28px,3.2vw,46px) calc(var(--side)*-1) 0;padding:0 var(--side);overflow:clip visible;touch-action:pan-y}
@@ -363,6 +369,8 @@ dialog.short{height:auto}
 .line .hint{margin-top:8px}
 #results .line:not(:has(.pic)){display:block}
 .remove,.link{min-height:44px;color:var(--soft);font-size:15px;text-decoration:underline;text-underline-offset:.2em}
+#panel ul{padding-left:1.2em}
+.links{display:flex;flex-wrap:wrap;gap:0 22px}
 .line.new{animation:warm 1.6s ease-out}
 @keyframes warm{from{background:#f3e6c0}}
 .saving{font-weight:600}

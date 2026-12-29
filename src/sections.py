@@ -73,7 +73,7 @@ def tile(i,j=None,size=(43,21)):
 offer='<p class="stock offer">Oferta</p>'
 trio=f'''<article class="tile"><a href="/tre-essenze/"><div class="pic three">{piece("ambar",40)*3}{scene("trio")}</div>{offer}<h3>Tre Essenze</h3></a><p class="spec">Pack de 3 velas ámbar</p><p class="price"><s>20,70 €</s>17,60 €</p></article>'''
 def grid(ids,j=None,extra=''):return '<div class="grid">'+''.join(tile(i,j) for i in ids)+extra+'</div>'
-def rec(ids,title='También te puede gustar'):return f'<section class="shelf"><h2>{title}</h2>{grid(ids)}</section>'
+def rec(ids,title):return f'<section class="shelf"><h2>{title}</h2>{grid(ids)}</section>'
 def head(title,text,trail=''):return f'<section class="top">{trail}<h1>{title}</h1><p>{text}</p></section>'
 
 # The ways into the shop, each one with its picture, and the scents with their plants
@@ -121,9 +121,9 @@ terms="""<article class="reading"><h1>Términos y condiciones</h1>
 <div class="rows"><a href="/privacidad/">Privacidad</a><a href="/ayuda/">Ayuda y contacto</a></div></article>""".replace('PAGO',payment).replace('COSTE','cuesta '+delivery if delivery else 'el coste depende del destino').replace('CUANDO',f'Llega {arrival}. Consulta la disponibilidad.' if arrival else 'Consulta la disponibilidad y el plazo de elaboración.')
 privacy="""<article class="reading"><h1>Privacidad</h1>
 <p class="lead">Zagara usa tus datos solo para tu pedido. Puedes pedir verlos, corregirlos o borrarlos.</p>
-<h2>Qué datos usamos</h2><p>Zagara Esencias usa tu nombre y apellidos, teléfono, email, dirección y la fecha que nos des solo para preparar, enviar y atender tu pedido. La base legal es el contrato de compra, y sin esos datos no podemos cumplirlo.</p>
+<h2>Qué datos usamos</h2><p>Zagara Esencias usa tu nombre y apellidos, teléfono, email, dirección y la fecha que nos des solo para preparar, enviar y atender tu pedido. La base legal es el contrato de compra, y sin esos datos no podemos cumplirlo.</p><p>Si nos pides que te avisemos cuando vuelva una pieza, usamos tu teléfono solo para ese aviso, porque nos lo has pedido, y después lo borramos.</p>
 <h2>Con quién los compartimos</h2><p>Solo los compartimos con la empresa de transporte, o si la ley nos obliga. Los guardamos mientras dure el pedido y el tiempo que exija la ley. El mensaje nos llega por WhatsApp o Instagram, que aplican sus propias condiciones.</p>
 <h2>Tus derechos</h2><p><a href="https://wa.me/34614432264">Escríbenos por WhatsApp</a> para ver, corregir, borrar o llevarte tus datos, o para limitar su uso u oponerte. También puedes reclamar ante la <a href="https://www.aepd.es/">Agencia Española de Protección de Datos</a>.</p>
 <h2>Visitas</h2><p>Contamos las visitas con Umami, sin cookies. Vemos qué páginas se abren, desde qué país y tipo de dispositivo, y cuántas piezas se añaden a la cesta o se piden. Umami usa tu dirección IP y los datos de tu navegador para distinguir unas visitas de otras, con un código que cambia cada día, y para calcular el lugar aproximado. No guarda la IP en esas estadísticas. No le enviamos tu nombre, teléfono, email, dirección, fecha, número de pedido ni importe.</p>
-<h2>Cookies y alojamiento</h2><p>Esta web no usa cookies. La cesta y lo que escribes en ella se quedan en tu navegador hasta que la vacías. Cloudflare, donde está alojada la web, registra la dirección IP de las visitas por seguridad.</p>
+<h2>Cookies y alojamiento</h2><p>Esta web no usa cookies. La cesta y lo que escribes en ella se quedan en tu navegador hasta que la vacías. Si la guardas en un enlace, el enlace lleva solo las piezas, nunca tus datos. Cloudflare, donde está alojada la web, registra la dirección IP de las visitas por seguridad.</p>
 <div class="rows"><a href="/terminos/">Términos y condiciones</a><a href="/ayuda/">Ayuda y contacto</a></div></article>"""

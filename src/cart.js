@@ -29,6 +29,31 @@ function suggestion(){
  if(contains(0)&&!contains(2))return ['Combina las rosas con un nudo, 5,90 €',products[2].url]
  return ['Explora los conjuntos de regalo','/regalos/']
 }
+// The basket also fits in a link, to come back to it another day or on another phone. After the # go the pieces, each with its
+// option, its units and its scents, and never who orders. Browsers keep that part to themselves: no server gets it.
+const plain=s=>clean(s).replace(/[^a-z0-9]+/g,'-'),ident=p=>p.url.split('/').at(-2)
+const packed=()=>basket.map(l=>[ident(products[l.i]),plain(products[l.i].opts[l.j]||''),l.n,...l.s?l.s.split(' + ').map(plain):[]].join('.')).join('_')
+function unpacked(text){
+ const lines=[]
+ for(const part of text.split('_')){
+  const [id,option,n,...smells]=part.split('.'),i=products.findIndex(p=>ident(p)===id),opts=products[i]?.opts||[]
+  const l={i,j:opts.length?opts.findIndex(o=>plain(o)===option):0,s:smells.map(x=>waxScents.find(w=>plain(w)===x)).join(' + '),n:Number(n)}
+  if(valid(l)&&(l.n=Math.min(l.n,room(lines,i,0)))>0)put(lines,i,l.j,l.s,l.n)
+ }
+ return lines
+}
+// Whoever comes back finds the basket open. If there is another one here, it is asked which one stays: none is lost in silence.
+function comeBack(){
+ const text=/^#cesta=([\w.-]+)$/.exec(location.hash)?.[1]
+ if(!text)return
+ history.replaceState(null,'',location.pathname+location.search)
+ const lines=unpacked(text),had=text.split('_').reduce((sum,part)=>sum+Number(part.split('.')[2]||0),0),less=lines.reduce((sum,l)=>sum+l.n,0)<had
+ const use=()=>{basket=lines;added=null;save();cart(less&&'Ya no queda todo lo que guardaste. Esta es la cesta con lo disponible.');update?.()}
+ if(!lines.length)return show('<h2>Cesta guardada</h2><p>Las piezas de esta cesta ya no están disponibles.</p><button class="cta" onclick="dialog.close();location.href=\'/#velas\'">Ver la colección</button>','short')
+ if(!basket.length||packed()===text)return use()
+ show(`<h2>Cesta guardada</h2><p>En este navegador ya tienes otra cesta. Elige con cuál sigues.</p><ul>${lines.map(l=>`<li>${l.n} × ${label(l)}</li>`).join('')}</ul><button class="cta" id="use">Abrir la cesta guardada</button><button class="link" id="stay">Seguir con la que tengo</button>`,'short')
+ $('#use').onclick=use;$('#stay').onclick=()=>cart()
+}
 // The first two digits of a postcode are its province, from 01 to 52. Its name beside the code shows a slip at once.
 const provinces='Álava,Albacete,Alicante,Almería,Ávila,Badajoz,Baleares,Barcelona,Burgos,Cáceres,Cádiz,Castellón,Ciudad Real,Córdoba,A Coruña,Cuenca,Girona,Granada,Guadalajara,Gipuzkoa,Huelva,Huesca,Jaén,León,Lleida,La Rioja,Lugo,Madrid,Málaga,Murcia,Navarra,Ourense,Asturias,Palencia,Las Palmas,Pontevedra,Salamanca,Santa Cruz de Tenerife,Cantabria,Segovia,Sevilla,Soria,Tarragona,Teruel,Toledo,Valencia,Valladolid,Bizkaia,Zamora,Zaragoza,Ceuta,Melilla'.split(',')
 const province=code=>/^\d{5}$/.test(code)&&provinces[code.slice(0,2)-1]||''
@@ -75,7 +100,7 @@ function progress(total){
  filled=now
  return `<div class="line free${now<100?'':before<100?' full lit':' full'}" style="--now:${now};--before:${before}"><div><svg viewBox="0 0 84 84" aria-hidden="true"><linearGradient id="gold" x1="1" x2="0" y2="1"><stop stop-color="#efcf83"/><stop offset="1" stop-color="#d29a35"/></linearGradient><circle cx="42" cy="42" r="37.5"/><circle cx="42" cy="42" r="37.5" pathLength="100" stroke="url(#gold)"/></svg><i></i></div><p>${now<100?'Te faltan <b>'+money(FREE+1-total)+'</b> para el envío gratis':'<b>Envío gratis</b> en este pedido'}</p></div>`
 }
-function cart(){
+function cart(notice){
  let total=basket.reduce((s,l)=>s+l.n*price(l),0)
  const count=amberCount(),off=savings(count),missing=3-count%3
  total-=off
@@ -90,13 +115,13 @@ function cart(){
  if(!total){show('<h2>Tu cesta</h2><p>Tu cesta está vacía.</p><button class="cta" onclick="dialog.close();location.href=\'/#velas\'">Ver la colección</button>','short');return}
  // Baskets from before the calendar kept the date in free words. Those, and a day gone by, start over.
  if(!/^\d{4}-\d\d-\d\d$/.test(who[2])||who[2]<today())who[2]=''
- show(`<h2>Tu cesta</h2>${progress(total)}${rows}${discount?`<p class="saving">${discount}</p>`:''}${bare?`<div><label class="extra"><input type="checkbox" id="waxes">${thumb(9)}<span><b>Añade las ceras</b>4 fragancias · ${money(products[9].price)}</span></label><div class="picks" id="waxbox" hidden></div></div>`:''}${url?`<a href="${url}">${hintText}</a>`:''}
+ show(`<h2>Tu cesta</h2>${notice?`<p>${notice}</p>`:''}${progress(total)}${rows}${discount?`<p class="saving">${discount}</p>`:''}${bare?`<div><label class="extra"><input type="checkbox" id="waxes">${thumb(9)}<span><b>Añade las ceras</b>4 fragancias · ${money(products[9].price)}</span></label><div class="picks" id="waxbox" hidden></div></div>`:''}${url?`<a href="${url}">${hintText}</a>`:''}
 <div class="asks"><label>Tu nombre y apellidos<input id="who0" required pattern=".*\\S\\s+\\S.*" maxlength="80" autocomplete="name" placeholder="Inés Alcázar Vega"><small>Escribe tu nombre y apellidos</small></label>
 <label>Tu email<input id="who3" type="email" required pattern=".+@.+[.][^.]{2,}" maxlength="160" autocomplete="email" placeholder="ines@ejemplo.es"><small>Escribe un email como ines@ejemplo.es</small></label>
 <label>Dirección de entrega (calle, número y localidad)<textarea id="who1" rows="2" required maxlength="160" autocomplete="street-address" placeholder="Calle del Azahar 12, 2.º B, Sevilla"></textarea><small>Escribe calle, número (o s/n) y localidad</small></label>
 <div id="code"><label>Código postal<input id="who4" required inputmode="numeric" pattern="(0[1-9]|[1-4][0-9]|5[0-2])[0-9]{3}" autocomplete="postal-code" placeholder="41003"><small></small></label><p id="far" role="status"></p></div>
 <div><p id="when">¿Para cuándo lo necesitas? (opcional)</p><button type="button" id="who2" aria-labelledby="when who2" aria-expanded="false" aria-controls="days"></button><div id="days" hidden><div><b id="month" aria-live="polite"></b><button type="button" class="icon" id="before" aria-label="Mes anterior"></button><button type="button" class="icon" id="after" aria-label="Mes siguiente"></button></div><div aria-hidden="true">${[...'LMXJVSD'].map(d=>`<span>${d}</span>`).join('')}</div><div id="grid"></div><button type="button" class="link" id="none">Quitar fecha</button></div></div></div>
-${total>FREE?'':`<p>${shipping}</p>`}<p class="hint">${paying}</p><p class="hint">Zagara usa tus datos solo para tu pedido. Puedes pedir verlos, corregirlos o borrarlos. <a href="/privacidad/">Privacidad</a> · <a href="/terminos/">Términos y condiciones</a></p><button class="link" id="copy">Copiar resumen</button><div role="status" id="status"></div>
+${total>FREE?'':`<p>${shipping}</p>`}<p class="hint">${paying}</p><p class="hint">Zagara usa tus datos solo para tu pedido. Puedes pedir verlos, corregirlos o borrarlos. <a href="/privacidad/">Privacidad</a> · <a href="/terminos/">Términos y condiciones</a></p><div class="links"><button class="link" id="keep">Guardar la cesta para luego</button><button class="link" id="copy">Copiar resumen</button></div><div role="status" id="status"></div>
 <div class="pay"><p>Subtotal sin envío <b>${money(total)}</b></p><a class="cta" id="order" target="_blank" rel="noopener" aria-describedby="lack">Pedir por WhatsApp</a><p class="hint" id="lack"></p></div>`)
  // The button stays grey until the order can be sent, and says what it waits for.
  const names=['nombre','dirección','','email','código postal']
@@ -137,6 +162,17 @@ ${total>FREE?'':`<p>${shipping}</p>`}<p class="hint">${paying}</p><p class="hint
  }
  $('#order').onclick=e=>{if(!ready())return e.preventDefault();$('#order').href='https://wa.me/34614432264?text='+encodeURIComponent(summary());track('pedir_whatsapp',summed())}
  $('#order').href='https://wa.me/34614432264'
- $('#copy').onclick=async()=>{if(!ready())return;const s=summary();track('copiar_resumen',summed())
- try{await navigator.clipboard.writeText(s);$('#status').textContent='Resumen copiado. Todavía no se ha enviado.';$('#status').innerHTML+='<p><a href="https://www.instagram.com/zagara_esencias/">Abrir Instagram para pegar el resumen</a></p>'}catch{let t=document.createElement('textarea');t.value=s;t.readOnly=true;$('#status').replaceChildren(t);t.select()}}
+ // What cannot be copied by itself stays on screen, chosen, to be copied by hand.
+ const copy=async(text,done)=>{
+  try{await navigator.clipboard.writeText(text);$('#status').innerHTML=done}catch{let t=document.createElement('textarea');t.value=text;t.readOnly=true;$('#status').replaceChildren(t);t.select()}
+  $('#status').scrollIntoView({block:'nearest',behavior:calm()?'auto':'smooth'})
+ }
+ $('#copy').onclick=()=>{if(!ready())return;track('copiar_resumen',summed());return copy(summary(),'Resumen copiado. Todavía no se ha enviado.<p><a href="https://www.instagram.com/zagara_esencias/">Abrir Instagram para pegar el resumen</a></p>')}
+ // Phones open their own menu to send the link anywhere. Elsewhere it is copied.
+ $('#keep').onclick=async()=>{
+  const url=new URL('/#cesta='+packed(),location.href).href
+  if(navigator.share&&window.matchMedia('(pointer:coarse)').matches)try{return await navigator.share({title:'Mi cesta de Zagara',url})}catch(e){if(e.name==='AbortError')return}
+  return copy(url,'Enlace copiado. Pégalo donde quieras: al abrirlo vuelve esta cesta, sin tus datos.')
+ }
 }
+comeBack();window.addEventListener('hashchange',comeBack)

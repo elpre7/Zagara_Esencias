@@ -108,10 +108,14 @@ for i,(name,slug,title,files,p,spec,d,q,answer) in enumerate(items):
  if i==5:links.append(('/tre-essenze/','Combina tres ámbar y ahorra 3,10 €'))
  links+=[('/ayuda/','Envíos, cuidados y devoluciones'),('/diario/'+posts[guide][1]+'/',posts[guide][0])]
  note='Cera blanca sin teñir.' if g==1 else 'Fotografía ilustrativa. Los seis aromas saldrán de nuestras fragancias para wax melts, que tienes más abajo.' if i==10 else ''
- picks={0:[2,7,1,6],2:[0,6,3,1],9:[18,11,14,10,12,15],10:[11,18,9,5,14,12]}.get(i,[9,10,11,18,22,14,12] if g==7 else [5,3,4,10,2] if g==1 else [0,2,1,6,7])
+ free=lambda ns:[n for n in ns if left(n)!=0][:2]
+ # Sold out or not out yet: the message to be told is already written, and it is only to be sent
+ again='Avísame cuando '+('vuelva' if p else 'salga')
+ notice='' if buy else f"""<div class="bar">{a(wa(f"Hola, ¿me avisáis cuando {'vuelva a haber' if p else 'salga'} «{name}»?"),again,'cta')}</div>"""
+ about='<p class="hint">Se abre WhatsApp con el mensaje escrito. Solo tienes que enviarlo.</p>' if notice else f'<p class="hint">{paying}</p><p class="hint">{shipping}</p>'
  body=f'''{crumbs(trail)}<article class="product" data-id="{i}"><div class="photos">{view}{thumbs}</div>
-<div class="info"><h1>{name}</h1><p class="subtitle">{title if g!=7 else spec}</p><div class="price"><strong id="price">{cost(i)}</strong>{stockline(i)}</div><p>{d}</p>{buy}<p class="hint">{paying}</p><p class="hint">{shipping}</p>{a(wa("Hola, quiero consultar "+name),'Consultar por WhatsApp','more')}
-<div class="rows"><details open><summary>{q}</summary><p>{answer}</p></details>{f"<details open><summary>{spec}</summary><p>{note}</p></details>" if note else ""}{''.join(a(*l) for l in links)}</div></div></article>'''+(waxlist if i in [9,10] else '')+rec([n for n in picks if n!=i and left(n)!=0][:4])
+<div class="info"><h1>{name}</h1><p class="subtitle">{title if g!=7 else spec}</p><div class="price"><strong id="price">{cost(i)}</strong>{stockline(i)}</div><p>{d}</p>{buy}{notice}{about}{a(wa("Hola, quiero consultar "+name),'Consultar por WhatsApp','more')}
+<div class="rows"><details open><summary>{q}</summary><p>{answer}</p></details>{f"<details open><summary>{spec}</summary><p>{note}</p></details>" if note else ""}{''.join(a(*l) for l in links)}</div></div></article>'''+(waxlist if i in [9,10] else '')+f'<div class="duo">{rec(free(goes[i]),"Combina con")}{rec(free(alike[i]),"Parecidos")}</div>'
  data={'@type':'Product','name':name+' · '+title,'url':base+u,'description':d,'category':cats[g][1],'image':[jpg(k) for k in keys],'brand':{'@type':'Brand','name':'Zagara'}}
  if i==2:data['color']=variants[i]
  page(u,short.get(i,title)+' · '+name if g!=7 and len(title)+len(name)<57 else title,d.split(' Las ceras se eligen')[0],body,keys[0],trail,data)

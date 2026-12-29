@@ -1,12 +1,12 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs')
 let local={},sent=[]
-const storage=a=>({setItem:(k,v)=>a[k]=v,getItem:k=>a[k]})
+const storage=a=>({setItem:(k,v)=>a[k]=v,getItem:k=>a[k],removeItem:k=>delete a[k]})
 function open(id,code,search=''){
  const els={},sel=s=>els[s]??={children:[],dataset:{id:String(id)},value:'0',src:'',srcset:'',elements:{v:{value:'0'}},showModal(){this.open=true},focus(){},addEventListener(){},setAttribute(){},removeAttribute(){},scrollIntoView(){},setCustomValidity(v){this.wrong=v},querySelectorAll:()=>[],style:{setProperty(){}},getBoundingClientRect:()=>({left:0})}
  sel('.thumbs').children=sel('.view').children=[0,1,2].map(()=>({setAttribute(){},getBoundingClientRect:()=>({left:0})}))
  sel('#panel').textContent='';let querySelector=s=>['.hero','.strip','.asks :invalid'].includes(s)?null:sel(s)
  const picks=['Lavanda','Sandía','Vainilla','Eucalipto'].map(value=>({value,parentNode:{}})),querySelectorAll=s=>id===9&&s==='.waxpick'?picks:[]
- vm.runInNewContext(fs.readFileSync('dist/shop.js','utf8')+'\n'+code,{assert,URL,URLSearchParams,localStorage:storage(local),sent,navigator:{clipboard:{writeText:async()=>{}}},document:{querySelector,querySelectorAll,hidden:false,addEventListener(k,f){this[k]=f}},window:{umami:{track:(...e)=>sent.push(e)},addEventListener(k,f){this[k]=f},matchMedia:()=>({matches:true})},location:{search},performance:{now:()=>0},requestAnimationFrame(){},fs,console})
+ vm.runInNewContext(fs.readFileSync('dist/shop.js','utf8')+'\n'+code,{assert,URL,URLSearchParams,localStorage:storage(local),sent,navigator:{clipboard:{writeText:async()=>{}}},document:{querySelector,querySelectorAll,hidden:false,addEventListener(k,f){this[k]=f}},window:{umami:{track:(...e)=>sent.push(e)},addEventListener(k,f){this[k]=f},matchMedia:()=>({matches:true})},location:{search,hash:'',pathname:'/',href:'https://zagara.es/'},history:{replaceState(a,b,url){sent.url=url}},performance:{now:()=>0},requestAnimationFrame(){},fs,console})
 }
 open(0,`assert.equal(products.length,23);for(const p of products)for(const photo of p.photos)assert(fs.existsSync('dist'+photo),p.name); $('#more').onclick();$('#add').onclick();assert(panel.innerHTML.includes('27,80'));results('ambar');assert($('#results').innerHTML.includes('>Ámbar'));results('brownie');assert($('#results').innerHTML.includes('Caja Pétalos'))`)
 open(2,`$('.buy').elements.v.value='1';$('.buy').onchange();$('#add').onclick();assert(panel.innerHTML.includes('Verde agua'));assert(panel.innerHTML.includes('33,70'))`)
@@ -189,8 +189,29 @@ console.log('Waxes with the burner OK')`)
 // What sending costs and how it is paid is said beside the button of each piece and again in the basket, with the same words
 local={}
 open(1,`$('#add').onclick();for(const text of [shipping,paying])assert(panel.innerHTML.includes(text)&&text.length>40,text)
-for(const p of products){const html=fs.readFileSync('dist'+p.url+'index.html','utf8').replaceAll('\u00a0',' ');for(const text of [shipping,paying])assert(html.includes(text),p.name)}
+for(const p of products.filter(p=>p.price&&p.stock!==0)){const html=fs.readFileSync('dist'+p.url+'index.html','utf8').replaceAll('\u00a0',' ');for(const text of [shipping,paying])assert(html.includes(text),p.name)}
 basket[0].n=10;basket.push({i:0,j:0,s:'',n:1});cart();assert(!panel.innerHTML.includes(shipping));assert(panel.innerHTML.includes(paying));console.log('Shipping and payment OK')`)
+// Each piece shows two that go with it and two like it, never itself nor one sold out. What is sold out asks to be told
+open(0,`const at=(html,title)=>html.split('<h2>'+title+'</h2>')[1].split('</section>')[0]
+for(const p of products){const html=fs.readFileSync('dist'+p.url+'index.html','utf8'),pairs=['Combina con','Parecidos'].map(t=>[...at(html,t).matchAll(/<article class="tile">.*?href="([^"]+)"/g)].map(m=>m[1])),all=pairs.flat()
+ assert.equal(pairs.map(x=>x.length).join(),'2,2',p.name);assert.equal(new Set([...all,p.url]).size,5,p.name);for(const u of all)assert(products.find(x=>x.url===u).stock!==0,p.name)
+ const can=p.price&&p.stock!==0,asks=/class="cta" href="https:\\/\\/wa\\.me\\/34614432264\\?text=([^"]+)">Avísame/.exec(html)
+ assert.equal(!!asks,!can,p.name);if(asks)assert(decodeURIComponent(asks[1]).includes('«'+p.name+'»'),p.name)}
+console.log('What goes with each piece OK')`)
+// The basket fits in a link and comes back as it was. Nobody's data goes in it, and the basket that was here is not lost
+local={}
+open(1,`$('#add').onclick();who=['Ana Ruiz','Calle Real 5','','ana@correo.es','36201'];put(basket,2,1,'',2);put(basket,5,10,'',3);put(basket,8,1,'',1);put(basket,9,0,"Santa's Cookies + Orange & Spices + Jazmín y sándalo + Melocotón",1);put(basket,12,0,'',2);save();cart()
+const text=packed(),was=JSON.stringify(basket);assert(/^[\\w.-]+$/.test(text),text);for(const w of ['ana','ruiz','calle','36201'])assert(!text.includes(w),w)
+assert.equal(JSON.stringify(unpacked(text)),was);for(const x of waxScents)assert.equal(waxScents.filter(w=>plain(w)===plain(x)).length,1,x);assert.equal(new Set(products.map(ident)).size,products.length)
+let given;navigator.clipboard.writeText=async t=>given=t;$('#keep').onclick();assert.equal(given,'https://zagara.es/#cesta='+text)
+const visit=t=>{location.hash='#cesta='+t;panel.innerHTML='';comeBack()}
+visit(text);assert.equal(JSON.stringify(basket),was);assert(panel.innerHTML.includes('Subtotal'));assert(!panel.innerHTML.includes('Ya no queda todo'));assert.equal(sent.url,'/')
+visit('vela-espiral..3');assert.equal(JSON.stringify(basket),was);assert(panel.innerHTML.includes('ya tienes otra cesta'));$('#stay').onclick();assert.equal(JSON.stringify(basket),was)
+visit('vela-espiral..3');$('#use').onclick();assert.equal(basket.map(l=>l.n+' '+label(l)).join(),'3 Remolino de Seda');assert.equal(who[0],'Ana Ruiz')
+basket=[];visit('vela-espiral..3_santorini..1_no-existe..1');assert.equal(basket.length,1);assert(panel.innerHTML.includes('Ya no queda todo'))
+basket=[];visit('vela-espiral..50_taza-cafe..9');assert.equal(basket.map(l=>l.n).join(),'10,1');assert(panel.innerHTML.includes('Ya no queda todo'))
+basket=[];for(const bad of ['santorini..1','vela-nudo-decorativa..1','vela-nudo-decorativa.rojo.1','ceras-aromaticas..1.lavanda','vela-espiral..-1','vela-espiral..1e9x','__','.'])visit(bad),assert.equal(basket.length,0,bad)
+panel.innerHTML='';for(const bad of ['<img src=x>','%E0%A4%A','']){location.hash='#cesta='+bad;comeBack()}assert.equal(panel.innerHTML,'');console.log('Basket in a link OK')`)
 // The order number lasts as long as the basket, also after opening the shop again
 local={}
 open(1,`$('#add').onclick();const text=()=>{$('#order').onclick();return new URL($('#order').href).searchParams.get('text')},id=()=>/^Pedido · (Z-\\d{4}-[2-9A-HJ-NP-Z]{4})$/m.exec(text())[1]

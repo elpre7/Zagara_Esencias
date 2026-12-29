@@ -124,6 +124,11 @@ gifts=[
  ('Dolce Momento','Para estrenar casa con dos aromas',[3,5]),
  ('Giardino di Zagara','Para una cena, dos figuras sin perfume',[0,7]),
  ('Sicilia','Para combinar luz, aroma y color',[3,5,4])]
+# Below each piece: what goes with it and what looks like it, by number. The first two of each list that are not sold out.
+burning=[20,12,13,22,17,21,15] # Burners for whoever looks at the waxes
+goes={0:[2,7],1:[2,0],2:[0,1],3:[2,7],4:[0,2],5:[2,0],6:[2,0],7:[0,2],8:[2,6],9:burning,10:burning}|{i:[9,10] for i in range(11,23)}
+alike={0:[1,6],1:[7,6],2:[7,6],3:[5,4],4:[3,5],5:[3,4],6:[1,7],7:[1,6],8:[1,0],9:[5,10],10:[9,5],
+ 11:[20,13,22],12:[17,15,20],13:[21,20,15],14:[22,16,20],15:[21,12,17],16:[14,20,22],17:[12,15,13],18:[22,20,15],19:[13,20,22],20:[13,12,17],21:[15,13,17],22:[20,14,15]}
 tips={
 0:('Cuatro aromas para comparar','La Caja Pétalos te permite escoger cuatro fragancias. Dedica una tarde a cada una y anota qué percibes primero y qué aroma elegirías para repetir.','/quemadores/','Ver los quemadores'),
 1:('Desde mi taller','En invierno observo cómo se enfría la cera en el vaso. Compruebo la superficie a la mañana siguiente y reviso que la mecha siga centrada. Cada formato necesita su propia prueba.','/ayuda/','Preguntas sobre materiales'),
