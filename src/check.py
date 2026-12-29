@@ -18,7 +18,7 @@ def check(u):
  assert len(t.xpath('//h1'))==1 and title and title not in titles and meta and meta not in metas,(u,title,meta)
  assert len(title)<=60,(u,len(title),title)
  assert size(D/t.xpath('//meta[@property="og:image"]/@content')[0].removeprefix(root+'/'))==(1200,630),u
- assert 'noindex' in t.xpath('//meta[@name="robots"]/@content')[0]
+ assert t.xpath('//meta[@name="robots"]/@content')==['index, follow'],u
  titles.add(title);metas.add(meta)
  assert t.xpath('//script[@src="https://cloud.umami.is/script.js"][@defer][@data-website-id][@data-exclude-hash="true"][@data-salt-rotation="daily"]/@data-domains')==['zagara.es'],u
  assert t.xpath('//link[@rel="canonical"]/@href|//meta[@property="og:url"]/@content')==[root+u]*2
@@ -37,6 +37,9 @@ def check(u):
  for f in assets:assert (D/urlparse(urljoin(u,f.removeprefix(root))).path[1:]).is_file(),(u,f)
 check('/')
 assert seen==set(pages)=={e.text.removeprefix(root) for e in etree.parse('dist/sitemap.xml').xpath('//*[local-name()="loc"]')}
+# Google sees every page but the one for wrong addresses
+assert html.parse('dist/404.html').xpath('//meta[@name="robots"]/@content')==['noindex']
+assert Path('dist/robots.txt').read_text()==f'User-agent: *\nAllow: /\nSitemap: {root}/sitemap.xml\n'
 print('Reached',len(seen),'unique pages',types)
 # GitHub Pages serves the site under a folder, so a selector such as [href="/..."] never matches there.
 assert not re.search(r'\[\w+="/',Path('dist/style.css').read_text())
