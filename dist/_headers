@@ -1,5 +1,7 @@
+# Only the shop's own scripts and Umami run. Cloudflare adds a visit counter of its own to the pages, and this keeps it out.
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+  Content-Security-Policy: script-src 'self' 'unsafe-inline' https://cloud.umami.is
 /img/*
   Cache-Control: public, max-age=86400
