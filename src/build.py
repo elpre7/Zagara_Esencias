@@ -56,7 +56,9 @@ aromas=f'''<section id="aromas"><div class="pic">{garden()}{shown(5,scented((90,
 <div><h2>Aromas. <span>¿A qué huele tu casa ideal?</span></h2><div id="notes">{''.join(f'<button aria-pressed="{str(j==0).lower()}">{s[1]}</button>' for j,s in enumerate(scents))}</div>
 <div id="description" class="stack">{''.join(f'<div{"" if j else " class=on"}><p>{s[3]}</p><button class="cta" onclick="take(5,{j})">Añadir Ámbar · {cost(5)}</button>{a(ar(j),"Ver sus tres formatos","more")}</div>' for j,s in enumerate(scents))}</div></div></section>'''
 order=sorted(cats[7][3],key=lambda i:left(i)==0)
-burnerstrip=f'''<section class="shelf"><div class="row"><h2>Quemadores. <span>Para tus wax melts.</span></h2>{a(cat(7),"Ver todos","more")}</div><div class="strip" role="region" aria-label="Quemadores para wax melts">{''.join(tile(i,size=(54,21)) for i in order)}</div></section>'''
+def turn(n,i): # The last four wait on the left, as ring() in runtime.js leaves them
+ return tile(i,size=(54,21)).replace('<article','<article style="--d:%d"'%(n if n<len(order)-4 else n-len(order)),1)
+burnerstrip=f'''<section class="shelf"><div class="row"><h2>Quemadores. <span>Para tus wax melts.</span></h2>{a(cat(7),"Ver todos","more")}</div><div class="strip" role="region" aria-label="Quemadores para wax melts">{''.join(turn(*x) for x in enumerate(order))}</div></section>'''
 giftwall='<section class="shelf"><h2>Regalos. <span>Uno para cada ocasión.</span></h2><div class="sets">'+''.join(f'<a href="/regalos/#{anchor(g[0])}"><h3>{g[0]}</h3><p>{g[1]}</p><p class="price">{total(g[2])}</p>{group(g[2])}</a>' for g in gifts)+'</div></section>'
 def lit(m):
  # The candle lights the story up word by word: --i is the place of each word in its paragraph
