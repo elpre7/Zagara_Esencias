@@ -82,7 +82,7 @@
 "recorte-quemador-gallinero": ["quemador-gallinero-recorte", "Quemador · Casita gallinero color crema con el tejado rosado", 891, 1150, [340, 540, 891]],
 "recorte-quemador-pumpkin-spice": ["quemador-pumpkin-spice-recorte", "Quemador · Vaso de café naranja con tapa de nata y palo de canela", 670, 1150, [270, 430, 670]],
 "recorte-quemador-corazon": ["quemador-corazon-recorte", "Quemador · Corazón de líneas curvas en blanco", 920, 1035, [360, 570, 920]],
-"portada": ["portada", "Nudo Eterno, Rosa de Azahar y Ámbar", 1200, 630, []],
+"portada": ["portada-zagara", "La vela Rosa de Azahar delante del nombre de Zagara", 1200, 630, []],
 "trio": ["tre-essenze", "Tre Essenze, tres velas Ámbar", 1200, 630, []],
 "escena-rosa": ["vela-rosas-escena", "Pétalos de Rosa de Azahar sobre hierba al sol", 840, 1050, [420, 640, 840]],
 "escena-remolino": ["vela-remolino-escena", "Remolino de Seda en marfil con la mecha de algodón", 640, 800, [420, 640]],
