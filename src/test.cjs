@@ -46,6 +46,7 @@ for(const q of ['flores','regalos','bodas','velas','cera aromática','azahar','v
  results(q);assert(!$('#results').innerHTML.includes('Sin coincidencias'),q)
 }
 assert.deepEqual(products.filter(p=>!p.price).map(p=>p.name).join(),'Scopri Zagara')
+results('san valentín');assert($('#results').innerHTML.includes('/san-valentin/'));assert($('#results').innerHTML.includes('Buzón Cupido'))
 results('love');assert(!$('#results').innerHTML.includes('vela-love'))
 `)
 const data=JSON.parse(fs.readFileSync('dist/shop.js','utf8').split(',scents=')[1].split(',waxScents=')[0])

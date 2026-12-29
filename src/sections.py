@@ -7,7 +7,7 @@ images=json.loads(Path('src/images.json').read_text())
 esc=html.escape
 
 def keywords(i):
- groups=['decorativa decorativas figuras escultóricas','aromática aromáticas perfumadas tarros recipientes','ceras aromáticas perfumadas wax melts','sin olor sin aroma sin perfume sin fragancia','regalo regalos regalar','navidad navideñas','boda bodas eventos invitados detalles','quemadores difusor']
+ groups=['decorativa decorativas figuras escultóricas','aromática aromáticas perfumadas tarros recipientes','ceras aromáticas perfumadas wax melts','sin olor sin aroma sin perfume sin fragancia','regalo regalos regalar','navidad navideñas','boda bodas eventos invitados detalles','quemadores difusor','san valentín enamorados pareja amor']
  tags=['vela velas' if i<9 else '']
  tags.extend(groups[j] for j,c in enumerate(cats) if i in c[3])
  if i in [0,1,2,3,4,5,8,18,19,22]:tags.append('blanco blanca blancos blancas marfil')
@@ -75,7 +75,7 @@ def head(title,text,trail=''):return f'<section class="top">{trail}<h1>{title}</
 # The ways into the shop, each one with its picture, and the scents with their plants
 def kinds(own=None):
  def icon(k):return f'<img src="{mini(k)}" width="{images[k][2]}" height="{images[k][3]}" alt="" {later}>'
- return '<nav class="kinds" aria-label="Categorías">'+''.join(f'<a href="{cat(j)}"{" aria-current=page" if j==own else ""}>{icon("recorte-"+k)}{l}</a>' for j,l,k in [(0,'Escultóricas','rosa'),(1,'En recipiente','esencia'),(2,'Wax melts','ceras'),(7,'Quemadores','quemador-blanco'),(3,'Sin aroma','jardin'),(4,'Regalos','caja'),(5,'Navidad','abeto'),(6,'Bodas','nudo')])+'</nav>'
+ return '<nav class="kinds" aria-label="Categorías">'+''.join(f'<a href="{cat(j)}"{" aria-current=page" if j==own else ""}>{icon("recorte-"+k)}{l}</a>' for j,l,k in [(0,'Escultóricas','rosa'),(1,'En recipiente','esencia'),(2,'Wax melts','ceras'),(7,'Quemadores','quemador-blanco'),(3,'Sin aroma','jardin'),(4,'Regalos','caja'),(8,'San Valentín','quemador-buzon-cupido'),(5,'Navidad','abeto'),(6,'Bodas','nudo')])+'</nav>'
 def plants(own):
  return '<nav class="kinds" aria-label="Aromas">'+''.join(f'<a href="{ar(j)}"{" aria-current=page" if j==own else ""}>{di.icon(s[0])}{s[1]}</a>' for j,s in enumerate(scents))+'</nav>'
 

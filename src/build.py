@@ -80,6 +80,7 @@ for j,(slug,title,d,ids) in enumerate(cats):
  body+='<section class="shelf">'+('<h2>Por separado</h2>' if j==4 else '')+grid(sorted(ids,key=lambda i:left(i)==0),extra=trio if j==1 else '')+hint+'</section>'
  if j==2:body+=waxlist+rec([14,12,15,22],'Elige el quemador')
  if j==7:body+=rec([9,10],'Elige la cera')
+ if j==8:body+=f'<section class="shelf"><h2>Ideas para acertar</h2>{stories([12,2,6])}</section>'
  page(u,title,d,body+f'<section class="shelf"><h2>Sigue mirando</h2>{kinds(j)}</section>',pc(ids[0]),trail,{'@type':'ItemList','itemListElement':[{'@type':'ListItem','position':n+1,'url':base+path(i),'name':items[i][0]} for n,i in enumerate(ids)]})
 
 # Products
@@ -129,7 +130,7 @@ for j,(title,slug,k,ids,d,h,b,h2,b2) in enumerate(posts):
  if j in tips:
   heading,text,link,label=tips[j]
   extra=f'<h2>{heading}</h2><p>{text}</p><p>{a(link,label)}</p>'+extra
- nxt=posts[[2,5,8,9,8,11,7,3,4,10,6,1][j]]
+ nxt=posts[[2,5,8,9,8,11,7,3,4,10,6,1,6][j]]
  body=f'''<article class="reading">{crumbs(trail)}<h1>{title}</h1><p class="lead">{d}</p>{photo(k,(90,47),first,frame=5/4)}<h2>{h}</h2><p>{b}</p><h2>{h2}</h2><p>{b2}</p>{extra}<div class="rows">{a('/diario/'+nxt[1]+'/',nxt[0])}</div></article>'''+rec(ids,'En la colección')
  page(u,title,summaries[j],body,k,trail,{'@type':'BlogPosting','headline':title,'image':jpg(k),'url':base+u,'inLanguage':'es-ES','author':{'@id':brand['@id']},'publisher':{'@id':brand['@id']}})
 page('/ayuda/','Ayuda, envíos y contacto','Cómo hacer un pedido en Zagara por WhatsApp, envíos dentro de la península, devoluciones y cuidados de las velas.',helptext,'field',[('/ayuda/','Ayuda')])
