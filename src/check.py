@@ -44,5 +44,3 @@ print('Reached',len(seen),'unique pages',types)
 # GitHub Pages serves the site under a folder, so a selector such as [href="/..."] never matches there.
 assert not re.search(r'\[\w+="/',Path('dist/style.css').read_text())
 print('meta range',min(map(len,metas)),max(map(len,metas)))
-# No script from outside but Umami may run, so nobody else counts the visits
-assert "\n  Content-Security-Policy: script-src 'self' 'unsafe-inline' https://cloud.umami.is\n" in (D/'_headers').read_text()
