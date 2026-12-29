@@ -98,6 +98,8 @@ for i,(name,slug,title,files,p,spec,d,q,answer) in enumerate(items):
  view=f'<div class="view" tabindex="0" role="region" aria-label="Fotos de {name}"><div class="pic">{garden() if i in jars else ""}{shown(i,scented((90,44)) if i in jars else (90,44),first,"id=photo ")}</div>{"".join(photo(k,(90,44)) for k in keys)}</div>'
  thumbs='<div class="thumbs">'+''.join(f'<button aria-label="{alt}" aria-pressed="{str(n==0).lower()}"><img alt="" width="64" height="64" src="{mini(k)}"></button>' for n,(alt,k) in enumerate([(name,'recorte-'+looks[i][0])]+[(images[k][1],k) for k in keys]))+'</div>'
  fields=options(i)+('<div class="picks">'+''.join(map(waxpick,range(4)))+'</div>' if i==9 else '')
+ # The waxes are offered beside the burner, never chosen beforehand: an extra that comes ticked is not allowed
+ if g==7:fields+=f'<label class="extra"><input type="checkbox" id="extra"><div class="pic"><img class="piece" src="{mini("recorte-"+looks[9][0])}" width="64" height="64" alt="" style="--w:{looks[9][1]}%"></div><span><b>Añade las ceras</b>4 fragancias · {euro(items[9][4])}</span></label><div class="picks" id="melts" hidden></div>'
  if i in jars:fields+='<div id="scent" class="stack">'+''.join(f'<p{"" if j else " class=on"}>{s[3]}</p>' for j,s in enumerate(scents))+'</div>'
  buy=f'<form class="buy" onsubmit="return false">{fields}<div class="bar"><div class="qty"><button type="button" aria-label="Restar unidad" id="less">−</button><span id="amount">1</span><button type="button" aria-label="Sumar unidad" id="more">+</button></div><button type="button" id="add" class="cta">Añadir a la cesta</button></div></form>' if p and left(i)!=0 else ''
  guide=[3,9,3,2,2,2,9,11,10,0][i] if i<10 else 0
@@ -143,6 +145,6 @@ page('/404.html','Página no encontrada','Esta página ya no existe. Vuelve a la
 (D/'robots.txt').write_text(f'User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n')
 (D/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('<url><loc>'+base+u+'</loc></url>\n' for u in pages)+'</urlset>')
 jsdata=[dict(name=t[0],url=path(i),price=t[4],photos=[mini('recorte-'+c) for c in [looks[i][0]]+['nudo-verde']*(i==2)],fit=f'--w:{looks[i][1]}%;--y:{looks[i][2]}%',label=cost(i).replace('<small>','').replace('</small>',''),stock=left(i),note=stockline(i),opts=variants.get(i,[]),prices=option_prices.get(i,[]),terms=' '.join([keywords(i),t[0],t[2],t[5],*variants.get(i,[])])) for i,t in enumerate(items)]
-(D/'shop.js').write_text('const products='+dumps(jsdata)+',scents='+dumps(scents)+',waxScents='+dumps([n for _,names in wax_scents for n in names])+',plants='+dumps([di.icon(s[0]) for s in scents])+';\n'+(S/'runtime.js').read_text()+'\n'+(S/'cart.js').read_text())
+(D/'shop.js').write_text('const products='+dumps(jsdata)+',scents='+dumps(scents)+',waxGroups='+dumps(wax_scents)+',plants='+dumps([di.icon(s[0]) for s in scents])+';\n'+(S/'runtime.js').read_text()+'\n'+(S/'cart.js').read_text())
 (D/'style.css').write_bytes((S/'style.css').read_bytes())
 print(len(pages),'pages')

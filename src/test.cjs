@@ -54,7 +54,7 @@ for(const q of ['flores','regalos','bodas','velas','cera aromática','azahar','v
 assert.deepEqual(products.filter(p=>!p.price).map(p=>p.name).join(),'Scopri Zagara')
 results('love');assert(!$('#results').innerHTML.includes('vela-love'))
 `)
-const data=JSON.parse(fs.readFileSync('dist/shop.js','utf8').split(',scents=')[1].split(',waxScents=')[0])
+const data=JSON.parse(fs.readFileSync('dist/shop.js','utf8').split(',scents=')[1].split(',waxGroups=')[0])
 for(const [slug,name] of data)for(const id of [3,4,5]){
  local={}
  open(id,`$('#add').onclick();assert(panel.innerHTML.toLowerCase().includes('${name.toLowerCase()}'));results('${name}');assert($('#results').innerHTML.includes(products[${id}].url+'?aroma=${slug}'))`,'?aroma='+slug)
@@ -114,13 +114,13 @@ console.log('Fields OK')`)
 local={}
 open(1,`$('#add').onclick();const RealDate=Date;Date=class extends RealDate{constructor(...a){a.length?super(...a):super(2026,11,29,23,30)}}
 const box=$('#days'),days=()=>[...$('#grid').innerHTML.matchAll(/value="([^"]+)"[^>]*?tabindex="(-?\\d)"([^>]*)>(\\d+)</g)].map(m=>({value:m[1],stop:m[2]==='0',off:m[3].includes('disabled'),now:m[3].includes('aria-current'),n:Number(m[4])}))
-box.hidden=true;$('#grid').style.setProperty=(k,v)=>box.first=v;const unfold=()=>{box.hidden=true;$('#who2').onclick()}
-unfold();assert.equal(box.hidden,false);assert.equal(days().length,31);assert.equal(days().filter(d=>!d.off).map(d=>d.n).join(),'29,30,31');assert.equal(days().find(d=>d.now).n,29);assert.equal(days().find(d=>d.stop).n,29);assert.equal(box.first,2);assert.equal($('#before').disabled,true);assert.equal($('#month').textContent,'diciembre de 2026')
+box.hidden=true;$('#grid').style.setProperty=(k,v)=>box.first=v;const month=()=>{box.hidden=true;$('#who2').onclick()}
+month();assert.equal(box.hidden,false);assert.equal(days().length,31);assert.equal(days().filter(d=>!d.off).map(d=>d.n).join(),'29,30,31');assert.equal(days().find(d=>d.now).n,29);assert.equal(days().find(d=>d.stop).n,29);assert.equal(box.first,2);assert.equal($('#before').disabled,true);assert.equal($('#month').textContent,'diciembre de 2026')
 $('#after').onclick();assert.equal($('#month').textContent,'enero de 2027');assert.equal(days().length,31);assert(days().every(d=>!d.off));assert.equal(box.first,5);assert.equal($('#before').disabled,false)
 $('#after').onclick();assert.equal(days().length,28);assert.equal(box.first,1);$('#before').onclick();$('#before').onclick();assert.equal($('#before').disabled,true)
 const key=(value,key)=>$('#grid').onkeydown({key,target:{value},preventDefault(){}})
 key('2026-12-31','ArrowRight');assert.equal(days().find(d=>d.stop).value,'2027-01-01');key('2027-01-02','ArrowUp');assert.equal(days().find(d=>d.stop).value,'2027-01-01');key('2027-01-05','ArrowUp');assert.equal(days().find(d=>d.stop).value,'2026-12-29')
-$('#grid').onclick({target:{closest:()=>({value:'2027-01-14'})}});assert.equal(box.hidden,true);assert.equal(who[2],'2027-01-14');unfold();assert.equal($('#month').textContent,'enero de 2027');assert($('#grid').innerHTML.includes('aria-label="jueves, 14 de enero de 2027" aria-pressed="true"'))
+$('#grid').onclick({target:{closest:()=>({value:'2027-01-14'})}});assert.equal(box.hidden,true);assert.equal(who[2],'2027-01-14');month();assert.equal($('#month').textContent,'enero de 2027');assert($('#grid').innerHTML.includes('aria-label="jueves, 14 de enero de 2027" aria-pressed="true"'))
 $('#who2').onclick();assert.equal(box.hidden,true);console.log('Calendar OK')`)
 // The button waits for the data and says which are missing
 local={}
@@ -171,6 +171,21 @@ const before=sent.length,find=document.querySelector;document.querySelector=s=>s
 $('#order').onclick({preventDefault(){}});$('#copy').onclick();assert.equal(sent.length,before);document.querySelector=find
 for(const broken of [undefined,{track(){throw Error('no')}},{track:()=>Promise.reject(Error('no'))}]){window.umami=broken;$('#order').href='';$('#order').onclick();assert($('#order').href.includes('?text='))}
 console.log('Visit counting OK')`)
+// A burner offers the waxes: on its page they go along with it, and in the basket they are asked for once
+local={};sent.length=0
+open(13,`const box=$('#melts'),chosen=v=>v.map(value=>({value})),offered=()=>panel.innerHTML.includes('id="waxes"'),asks=()=>$('#add').innerHTML.match(/· (.+)$/)[1].replace(/\\s/g,' ')
+assert.equal(asks(),'17,90 €');assert.equal(box.hidden,true);assert(!box.innerHTML)
+$('#extra').checked=true;$('.buy').onchange();assert.equal(asks(),'27,80 €');assert.equal(box.hidden,false);assert.equal(box.innerHTML.split('class="waxpick"').length-1,4)
+assert.equal([...box.innerHTML.matchAll(/<option selected>([^<]+)/g)].map(m=>m[1]).join(),'Lavanda,Frutos del bosque,Vainilla,Eucalipto');assert.equal(box.innerHTML.split('<option').length-1,4*waxScents.length)
+box.querySelectorAll=()=>chosen(['Rosas','Fresa ácida','Vainilla','Navideña']);$('#more').onclick();assert.equal(asks(),'45,70 €');$('#add').onclick()
+assert.equal(basket.map(l=>l.n+' '+label(l)).join('|'),'2 Calabaza floral|1 Caja Pétalos · Rosas + Fresa ácida + Vainilla + Navideña');assert.equal(panel.innerHTML.split('class="line new"').length-1,2);assert(!offered());assert.equal($('#extra').checked,false)
+assert.equal(JSON.stringify(sent.map(e=>[e[1].producto,e[1].unidades,e[1].origen])),'[["Calabaza floral",2,"ficha"],["Caja Pétalos",1,"quemador"]]')
+save();restore();assert.equal(basket.length,2)
+basket=[];take(17,0);assert(offered());assert(!panel.innerHTML.includes('/wax-melts/'));$('#waxes').onchange({target:{checked:true}});assert.equal($('#waxbox').hidden,false);assert($('#waxbox').innerHTML.includes('Añadir · 9,90'))
+$('#waxbox').querySelectorAll=()=>chosen(['Lavanda','Sandía','Vainilla','Eucalipto']);added=null;melt($('#waxbox'),'cesta');save();cart();assert.equal(basket.length,2);assert(!offered());assert.equal(sent.at(-1)[1].origen,'cesta')
+basket=[{i:5,j:0,s:'',n:2},{i:17,j:0,s:'',n:1}];cart();assert(offered());assert(panel.innerHTML.includes('para el 15 %'));basket=[{i:0,j:0,s:'',n:1}];cart();assert(!offered());basket=[{i:9,j:0,s:'Lavanda + Sandía + Vainilla + Eucalipto',n:1}];cart();assert(!offered());assert(panel.innerHTML.includes('¿Necesitas un quemador?'))
+for(const p of products.slice(11)){const html=fs.readFileSync('dist'+p.url+'index.html','utf8');assert.equal(html.includes('id="extra"'),p.stock!==0,p.name);assert(!/id="extra"[^>]*checked/.test(html))}
+console.log('Waxes with the burner OK')`)
 // The order number lasts as long as the basket, also after opening the shop again
 local={}
 open(1,`$('#add').onclick();const text=()=>{$('#order').onclick();return new URL($('#order').href).searchParams.get('text')},id=()=>/^Pedido · (Z-\\d{4}-[2-9A-HJ-NP-Z]{4})$/m.exec(text())[1]

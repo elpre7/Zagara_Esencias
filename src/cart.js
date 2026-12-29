@@ -8,13 +8,13 @@ function addPack(form){
   if(!put(next,Number(field.dataset.item),Number(field.value||0),'',1)){form.querySelector('[role=status]').textContent=full+'. Revisa tu cesta.';return}
  }
  form.querySelector('[role=status]').textContent=''
- basket=next;added='pack';save()
+ basket=next;added=[];save()
  track('anadir_cesta',{producto:form.querySelector('h3')?.textContent||'Tre Essenze',unidades:form.querySelectorAll('[data-item]').length,origen:'conjunto'})
  cart()
 }
 function adjust(k,n){
  const y=panel.scrollTop,line=basket[k]
- added&&='changed'
+ added&&=[]
  line.n+=Math.min(n,room(basket,line.i,line.n))
  if(line.n<1)basket.splice(k,1)
  if(!basket.length){who=who.map(()=>'');filled=0}
@@ -24,7 +24,7 @@ function adjust(k,n){
 function suggestion(){
  const contains=i=>basket.some(l=>l.i===i)
  const burner=basket.some(l=>l.i>=11)
- if(burner&&!contains(9))return ['Añadir ceras para el quemador','/wax-melts/']
+ if(burner&&!contains(9))return []
  if(!burner&&contains(9))return ['¿Necesitas un quemador?','/quemadores/']
  if(contains(0)&&!contains(2))return ['Combina las rosas con un nudo, 5,90 €',products[2].url]
  return ['Explora los conjuntos de regalo','/regalos/']
@@ -81,14 +81,16 @@ function cart(){
  total-=off
  const discount=off?'Tre Essenze · −15 % en '+Math.floor(count/3)*3+' ámbar · −'+money(off):''
  const [hintText,url]=count%3&&count+missing<=MAX?['Te falta'+(missing===1?' una ámbar':'n dos ámbar')+' para el 15 % en el trío',products[5].url]:suggestion()
+ // A burner without waxes: they are offered here, and their scents are chosen without leaving the basket
+ const bare=basket.some(l=>l.i>=11)&&!basket.some(l=>l.i===9)
  const rows=basket.map((l,k)=>{
   const p=products[l.i],top=!room(basket,l.i,l.n)
-  return `<div class="line${added===[l.i,l.j,l.s].join()?' new':''}">${thumb(l.i,l.j)}<div><b>${p.name}</b><span>${plant(l.i,l.j)}${p.opts[l.j]||l.s}</span>${p.note}<div class="qty"><button aria-label="Restar unidad" data-step="${k}-" onclick="adjust(${k},-1)">−</button><span>${l.n}</span><button aria-label="Sumar unidad" aria-disabled="${top}" data-step="${k}+" onclick="adjust(${k},1)">+</button></div>${top&&l.i<9?'<p class="hint">'+full+'</p>':''}</div><div><strong>${money(price(l)*l.n)}</strong><button class="remove" onclick="adjust(${k},-99)">Quitar</button></div></div>`
+  return `<div class="line${added?.includes([l.i,l.j,l.s].join())?' new':''}">${thumb(l.i,l.j)}<div><b>${p.name}</b><span>${plant(l.i,l.j)}${p.opts[l.j]||l.s}</span>${p.note}<div class="qty"><button aria-label="Restar unidad" data-step="${k}-" onclick="adjust(${k},-1)">−</button><span>${l.n}</span><button aria-label="Sumar unidad" aria-disabled="${top}" data-step="${k}+" onclick="adjust(${k},1)">+</button></div>${top&&l.i<9?'<p class="hint">'+full+'</p>':''}</div><div><strong>${money(price(l)*l.n)}</strong><button class="remove" onclick="adjust(${k},-99)">Quitar</button></div></div>`
  }).join('')
  if(!total){show('<h2>Tu cesta</h2><p>Tu cesta está vacía.</p><button class="cta" onclick="dialog.close();location.href=\'/#velas\'">Ver la colección</button>','short');return}
  // Baskets from before the calendar kept the date in free words. Those, and a day gone by, start over.
  if(!/^\d{4}-\d\d-\d\d$/.test(who[2])||who[2]<today())who[2]=''
- show(`<h2>Tu cesta</h2>${progress(total)}${rows}${discount?`<p class="saving">${discount}</p>`:''}<a href="${url}">${hintText}</a>
+ show(`<h2>Tu cesta</h2>${progress(total)}${rows}${discount?`<p class="saving">${discount}</p>`:''}${bare?`<div><label class="extra"><input type="checkbox" id="waxes">${thumb(9)}<span><b>Añade las ceras</b>4 fragancias · ${money(products[9].price)}</span></label><div class="picks" id="waxbox" hidden></div></div>`:''}${url?`<a href="${url}">${hintText}</a>`:''}
 <div class="asks"><label>Tu nombre y apellidos<input id="who0" required pattern=".*\\S\\s+\\S.*" maxlength="80" autocomplete="name" placeholder="Inés Alcázar Vega"><small>Escribe tu nombre y apellidos</small></label>
 <label>Tu email<input id="who3" type="email" required pattern=".+@.+[.][^.]{2,}" maxlength="160" autocomplete="email" placeholder="ines@ejemplo.es"><small>Escribe un email como ines@ejemplo.es</small></label>
 <label>Dirección de entrega (calle, número y localidad)<textarea id="who1" rows="2" required maxlength="160" autocomplete="street-address" placeholder="Calle del Azahar 12, 2.º B, Sevilla"></textarea><small>Escribe calle, número (o s/n) y localidad</small></label>
@@ -119,6 +121,10 @@ ${total>FREE?'':'<p>Envío según destino dentro de la península. Gratis en ped
   field.oninput=()=>{if(k===4)write(field.value.replace(/\D/g,'').slice(0,5));who[k]=field.value;save();check();if(k===4&&who[4].length===5)$('#code').scrollIntoView({block:'nearest'})}
   field.onchange=()=>write(field.value.trim())
  })
+ if(bare)$('#waxes').onchange=e=>{
+  unfold($('#waxbox'),e.target.checked,`<button type="button" class="cta" onclick="added=null;melt($('#waxbox'),'cesta');save();cart()">Añadir · ${money(products[9].price)}</button>`)
+  if(e.target.checked)$('#waxbox').scrollIntoView({block:'nearest',behavior:calm()?'auto':'smooth'})
+ }
  calendar(day=>{who[2]=day;save();check()})
  check()
  const summary=()=>['Hola, me gustaría hacer este pedido:','Pedido · '+orderNumber(),...basket.map(l=>l.n+' × '+label(l)+' · '+money(l.n*price(l))),discount,'Subtotal sin envío · '+money(total),total>FREE&&'Envío gratis',...[['Nombre',who[0]],['Dirección',who[1]],['Código postal',who[4]],['Fecha',spoken(who[2])],['Email',who[3]]].map(([q,v])=>v.trim()&&q+' · '+v.trim().replace(/[\s,]*\n\s*/g,', '))].filter(Boolean).join('\n')

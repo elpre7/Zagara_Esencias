@@ -11,6 +11,7 @@ const units=(lines,i)=>lines.reduce((sum,l)=>sum+(l.i===i?l.n:0),0)
 const room=(lines,i,n)=>Math.min((products[i].stock??99)-n,i<9?MAX-units(lines,i):99)
 // Basket line: i product, j option, s wax melt scents, n units.
 // The email and the postcode go last in who, so the baskets already saved keep each answer in its place.
+const waxScents=waxGroups.flatMap(([,names])=>names)
 let basket=[],who=['','','','',''],order=['',''],added=null
 const price=l=>products[l.i].prices[l.j]??products[l.i].price
 const label=l=>[products[l.i].name,products[l.i].opts[l.j],l.s].filter(Boolean).join(' · ')
@@ -76,7 +77,19 @@ dialog.onclick=e=>{const a=e.target.closest('a');if(e.target===dialog||a?.hash&&
 $('#menu').onclick=e=>{if(e.target.closest('a'))$('#menu').hidePopover()}
 
 // Adding from a picture: straight to the basket or, when there is something to choose, one tap more.
-function take(i,j){put(basket,i,j,'',1);added=[i,j,''].join();save();track('anadir_cesta',{producto:products[i].name,unidades:1,origen:'listado'});cart()}
+function take(i,j){put(basket,i,j,'',1);added=[[i,j,''].join()];save();track('anadir_cesta',{producto:products[i].name,unidades:1,origen:'listado'});cart()}
+// The box of waxes beside a burner: its four scents, each one from a family, and what puts them in the basket.
+const waxPicks=()=>waxGroups.slice(0,scentCount(9)).map(([,[first]],n)=>`<label>Fragancia ${n+1}<select class="waxpick">${waxGroups.map(([group,names])=>`<optgroup label="${group}">${names.map(x=>`<option${x===first?' selected':''}>${x}</option>`).join('')}</optgroup>`).join('')}</select></label>`).join('')
+const picked=box=>[...box.querySelectorAll('.waxpick')].map(e=>e.value).join(' + ')
+function unfold(box,open,more=''){
+ box.hidden=!open
+ if(open&&!box.innerHTML)box.innerHTML=waxPicks()+more
+}
+function melt(box,origin){
+ const scents=picked(box)
+ put(basket,9,0,scents,1);(added??=[]).push([9,0,scents].join())
+ track('anadir_cesta',{producto:products[9].name,unidades:1,origen:origin})
+}
 function quick(i){
  const p=products[i]
  if(scentCount(i))return location.href=p.url
@@ -253,7 +266,7 @@ if($('.product')){
  view.addEventListener('scroll',()=>{const now=Math.round(view.scrollLeft/view.clientWidth);shots.forEach((b,k)=>b.setAttribute('aria-pressed',k===now))})
  let qty=1
  const option=()=>Number(form.elements.v?.value||0)
- const wax=()=>[...document.querySelectorAll('.waxpick')].map(e=>e.value).join(' + ')
+ const wax=()=>scentCount(i)?picked(document):'',extra=$('#extra')
  if($('#add')){
   const chosen=scents.findIndex(s=>s[0]===new URLSearchParams(location.search).get('aroma'))
   if(chosen>=0&&products[i].opts.includes(scents[chosen][1]))form.elements.v.value=String(chosen)
@@ -269,14 +282,15 @@ if($('.product')){
    const line={i,j:option()},have=basket.find(l=>l.i===i&&l.j===line.j&&l.s===wax())?.n||0,most=room(basket,i,have)
    qty=Math.min(most,Math.max(1,qty))
    $('#more').setAttribute('aria-disabled',qty===most)
+   if(extra)unfold($('#melts'),extra.checked)
    $('#price').textContent=money(price(line));$('#amount').textContent=qty
-   if(qty)$('#add').innerHTML='Añadir<span> a la cesta</span> · '+money(qty*price(line)-(i===5?savings(amberCount()+qty)-savings(amberCount()):0))
+   if(qty)$('#add').innerHTML='Añadir<span> a la cesta</span> · '+money(qty*price(line)+(extra?.checked?products[9].price:0)-(i===5?savings(amberCount()+qty)-savings(amberCount()):0))
    else $('#add').textContent='Ya tienes '+units(basket,i)+' en la cesta'
    $('#add').disabled=!qty
   }
   form.onchange=()=>{dress();update()}
   $('#less').onclick=()=>{qty--;update()};$('#more').onclick=()=>{qty++;update()}
-  $('#add').onclick=()=>{put(basket,i,option(),wax(),qty);added=[i,option(),wax()].join();save();track('anadir_cesta',{producto:products[i].name,unidades:qty,origen:'ficha',segundos:clock()});cart()}
+  $('#add').onclick=()=>{put(basket,i,option(),wax(),qty);added=[[i,option(),wax()].join()];track('anadir_cesta',{producto:products[i].name,unidades:qty,origen:'ficha',segundos:clock()});if(extra?.checked){melt($('#melts'),'quemador');extra.checked=false}save();cart()}
   dialog.addEventListener('close',update)
   dress();update()
  }
