@@ -1,6 +1,9 @@
 const $=s=>document.querySelector(s),dialog=$('dialog'),panel=$('#panel')
 const money=n=>(n/100).toLocaleString('es-ES',{style:'currency',currency:'EUR'})
 const FREE=5000
+// In the days of the campaign the head of the page says so, and what belongs to the other days goes away.
+const love=!!document.documentElement?.classList.contains('amor'),OFF=5
+document.querySelectorAll(love?'.usual':'.love').forEach(e=>e.remove())
 // Umami counts visits and orders. Never send it a name, an email, an address, a date, an order number or what the order costs.
 // When it fails or is blocked, the shop goes on.
 function track(name,data){try{window.umami?.track(name,data)?.catch?.(()=>{})}catch{}}
@@ -12,7 +15,9 @@ const room=(lines,i,n)=>Math.min((products[i].stock??99)-n,i<9?MAX-units(lines,i
 // Basket line: i product, j option, s wax melt scents, n units.
 // The email and the postcode go last in who, so the baskets already saved keep each answer in its place.
 let basket=[],who=['','','','',''],order=['',''],added=null
-const price=l=>products[l.i].prices[l.j]??products[l.i].price
+const listed=l=>products[l.i].prices[l.j]??products[l.i].price
+const price=l=>love&&products[l.i].sale||listed(l)
+const told=(l,n=1)=>(price(l)<listed(l)?'<s>'+money(n*listed(l))+'</s>':'')+money(n*price(l))
 const label=l=>[products[l.i].name,products[l.i].opts[l.j],l.s].filter(Boolean).join(' · ')
 const scentCount=i=>i===9?4:0
 function put(lines,i,j,s,n){
@@ -81,7 +86,7 @@ function quick(i){
  const p=products[i]
  if(scentCount(i))return location.href=p.url
  if(!p.opts.length)return take(i,0)
- show(`<h2>${p.name}</h2><p>${i===2?'Elige el color':i===8?'Elige el tamaño':'Elige el aroma'}</p><div class="choices">${p.opts.map((o,j)=>`<button onclick="take(${i},${j})">${plant(i,j)||thumb(i,j)}<span>${o}</span><b>${money(p.prices[j]??p.price)}</b></button>`).join('')}</div>`,'short')
+ show(`<h2>${p.name}</h2><p>${i===2?'Elige el color':i===8?'Elige el tamaño':'Elige el aroma'}</p><div class="choices">${p.opts.map((o,j)=>`<button onclick="take(${i},${j})">${plant(i,j)||thumb(i,j)}<span>${o}</span><b>${told({i,j})}</b></button>`).join('')}</div>`,'short')
 }
 
 function clean(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f'’]/g,'')}
@@ -129,7 +134,7 @@ function matches(query){
   const found=(exact?[exact]:scents).filter(s=>p.opts.includes(s[1])&&notes.every(w=>clean(s[1]).includes(w)))
   if(notes.length&&p.opts.includes(scents[0][1])&&!found.length)return
   const one=notes.length&&found.length===1?scents.indexOf(found[0]):-1
-  html+=`<a href="${p.url+(one<0?'':'?aroma='+scents[one][0])}" class="line">${thumb(i)}<div><b>${p.name}</b><span>${p.label}</span>${p.note}</div></a>`
+  html+=`<a href="${p.url+(one<0?'':'?aroma='+scents[one][0])}" class="line">${thumb(i)}<div><b>${p.name}</b><span>${love&&p.sale?told({i,j:0}):p.label}</span>${p.note}</div></a>`
  })
  return html
 }
@@ -269,7 +274,7 @@ if($('.product')){
    const line={i,j:option()},have=basket.find(l=>l.i===i&&l.j===line.j&&l.s===wax())?.n||0,most=room(basket,i,have)
    qty=Math.min(most,Math.max(1,qty))
    $('#more').setAttribute('aria-disabled',qty===most)
-   $('#price').textContent=money(price(line));$('#amount').textContent=qty
+   $('#price').innerHTML=told(line);$('#amount').textContent=qty
    if(qty)$('#add').innerHTML='Añadir<span> a la cesta</span> · '+money(qty*price(line)-(i===5?savings(amberCount()+qty)-savings(amberCount()):0))
    else $('#add').textContent='Ya tienes '+units(basket,i)+' en la cesta'
    $('#add').disabled=!qty

@@ -1,12 +1,12 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs')
-let local={},sent=[]
+let local={},sent=[],amor=false
 const storage=a=>({setItem:(k,v)=>a[k]=v,getItem:k=>a[k]})
 function open(id,code,search=''){
  const els={},sel=s=>els[s]??={children:[],dataset:{id:String(id)},value:'0',src:'',srcset:'',elements:{v:{value:'0'}},showModal(){this.open=true},focus(){},addEventListener(){},setAttribute(){},removeAttribute(){},setCustomValidity(v){this.wrong=v},querySelectorAll:()=>[],style:{setProperty(){}},getBoundingClientRect:()=>({left:0})}
  sel('.thumbs').children=sel('.view').children=[0,1,2].map(()=>({setAttribute(){},getBoundingClientRect:()=>({left:0})}))
  sel('#panel').textContent='';let querySelector=s=>['.hero','.strip','.asks :invalid'].includes(s)?null:sel(s)
  const picks=['Lavanda','Sandía','Vainilla','Eucalipto'].map(value=>({value,parentNode:{}})),querySelectorAll=s=>id===9&&s==='.waxpick'?picks:[]
- vm.runInNewContext(fs.readFileSync('dist/shop.js','utf8')+'\n'+code,{assert,URL,URLSearchParams,localStorage:storage(local),sent,navigator:{clipboard:{writeText:async()=>{}}},document:{querySelector,querySelectorAll,hidden:false,addEventListener(k,f){this[k]=f}},window:{umami:{track:(...e)=>sent.push(e)},addEventListener(k,f){this[k]=f},matchMedia:()=>({matches:true})},location:{search},performance:{now:()=>0},requestAnimationFrame(){},fs,console})
+ vm.runInNewContext(fs.readFileSync('dist/shop.js','utf8')+'\n'+code,{assert,URL,URLSearchParams,localStorage:storage(local),sent,navigator:{clipboard:{writeText:async()=>{}}},document:{querySelector,querySelectorAll,documentElement:{classList:{contains:()=>amor}},hidden:false,addEventListener(k,f){this[k]=f}},window:{umami:{track:(...e)=>sent.push(e)},addEventListener(k,f){this[k]=f},matchMedia:()=>({matches:true})},location:{search},performance:{now:()=>0},requestAnimationFrame(){},fs,console})
 }
 open(0,`assert.equal(products.length,23);for(const p of products)for(const photo of p.photos)assert(fs.existsSync('dist'+photo),p.name); $('#more').onclick();$('#add').onclick();assert(panel.innerHTML.includes('27,80'));results('ambar');assert($('#results').innerHTML.includes('>Ámbar'));results('brownie');assert($('#results').innerHTML.includes('Caja Pétalos'))`)
 open(2,`$('.buy').elements.v.value='1';$('.buy').onchange();$('#add').onclick();assert(panel.innerHTML.includes('Verde agua'));assert(panel.innerHTML.includes('33,70'))`)
@@ -150,3 +150,17 @@ const first=id();assert.equal(id(),first);who[0]='Ana';save();cart();assert.equa
 adjust(0,1);const second=id();assert.notEqual(second,first);assert.equal(id(),second);adjust(0,-9);assert.equal(order.join(''),'')`)
 local={zagara6:JSON.stringify({b:[{i:1,j:0,s:'',n:1}],w:['Ana']})}
 open(1,`assert.equal(order.join(''),'');cart();assert(/^Z-/.test(orderNumber()));const kept=orderNumber();restore();assert.equal(orderNumber(),kept);console.log('Order number OK')`)
+// The campaign: it lowers its pieces in its days, says so in the basket and in the order, and leaves the rest as they are
+amor=true;local={}
+open(0,`assert.equal(products.filter(p=>p.sale).length,6);for(const p of products)assert(!p.sale||p.sale%5===0&&p.sale<=p.price*.95&&p.sale>p.price*.94,p.name)
+$('#more').onclick();$('#add').onclick();assert(panel.innerHTML.includes('26,40'));assert(panel.innerHTML.includes('<s>27,80'));assert(panel.innerHTML.includes('ya aplicado · −1,40'));results('rosas');assert($('#results').innerHTML.includes('<s>13,90'))`)
+open(3,`$('#add').onclick();assert(panel.innerHTML.includes('31,90'));assert(panel.innerHTML.includes('−1,40'))`)
+amor=false
+open(3,`cart();assert(panel.innerHTML.includes('33,30'));assert(!panel.innerHTML.includes('San Valentín'))`)
+const dress=fs.readFileSync('dist/index.html','utf8').match(/<script>(\(d=>.*?)<\/script>/)[1]
+for(const [now,on] of [['2027-01-24T22:59Z',0],['2027-01-24T23:01Z',1],['2027-02-01T12:00Z',1],['2027-02-14T22:59Z',1],['2027-02-14T23:01Z',0],['2028-02-01T12:00Z',0]]){
+ const document={documentElement:{className:''}}
+ vm.runInNewContext(dress,{document,Date:class extends Date{constructor(){super(now)}}})
+ assert.equal(document.documentElement.className,on?'amor':'',now)
+}
+console.log('Campaign OK')

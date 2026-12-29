@@ -48,15 +48,16 @@ function cart(){
  const count=amberCount(),off=savings(count),missing=3-count%3
  total-=off
  const discount=off?'Tre Essenze · −15 % en '+Math.floor(count/3)*3+' ámbar · −'+money(off):''
+ const gift=basket.reduce((s,l)=>s+l.n*(listed(l)-price(l)),0),lovely=gift?'San Valentín · −'+OFF+' % ya aplicado · −'+money(gift):''
  const [hintText,url]=count%3&&count+missing<=MAX?['Te falta'+(missing===1?' una ámbar':'n dos ámbar')+' para el 15 % en el trío',products[5].url]:suggestion()
  const rows=basket.map((l,k)=>{
   const p=products[l.i],top=!room(basket,l.i,l.n)
-  return `<div class="line${added===[l.i,l.j,l.s].join()?' new':''}">${thumb(l.i,l.j)}<div><b>${p.name}</b><span>${plant(l.i,l.j)}${p.opts[l.j]||l.s}</span>${p.note}<div class="qty"><button aria-label="Restar unidad" data-step="${k}-" onclick="adjust(${k},-1)">−</button><span>${l.n}</span><button aria-label="Sumar unidad" aria-disabled="${top}" data-step="${k}+" onclick="adjust(${k},1)">+</button></div>${top&&l.i<9?'<p class="hint">'+full+'</p>':''}</div><div><strong>${money(price(l)*l.n)}</strong><button class="remove" onclick="adjust(${k},-99)">Quitar</button></div></div>`
+  return `<div class="line${added===[l.i,l.j,l.s].join()?' new':''}">${thumb(l.i,l.j)}<div><b>${p.name}</b><span>${plant(l.i,l.j)}${p.opts[l.j]||l.s}</span>${p.note}<div class="qty"><button aria-label="Restar unidad" data-step="${k}-" onclick="adjust(${k},-1)">−</button><span>${l.n}</span><button aria-label="Sumar unidad" aria-disabled="${top}" data-step="${k}+" onclick="adjust(${k},1)">+</button></div>${top&&l.i<9?'<p class="hint">'+full+'</p>':''}</div><div><strong>${told(l,l.n)}</strong><button class="remove" onclick="adjust(${k},-99)">Quitar</button></div></div>`
  }).join('')
  if(!total){show('<h2>Tu cesta</h2><p>Tu cesta está vacía.</p><button class="cta" onclick="dialog.close();location.href=\'/#velas\'">Ver la colección</button>','short');return}
  // Baskets from before the calendar kept the date in free words. Those, and a day gone by, start over.
  if(!/^\d{4}-\d\d-\d\d$/.test(who[2])||who[2]<today())who[2]=''
- show(`<h2>Tu cesta</h2>${progress(total)}${rows}${discount?`<p class="saving">${discount}</p>`:''}<a href="${url}">${hintText}</a>
+ show(`<h2>Tu cesta</h2>${progress(total)}${rows}${[discount,lovely].map(t=>t&&`<p class="saving">${t}</p>`).join('')}<a href="${url}">${hintText}</a>
 <div class="asks"><label>Tu nombre y apellidos<input id="who0" required pattern=".*\\S\\s+\\S.*" maxlength="80" autocomplete="name" placeholder="Inés Alcázar Vega"><small>Escribe tu nombre y apellidos</small></label>
 <label>Tu email<input id="who3" type="email" required pattern=".+@.+[.][^.]{2,}" maxlength="160" autocomplete="email" placeholder="ines@ejemplo.es"><small>Escribe un email como ines@ejemplo.es</small></label>
 <label>Dirección de entrega (calle, número y localidad)<textarea id="who1" rows="2" required maxlength="160" autocomplete="street-address" placeholder="Calle del Azahar 12, 2.º B, Sevilla"></textarea><small>Escribe calle, número (o s/n) y localidad</small></label>
@@ -77,7 +78,7 @@ ${total>FREE?'':'<p>Envío según destino dentro de la península. Gratis en ped
   field.onchange=()=>write(field.value.trim())
  })
  check()
- const summary=()=>['Hola, me gustaría hacer este pedido:','Pedido · '+orderNumber(),...basket.map(l=>l.n+' × '+label(l)+' · '+money(l.n*price(l))),discount,'Subtotal sin envío · '+money(total),total>FREE&&'Envío gratis',...[['Nombre',who[0]],['Dirección',who[1]],['Código postal',who[4]],['Fecha',spoken(who[2])],['Email',who[3]]].map(([q,v])=>v.trim()&&q+' · '+v.trim().replace(/[\s,]*\n\s*/g,', '))].filter(Boolean).join('\n')
+ const summary=()=>['Hola, me gustaría hacer este pedido:','Pedido · '+orderNumber(),...basket.map(l=>l.n+' × '+label(l)+' · '+money(l.n*price(l))),discount,lovely,'Subtotal sin envío · '+money(total),total>FREE&&'Envío gratis',...[['Nombre',who[0]],['Dirección',who[1]],['Código postal',who[4]],['Fecha',spoken(who[2])],['Email',who[3]]].map(([q,v])=>v.trim()&&q+' · '+v.trim().replace(/[\s,]*\n\s*/g,', '))].filter(Boolean).join('\n')
  // An order needs a name, an email, an address and its postcode. The first one missing gets the cursor, and each one says what it lacks.
  const ready=()=>{
   const missing=$('.asks :invalid')

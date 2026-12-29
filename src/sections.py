@@ -23,7 +23,13 @@ def cat(j):return '/'+cats[j][0]+'/'
 def ar(j):return '/fragancias/'+scents[j][0]+'/'
 def wa(text):return 'https://wa.me/34614432264?text='+quote(text)
 def euro(p):return ('%.2f €'%(p/100)).replace('.',',')
-def cost(i):return ('<small>Desde</small> ' if items[i][4]==min(option_prices.get(i,[0])) else '')+euro(items[i][4]) if items[i][4] else 'Próximamente'
+# What only shows out of the campaign and what only shows in it. runtime.js takes away the one that is not needed.
+def both(usual,love):return f'<span class="usual">{usual}</span><span class="love">{love}</span>'
+def less(i): # The price in the campaign, down to a multiple of 5 cents
+ p=items[i][4];return p*(100-campaign['off'])//500*5 if i in campaign['ids'] else p
+def cut(p,q):return both(euro(p),f'<s>{euro(p)}</s>{euro(q)}') if q<p else euro(p)
+def cost(i):return cut(items[i][4],less(i)) if i in campaign['ids'] else was(i)
+def was(i):return ('<small>Desde</small> ' if items[i][4]==min(option_prices.get(i,[0])) else '')+euro(items[i][4]) if items[i][4] else 'Próximamente'
 def left(i):return stock.get(items[i][1])
 # One lit flame for every unit left, an unlit one when there are none.
 def stockline(i):
@@ -65,7 +71,7 @@ def tile(i,j=None,size=(43,21)):
  name,q=items[i][0],f'?aroma={scents[j][0]}' if j is not None else ''
  add=f'<button class="plus" onclick="{f"take({i},{j})" if j is not None else f"quick({i})"}" aria-label="Añadir {name} a la cesta"></button>' if items[i][4] and left(i)!=0 else ''
  spec=f'<p class="spec">{items[i][5]}</p>' if i<11 else ''
- return f'<article class="tile{" out" if left(i)==0 else ""}"><a href="{path(i)}{q}">{pic(i,size,j)}{stockline(i)}<h3>{name}</h3></a>{spec}<p class="price">{cost(i)}</p>{add}</article>'
+ return f'<article class="tile{" out" if left(i)==0 else ""}{" sale" if i in campaign["ids"] else ""}"><a href="{path(i)}{q}">{pic(i,size,j)}{stockline(i)}<h3>{name}</h3></a>{spec}<p class="price">{cost(i)}</p>{add}</article>'
 offer='<p class="stock offer">Oferta</p>'
 trio=f'''<article class="tile"><a href="/tre-essenze/"><div class="pic three">{piece("ambar",40)*3}{scene("trio")}</div>{offer}<h3>Tre Essenze</h3></a><p class="spec">Pack de 3 velas ámbar</p><p class="price"><s>20,70 €</s>17,60 €</p></article>'''
 def grid(ids,j=None,extra=''):return '<div class="grid">'+''.join(tile(i,j) for i in ids)+extra+'</div>'
@@ -80,13 +86,13 @@ def plants(own):
  return '<nav class="kinds" aria-label="Aromas">'+''.join(f'<a href="{ar(j)}"{" aria-current=page" if j==own else ""}>{di.icon(s[0])}{s[1]}</a>' for j,s in enumerate(scents))+'</nav>'
 
 # Gift sets: the pieces stand together, each one with its height next to the others.
-tall={0:75,3:80,4:80,5:100,7:96}
+tall={0:75,3:80,4:80,5:100,7:96,9:52,14:100}
 def group(ids):
  def one(i):
   k='recorte-'+looks[i][0];h=tall[i]*{1:1.1,2:1,3:.72}[len(ids)];wide=h/100*images[k][2]/images[k][3]
   return img(k,(48*wide,23*wide),attrs=f'style="--h:{h:.0f}" ')
  return '<div class="group">'+''.join(map(one,ids))+'</div>'
-def total(ids):return euro(sum(items[i][4] for i in ids))
+def total(ids):return cut(sum(items[i][4] for i in ids),sum(map(less,ids)))
 def anchor(name):return name.lower().replace(' ','-')
 def choose(i,text,k=0):
  return f'<label>{text}<select data-item="{i}">'+''.join(f'<option value="{n}"{" selected" if n==k else ""}>{v}</option>' for n,v in enumerate(variants[i]))+'</select></label>'

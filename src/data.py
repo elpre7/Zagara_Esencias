@@ -112,6 +112,9 @@ for name,slug,p,d in burners:
 stock={'santorini':0,'blanco':0,'abejas-flores':0,'polo-norte':1,'buzon-cupido':1,'taza-cafe':1,'corazon':1,'calabaza-floral':2,'libros-pastel':3}
 cats.append(('quemadores','Quemadores para wax melts','De una casita de cúpula azul a un tarro de mermelada. Elige un quemador y combínalo con tus aromas favoritos. Las ceras se venden aparte.',list(range(11,len(items)))))
 cats.append(('san-valentin','Velas y regalos para San Valentín','Velas cubiertas de rosas, quemadores con corazones y ceras perfumadas. Al pedir, dinos que es para el 14 de febrero y te confirmamos el plazo.',[9,0,14,22,7,4]))
+# Between these two days, both included and in Spanish time, the shop dresses up for the campaign by itself and its pieces cost
+# less. Nothing has to be published to start it or to end it. By law the price before is the lowest one of the last 30 days.
+campaign=dict(start='2027-01-25',end='2027-02-14',off=5,ids=[0,14,9,22,7,4])
 # Cut-out photo of each piece, with its width as a percentage of the picture and how much it moves up or down.
 looks=[('rosa',74,0),('remolino',54,-2),('nudo',56,-6),('esencia',56,0),('joyero',84,0),('ambar',56,0),('perlas',86,0),('jardin',56,-3),('abeto',72,0),('caja',76,0),('ceras',74,0)]
 for (_,slug,*_),w in zip(burners,[58,65,64,55,72,54,60,59,54,61,49,65]):

@@ -20,6 +20,11 @@ brand={'@type':'Organization','@id':base+'/#marca','name':'Zagara Esencias del M
 for k,v in di.files.items():(D/f'{k}.svg').write_text(v)
 (D/'favicon.svg').write_text(di.tab)
 pages=[]
+# In the head, so that the page is born already dressed
+dress=f'''<script>(d=>{{if(d>='{campaign["start"]}'&&d<='{campaign["end"]}')document.documentElement.className='amor'}})(new Date().toLocaleDateString('sv',{{timeZone:'Europe/Madrid'}}))</script>'''
+months='enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split()
+def day(d):return f'{int(d[8:])} de {months[int(d[5:7])-1]}'
+until=f'hasta el {day(campaign["end"])}'
 def crumbs(trail):return '<nav class="crumb" aria-label="Ruta de navegación">'+' / '.join(a(x,v) for x,v in [('/','Inicio')]+trail[:-1])+'</nav>'
 def page(u,t,d,body,k='portada',trail=[],schema=None):
  assert u not in pages
@@ -38,21 +43,24 @@ def page(u,t,d,body,k='portada',trail=[],schema=None):
  kind='article' if schema and schema['@type']=='BlogPosting' else 'website'
  content=f'''<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff"><meta name="robots" content="{"noindex" if u=="/404.html" else "index, follow"}">
 <title>{esc(title)}</title><meta name="description" content="{esc(d)}"><link rel="canonical" href="{base+u}"><meta property="og:url" content="{base+u}"><meta property="og:title" content="{esc(told)}"><meta property="og:description" content="{esc(about)}"><meta property="og:type" content="{kind}"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Zagara"><meta property="og:image" content="{card(k)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{esc(images[k][1])}"><meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/logo.svg" as="image" crossorigin fetchpriority="high"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="stylesheet" href="/style.css"><script type="application/ld+json">{dumps({'@context':'https://schema.org','@graph':stuff})}</script><script defer src="/shop.js"></script><script defer src="https://cloud.umami.is/script.js" data-website-id="{umami}" data-domains="zagara.es" data-exclude-hash="true" data-salt-rotation="daily"></script></head>{layout.format(body=body,ig=ig)}'''
+<link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/logo.svg" as="image" crossorigin fetchpriority="high"><link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">{dress}<link rel="stylesheet" href="/style.css"><script type="application/ld+json">{dumps({'@context':'https://schema.org','@graph':stuff})}</script><script defer src="/shop.js"></script><script defer src="https://cloud.umami.is/script.js" data-website-id="{umami}" data-domains="zagara.es" data-exclude-hash="true" data-salt-rotation="daily"></script></head>{layout.format(body=body,ig=ig)}'''
  f=D/'404.html' if u=='/404.html' else D/u.strip('/')/'index.html';f.parent.mkdir(exist_ok=True,parents=True);f.write_text(content)
 def stories(indices,size=(74,29)):
  return '<div class="stories">'+''.join(f'<a href="/diario/{posts[j][1]}/">{photo(posts[j][2],size)}<h3>{posts[j][0]}</h3></a>' for j in indices)+'</div>'
 
 # Home. The pieces of the opening stand in a row on the same table: --d is how far each one is from the middle and --a that distance without its sign.
 stars=[(0,1),(5,.97),(7,.98),(3,.92),(1,.97),(2,1)] # product and height
-def slide(n,i,k):
- d=n if n<len(stars)/2 else n-len(stars);cut='recorte-'+looks[i][0];wide=k*images[cut][2]/images[cut][3]
+lovestars=[s for s in [(0,.94),(14,1),(9,.6),(22,.84),(7,.98),(4,.62)] if left(s[0])!=0]
+def slide(n,i,k,size):
+ d=n if n<size/2 else n-size;cut='recorte-'+looks[i][0];wide=k*images[cut][2]/images[cut][3]
  return f'<a class="slide" href="{path(i)}" draggable="false" style="--d:{d};--k:{k}">{img(cut,(76*wide,29*wide),'' if n else first)}</a>'
 def deal(n,i):
- verb={3:'Elegir aroma',5:'Elegir aroma',2:'Elegir color'}.get(i,'Añadir a la cesta')
- return f'<div{"" if n else " class=on"}><p><b>{items[i][0]}</b> {cost(i)}</p><button class="cta" onclick="quick({i})">{verb}</button>{a(path(i),"Ver la vela","more")}</div>'
-hero=f'''<section class="hero"><h1>Velas hechas a&nbsp;mano</h1><p>Inspiradas en el Mediterráneo</p><div class="lineup">{''.join(slide(n,*s) for n,s in enumerate(stars))}</div><div class="deals stack">{''.join(deal(n,s[0]) for n,s in enumerate(stars))}</div></section>'''
-ribbon=f'<aside class="ribbon" aria-label="Promociones"><p>{a("/tre-essenze/","Tre Essenze: tres velas ámbar por 17,60 €","more")}</p><p>Envío gratis en pedidos de más de 50 €</p></aside>'
+ verb={3:'Elegir aroma',5:'Elegir aroma',4:'Elegir aroma',9:'Elegir fragancias',2:'Elegir color'}.get(i,'Añadir a la cesta')
+ return f'<div{"" if n else " class=on"}><p><b>{items[i][0]}</b> {cost(i)}</p><button class="cta" onclick="quick({i})">{verb}</button>{a(path(i),"Ver la vela" if i<9 else "Ver la pieza","more")}</div>'
+def opening(stars,kind):return f'''<div class="lineup {kind}">{''.join(slide(n,*s,len(stars)) for n,s in enumerate(stars))}</div><div class="deals stack {kind}">{''.join(deal(n,s[0]) for n,s in enumerate(stars))}</div>'''
+hero=f'''<section class="hero"><h1>{both('Velas hechas a&nbsp;mano','San Valentín hecho a&nbsp;mano')}</h1><p>{both('Inspiradas en el Mediterráneo',f'Un {campaign["off"]} % menos {until}')}</p>{opening(stars,'usual')}{opening(lovestars,'love')}</section>'''
+ribbon=f'<aside class="ribbon" aria-label="Promociones"><p class="usual">{a("/tre-essenze/","Tre Essenze: tres velas ámbar por 17,60 €","more")}</p><p class="love">{a(cat(8),f'San Valentín: un {campaign["off"]} % menos {until}',"more")}</p><p>Envío gratis en pedidos de más de 50 €</p></aside>'
+lovely=f'''<section class="shelf love"><div class="row"><h2>San Valentín. <span>Con un {campaign["off"]} % menos.</span></h2>{a(cat(8),"Ver las ideas","more")}</div>{grid(sorted(campaign["ids"],key=lambda i:left(i)==0))}</section>'''
 shelf=f'''<section class="shelf" id="velas">{kinds()}<h2>La colección. <span>Elige la tuya.</span></h2>{grid([0,5,2,7,3,1,4,6,8,9],extra=trio+tile(10))}{hint}</section>'''
 aromas=f'''<section id="aromas"><div class="pic">{garden()}{shown(5,scented((90,41)))}</div>
 <div><h2>Aromas. <span>¿A qué huele tu casa ideal?</span></h2><div id="notes">{''.join(f'<button aria-pressed="{str(j==0).lower()}">{s[1]}</button>' for j,s in enumerate(scents))}</div>
@@ -69,13 +77,14 @@ def lit(m):
 origin=re.sub(r'<p( class="\w+")?>(.*?)</p>',lambda m:lit([m[0],m[1] or '',m[2]]),(S/'origin.html').read_text()).replace('{candle}',img('recorte-jardin',(37,17),alt=''))
 facts='<section class="shelf facts">'+''.join(f'<div>{di.icon(k)}<h3>{t}</h3><p>{d}</p></div>' for k,t,d in [('vela','Hechas a mano','Centro la mecha, vierto la cera y reviso cada pieza.'),('caja','Envío gratis','En pedidos de más de 50 €, dentro de la península.'),('mensaje','Pides por WhatsApp','Sin pago en la web.')])+'</section>'
 page('/','Velas artesanales, aromáticas y decorativas','Velas artesanales, figuras sin perfume y wax melts de Zagara. Descubre nuestros aromas, ideas para regalar y la historia que empieza en Sicilia.',
- hero+ribbon+shelf+aromas+burnerstrip+giftwall+origin
+ hero+ribbon+lovely+shelf+aromas+burnerstrip+giftwall+origin
  +f'<section class="shelf"><div class="row"><h2>Diario Mediterráneo. <span>Ideas y cuidados.</span></h2>{a("/diario/","Ver todo","more")}</div>{stories([3,0,4])}</section>'+facts)
 
 # Categories
 for j,(slug,title,d,ids) in enumerate(cats):
  u=cat(j);trail=[(u,title)]
  body=head(title,d,crumbs(trail))
+ if j==8:body=f'''<section class="top banner">{crumbs(trail)}<h1>{title}</h1><p>{d}</p><p class="love terms">Del {day(campaign["start"])} al {day(campaign["end"])}, un {campaign["off"]} % menos en estas piezas. El descuento ya está en el precio.</p>{group([14,0,9])}</section>'''
  if j==4:body+='<section class="shelf"><h2>Conjuntos. <span>Los precios no incluyen el envío.</span></h2><div class="packs">'+''.join(map(pack,gifts))+'</div></section>'
  body+='<section class="shelf">'+('<h2>Por separado</h2>' if j==4 else '')+grid(sorted(ids,key=lambda i:left(i)==0),extra=trio if j==1 else '')+hint+'</section>'
  if j==2:body+=waxlist+rec([14,12,15,22],'Elige el quemador')
@@ -143,7 +152,7 @@ page('/404.html','Página no encontrada','Esta página ya no existe. Vuelve a la
 
 (D/'robots.txt').write_text(f'User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n')
 (D/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join('<url><loc>'+base+u+'</loc></url>\n' for u in pages)+'</urlset>')
-jsdata=[dict(name=t[0],url=path(i),price=t[4],photos=[mini('recorte-'+c) for c in [looks[i][0]]+['nudo-verde']*(i==2)],fit=f'--w:{looks[i][1]}%;--y:{looks[i][2]}%',label=cost(i).replace('<small>','').replace('</small>',''),stock=left(i),note=stockline(i),opts=variants.get(i,[]),prices=option_prices.get(i,[]),terms=' '.join([keywords(i),t[0],t[2],t[5],*variants.get(i,[])])) for i,t in enumerate(items)]
+jsdata=[dict(name=t[0],url=path(i),price=t[4],photos=[mini('recorte-'+c) for c in [looks[i][0]]+['nudo-verde']*(i==2)],fit=f'--w:{looks[i][1]}%;--y:{looks[i][2]}%',sale=less(i) if i in campaign['ids'] else 0,label=was(i).replace('<small>','').replace('</small>',''),stock=left(i),note=stockline(i),opts=variants.get(i,[]),prices=option_prices.get(i,[]),terms=' '.join([keywords(i),t[0],t[2],t[5],*variants.get(i,[])])) for i,t in enumerate(items)]
 (D/'shop.js').write_text('const products='+dumps(jsdata)+',scents='+dumps(scents)+',waxScents='+dumps([n for _,names in wax_scents for n in names])+',plants='+dumps([di.icon(s[0]) for s in scents])+';\n'+(S/'runtime.js').read_text()+'\n'+(S/'cart.js').read_text())
 (D/'style.css').write_bytes((S/'style.css').read_bytes())
 print(len(pages),'pages')

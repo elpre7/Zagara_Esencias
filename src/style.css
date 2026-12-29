@@ -28,6 +28,12 @@ s{margin-right:.45em;color:var(--soft)}
 .skip:focus{transform:none}
 main{overflow-x:clip}
 
+/* San Valentín: in its days the whole shop turns from green to wine, on a pink ground */
+.amor{--ink:#4a0d1f;--soft:#7d5560;--tile:#fbeff0;--rule:#4a0d1f1c;--light:#fdf1f0}
+html:not(.amor) .love,.amor .usual{display:none!important}
+.amor .grid{reading-flow:grid-order}
+.amor .top~.shelf>.grid>.sale:not(.out){order:-1}
+
 /* Buttons */
 .cta{display:inline-block;min-height:48px;padding:12px 24px;border-radius:99px;background:var(--ink);color:#fff;font-weight:500;line-height:24px;text-align:center;text-decoration:none;transition:transform .12s ease-out,background-color .2s}
 .cta:active,.plus:active,.icon:active,.kinds a:active img,.chips label:active,.choices button:active{transform:scale(.97)}
@@ -86,12 +92,13 @@ header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-c
 .ribbon{display:grid;font-size:15px;text-align:center;overflow:clip}
 .ribbon p{grid-area:1/1;display:grid;place-items:center;min-height:56px;animation:say 9s infinite}
 .ribbon p+p{animation-delay:-4.5s}
+.ribbon .love{animation-delay:0s}
 .ribbon:hover p,.ribbon:focus-within p{animation-play-state:paused}
 @keyframes say{0%{opacity:0;transform:translateX(48px);animation-timing-function:var(--out)}8%,46%{opacity:1;transform:none;animation-timing-function:ease-in}50%,to{opacity:0;transform:translateX(-32px);visibility:hidden}}
 
 /* Rows of products */
 .shelf{padding:var(--gap) var(--side) 0}
-.ribbon+.shelf{padding-top:clamp(32px,3.6vw,56px)}
+.ribbon+.shelf,html:not(.amor) .ribbon+.love+.shelf{padding-top:clamp(32px,3.6vw,56px)}
 .shelf .lead{max-width:38em;margin-top:14px}
 main>:last-child:not(.facts){padding-bottom:var(--gap)}
 .row{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:6px 24px}
@@ -151,7 +158,7 @@ h2+.kinds{justify-content:flex-start;margin-top:40px}
 #aromas{display:grid;gap:20px;margin-top:var(--gap);padding:44px var(--side) 60px;background:var(--tile)}
 #aromas .pic{aspect-ratio:1;border-radius:0;background:none;overflow:visible}
 #notes{display:grid;grid-template-columns:repeat(2,auto);justify-content:start;justify-items:start;gap:0 clamp(18px,2.4vw,34px);margin:22px 0 18px}
-#notes button{padding:11px 0;color:#0c24178f;font-size:clamp(17px,1.5vw,22px);font-weight:600;line-height:1.2;text-align:left;transition:color .2s}
+#notes button{padding:11px 0;color:color-mix(in srgb,var(--ink) 56%,transparent);font-size:clamp(17px,1.5vw,22px);font-weight:600;line-height:1.2;text-align:left;transition:color .2s}
 #notes [aria-pressed=true]{color:var(--ink)}
 #description p{max-width:32em;margin-bottom:20px;color:var(--soft)}
 #description .cta{margin-right:18px}
@@ -225,6 +232,10 @@ footer>p{grid-column:1/-1;display:flex;align-items:center;gap:20px;color:var(--s
 .top>h1:first-child{margin-top:38px}
 .top>p{max-width:34em;margin-top:14px;color:var(--soft);font-size:clamp(19px,1.5vw,21px);line-height:1.42}
 .top+.shelf{padding-top:clamp(36px,4.4vw,64px)}
+.banner{padding-bottom:44px;background:var(--tile)}
+.banner .terms{color:var(--ink);font-size:17px;font-weight:500}
+.banner .group{margin-top:36px}
+@media(min-width:900px){.banner{display:grid;grid-template-columns:minmax(0,1fr) min(38vw,500px);column-gap:48px;align-content:center;padding-bottom:56px}.banner>*{grid-column:1}.banner>.group{grid-area:1/2/span 5;align-self:end;margin:32px 0 0}}
 
 /* Product: its photos side by side and what it takes to choose it */
 .product{display:grid;grid-template-columns:minmax(0,1fr);gap:26px;padding:0 var(--side)}
@@ -304,7 +315,7 @@ summary::after{transform:translateY(-3px) rotate(135deg);transition:transform .2
 /* Panel: basket, search and options */
 dialog{position:fixed;inset:auto 0 0;width:100%;max-width:none;height:94dvh;max-height:94dvh;margin:0;padding:0;border:0;border-radius:28px 28px 0 0;overflow:hidden;background:#fff;color:inherit;transform:translateY(100%);transition:transform .42s var(--sheet),height .42s var(--sheet),display .42s allow-discrete,overlay .42s allow-discrete}
 dialog[open]{transform:none}
-dialog::backdrop{background:#0c241766;opacity:0;transition:opacity .42s var(--sheet),display .42s allow-discrete,overlay .42s allow-discrete}
+dialog::backdrop{background:color-mix(in srgb,var(--ink) 40%,transparent);opacity:0;transition:opacity .42s var(--sheet),display .42s allow-discrete,overlay .42s allow-discrete}
 dialog[open]::backdrop{opacity:1}
 @starting-style{dialog[open]{transform:translateY(100%)}dialog[open]::backdrop{opacity:0}}
 dialog.short{height:auto}
